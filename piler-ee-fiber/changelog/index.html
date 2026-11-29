@@ -1216,12 +1216,27 @@ upgrade of piler-ui, the scanner and the other tools.</p>
   changed.</li>
 <li>The purge keeps an email whose S3 object can't be deleted, and tries again
   on the next run, so the email is not left half-deleted.</li>
-<li>deb and rpm installations: <code>create-tenant.sh</code> logs to syslog at <code>mail.info</code>,
+<li>
+<p>deb and rpm installations: <code>create-tenant.sh</code> logs to syslog at <code>mail.info</code>,
   <code>mail.warning</code> and <code>mail.err</code>, as <code>import.sh</code> does. Before, its lines were
   <code>user.notice</code>, so they move from <code>/var/log/syslog</code> to the mail log. The lines
   of the util scripts are JSON and have a tag: <code>create-tenant</code>, <code>import</code>,
   <code>sync-tables</code> (<code>sync_tables_from_master.sh</code>) and <code>tenant-stat-summary</code>. A log
-  filter for these scripts may need the new tag or facility.</li>
+  filter for these scripts may need the new tag or facility.</p>
+</li>
+<li>
+<p>Docker: the piler container creates the default tenant only on a new
+  installation, where the archive database and the search index are both
+  empty. When one of them has the archive and the other doesn't (a lost
+  Manticore or MySQL volume, <code>MANTICORE_HOST</code> pointing elsewhere), it stops
+  with what it found and what to check, and changes nothing. Before, it
+  created empty index tables on an existing archive, then stopped on a
+  duplicate key error. On a single node every tenant must have its index.
+  See <a href="../troubleshooting/">Troubleshooting</a>. It also waits for Manticore at
+  the start, as for MySQL, and stops if Manticore doesn't answer within
+  <code>MANTICORE_WAIT_SECONDS</code> (120). A missing table is looked for again for
+  <code>MANTICORE_TABLE_WAIT_SECONDS</code> (30) before the stop.</p>
+</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>

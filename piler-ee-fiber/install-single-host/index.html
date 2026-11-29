@@ -631,6 +631,8 @@ Remove the old backups from <code>backups/</code> yourself.</p>
 <li>The test email doesn't arrive: <code>docker compose logs piler-smtp piler</code>.
   If piler couldn't archive it, it's in the error directory:
   <code>docker compose exec piler ls /var/piler/error</code>.</li>
+<li>piler stops at the start with an error about the archive database or the
+  search index: see <a href="../troubleshooting/">Troubleshooting</a>.</li>
 <li>An installation set up before <code>setup.sh</code> (2.3.0): see <em>Existing
   installation</em> in the
   <a href="https://github.com/jsuto/piler-examples/tree/master/examples/v2/single-node" target="_blank">README of the example</a>.</li>
