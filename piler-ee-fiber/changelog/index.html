@@ -1311,6 +1311,9 @@ than one row, remove the extra rows and run it again.</p>
 <li>IMAP import: a job counted a message as fetched before pilerimport took
   it, counted a failed one twice, and a resumed job could skip messages or
   fetch the whole folder again. A message is counted when it's archived.</li>
+<li>IMAP import: a message pilerimport dropped as a duplicate (e.g. the same
+  list post delivered twice) was counted as imported. It's counted as a
+  duplicate now, so a job's counts match the archive.</li>
 <li>IMAP import: with more than one import node, two nodes could start the
   same job at once. Each run claims a job before it starts it now.</li>
 <li>IMAP import: a job whose imapfetch died during the run (e.g. the OOM
