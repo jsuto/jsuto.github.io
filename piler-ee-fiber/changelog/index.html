@@ -1219,6 +1219,10 @@ run again from scratch, see the migration notes.</p>
   does on S3, so the <code>purged</code> counter and the metrics that read it rise from
   the first purge on this version. The totals of earlier purges are not
   changed.</li>
+<li><code>purge -restore-id</code> needs <code>-retain-days N</code>: the restored email is kept for
+  <code>N</code> days from today, then purged again. Before, it kept its old retention
+  date, and the next purge removed it again. See
+  <a href="../retention/#restore-a-purged-email">Restore a purged email</a>.</li>
 <li>The purge keeps an email whose S3 object can't be deleted, and tries again
   on the next run, so the email is not left half-deleted.</li>
 <li>
@@ -2148,7 +2152,7 @@ an example. See
 <li><code>S3_SKIP_EXISTING_OBJECTS</code> to skip re-uploading objects already present
   across nodes</li>
 <li><code>S3_PART_SIZE_MB</code> and <code>S3_DISABLE_MULTIPART</code> knobs for <code>s3uploader</code></li>
-<li><code>purge --restore-id</code> for restoring a specific prior purge run;
+<li><code>purge -restore-id</code> for restoring a purged email by its id;
   <code>PACKAGES.md</code> documenting package build/signing</li>
 </ul>
 <h3 id="changed_7">Changed<a class="headerlink" href="#changed_7" title="Permanent link">#</a></h3>

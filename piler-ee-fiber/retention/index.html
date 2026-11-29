@@ -356,6 +356,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#restore-a-purged-email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore a purged email
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Restore a purged email">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-find-the-id-of-the-email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Find the id of the email
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-recover-the-stored-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Recover the stored files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-restore-the-email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Restore the email
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-reindex-the-email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Reindex the email
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#related-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -574,7 +635,65 @@ Purging the first of them keeps the attachment for the other. When the other
 is purged later, the attachment is removed, and the first email can no longer
 be restored: the restore finds the attachment file missing and refuses,
 listing the file. So an email purged earlier can only be restored while all
-its attachment files are still stored.</p>
+its attachment files are still stored. See
+<a href="#restore-a-purged-email">Restore a purged email</a>.</p>
+<h2 id="restore-a-purged-email">Restore a purged email<a class="headerlink" href="#restore-a-purged-email" title="Permanent link">#</a></h2>
+<p>The purge keeps the database row of a purged email, marked deleted. While
+its stored files can be recovered, the email can be brought back with
+<code>purge -restore-id</code>. The command works whether <code>enable_purge</code> is on or off.</p>
+<h3 id="1-find-the-id-of-the-email">1. Find the id of the email<a class="headerlink" href="#1-find-the-id-of-the-email" title="Permanent link">#</a></h3>
+<p>The restore takes the email's id in the tenant database: <code>piler</code> on a
+single-tenant install, the tenant id on a multi-tenant one. Run the queries
+with <code>mariadb --defaults-file=/etc/piler/.my.cnf &lt;database&gt;</code>; in Docker, in
+the piler container.</p>
+<p>With <code>KEEP_PURGED_METADATA=true</code> the purge keeps the sender, the subject,
+the Message-ID and the recipients, so the email can be found by them:</p>
+<pre><code class="language-sql">select id, piler_id, sent, `from`, subject from metadata
+ where deleted=1 and message_id='&lt;the Message-ID&gt;';
+</code></pre>
+<p>By default the purge clears the sender, the subject and the Message-ID, and
+removes the recipients. Find the id in another way: in the audit log, where
+an entry about the email (e.g. when someone viewed or downloaded it) has its
+id, or by its piler id, the name of its <code>.m</code> file in the backup without <code>.m</code>:</p>
+<pre><code class="language-sql">select id from metadata where piler_id='&lt;piler id&gt;';
+</code></pre>
+<h3 id="2-recover-the-stored-files">2. Recover the stored files<a class="headerlink" href="#2-recover-the-stored-files" title="Permanent link">#</a></h3>
+<p>The purge removed the email's <code>.m</code> file, and its attachment files that no
+other email uses. Put them back where they were:</p>
+<ul>
+<li><strong>Local store:</strong> from the backup of <code>/var/piler/store</code> and
+  <code>/var/piler/astore</code>, owned by the piler user.</li>
+<li><strong>S3:</strong> in a bucket with versioning, the purge leaves delete markers.
+  Remove the markers of the email's objects to bring them back.</li>
+</ul>
+<p>If you don't know which files these are, run the restore of step 3: it
+checks the files first, lists the missing ones and changes nothing.</p>
+<h3 id="3-restore-the-email">3. Restore the email<a class="headerlink" href="#3-restore-the-email" title="Permanent link">#</a></h3>
+<pre><code class="language-bash">purge -tenantid &lt;tenant&gt; -restore-id &lt;id&gt; -retain-days &lt;N&gt;
+</code></pre>
+<p>Run it as the piler user. In Docker:
+<code>docker exec piler su piler -c "purge -tenantid &lt;tenant&gt; -restore-id &lt;id&gt; -retain-days &lt;N&gt;"</code>.
+A single-tenant install uses the tenant <code>piler</code>.</p>
+<p>The restore refuses an email that isn't purged, and an email with a missing
+file. Otherwise it makes the email and its attachments active again, sets
+its retention date to today plus <code>N</code> days, and puts the email back in the
+search index. It prints <code>Restored id=...</code>.</p>
+<p><code>-retain-days</code> is required. The email's old retention date has passed, so
+without a new one the next purge would remove it again. After the new date
+the purge removes it as any other email; to keep it longer, choose a larger
+<code>N</code>. The retention rules don't apply to a restored email: its period is the
+admin's decision, and the restore logs it.</p>
+<h3 id="4-reindex-the-email">4. Reindex the email<a class="headerlink" href="#4-reindex-the-email" title="Permanent link">#</a></h3>
+<p>The restored entry of the search index has no text: the body and the
+attachments are not searchable until the email is reindexed:</p>
+<pre><code class="language-bash">reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt;
+</code></pre>
+<p>With <code>KEEP_PURGED_METADATA=true</code> the email can be found by its sender, its
+recipients and its subject right after the restore. By default it can't:
+the purge cleared them, so only the auditors find it, by its date. The
+reindex reads them from the stored email again, and its recipients see it
+again. Recipients that were only in the envelope (e.g. Bcc) are not in the
+stored email, so they don't get it back.</p>
 <h2 id="related-pages">Related pages<a class="headerlink" href="#related-pages" title="Permanent link">#</a></h2>
 <ul>
 <li><a href="../gobd/#retention-periods">GoBD</a>: retention periods in Germany</li>

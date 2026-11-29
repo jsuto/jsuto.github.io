@@ -987,7 +987,7 @@ an example. See
 &lt;li&gt;&lt;code&gt;S3_SKIP_EXISTING_OBJECTS&lt;/code&gt; to skip re-uploading objects already present
   across nodes&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;S3_PART_SIZE_MB&lt;/code&gt; and &lt;code&gt;S3_DISABLE_MULTIPART&lt;/code&gt; knobs for &lt;code&gt;s3uploader&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;purge --restore-id&lt;/code&gt; for restoring a specific prior purge run;
+&lt;li&gt;&lt;code&gt;purge -restore-id&lt;/code&gt; for restoring a purged email by its id;
   &lt;code&gt;PACKAGES.md&lt;/code&gt; documenting package build/signing&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h3&gt;Changed&lt;/h3&gt;
