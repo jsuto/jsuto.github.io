@@ -652,6 +652,16 @@ hasn't started yet. It runs, for each job:</p>
   the job ends partial and exits 1. See
   <a href="#running-a-job-again">Running a job again</a> to retry them once the reason
   is fixed (e.g. a full disk).</li>
+<li><strong>Stops when pilerimport can't start (from 2.4.0):</strong> no license, no
+  database. imapfetch runs it again after 10, 30 and 60 seconds
+  (<code>IMAP_PILERIMPORT_RETRY</code>, Go durations separated by commas, empty for no
+  retry), then stops the job: it ends failed and exits 1. The messages stay
+  on the server and aren't recorded as failed: once the reason is fixed, run
+  the job again and it fetches them.</li>
+<li><strong>Retries the messages pilerimport didn't finish when it died (from
+  2.4.0):</strong> out of memory or killed. Only the message it died on is a
+  failure: to find it, the next run of pilerimport takes one message at a
+  time.</li>
 <li><strong>Is queued again when it was killed (from 2.3.4):</strong> at its start,
   <code>import.sh</code> looks for the directories of killed runs. A job still marked
   running is queued again and fetches its messages from its last UID. When

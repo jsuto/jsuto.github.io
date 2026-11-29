@@ -1162,6 +1162,11 @@ the releases with security fixes, which have a Security section).</p>
 with 2.4.0 until <code>RETRIEVER_METHOD</code> is <code>direct</code> or <code>s3</code>, see
 <a href="../upgrade/#retrieverd-removed-240">Retrieverd removed</a>. Do this before the
 upgrade of piler-ui, the scanner and the other tools.</p>
+<p><strong>Upgrade step:</strong> run migration 039, see
+<a href="../upgrade/#run-the-migrations">Run the migrations</a>. It makes the folder
+names of the IMAP import jobs case and accent sensitive. A job that ran
+before with two folders whose names differ only in case or accents must be
+run again from scratch, see the migration notes.</p>
 <ul>
 <li>retrieverd is removed: the daemon, the <code>socket</code> value of
   <code>RETRIEVER_METHOD</code> and the <code>RETRIEVER_SOCKET</code> setting. piler-ui, the
@@ -1237,6 +1242,26 @@ upgrade of piler-ui, the scanner and the other tools.</p>
   <code>MANTICORE_WAIT_SECONDS</code> (120). A missing table is looked for again for
   <code>MANTICORE_TABLE_WAIT_SECONDS</code> (30) before the stop.</p>
 </li>
+<li>IMAP import: two folders whose names differ only in case or accents
+  (<code>Projects</code> and <code>projects</code>, <code>Szamlak</code> and <code>Számlák</code>) were one folder of the
+  job. The second took the progress of the first, and a resumed job could skip
+  its messages. They are two folders now (migration 039), and a folder name
+  can have any character, an emoji too.</li>
+<li>IMAP import: when pilerimport can't start (no license, no database),
+  imapfetch tries again after 10, 30 and 60 seconds (<code>IMAP_PILERIMPORT_RETRY</code>),
+  then stops the job, which ends failed. The messages stay on the server,
+  none is moved to <code>IMAP_FAILED_DIR</code> or recorded as failed, and a resumed job
+  fetches them. Before, every message of the job went to <code>IMAP_FAILED_DIR</code> as
+  a failure. See <a href="../import-emails/">Import emails</a>.</li>
+<li>pilerimport: a message that makes it panic (a parser bug) is a failed
+  message, listed in the summary. Before, the panic stopped the import and
+  the files of the other workers.</li>
+<li>IMAP import: when pilerimport dies in the middle of a batch (out of
+  memory, killed), only the message it died on is a failure. The messages it
+  didn't finish are imported again, one at a time, which finds that message.
+  The job log is the same: pilerimport tells imapfetch which files it
+  started on, which failed and which were duplicates with <code>-report-files</code>,
+  and those lines don't go to the log.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>

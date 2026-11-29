@@ -501,6 +501,15 @@ those of earlier versions too.</p>
 changes nothing and prints <code>✗ Migration 038: tenant_settings has more rows
 of ...</code>. Then keep the right row of each tenant listed, delete the others,
 and run 038 again.</p>
+<p>From 2.4.0, <code>039_import_folder_name_bin.sql</code> makes the folder names of the
+IMAP import jobs case and accent sensitive (<code>utf8mb4_bin</code>). It changes only
+the <code>import_folders</code> table, and it can't fail on the existing rows.</p>
+<p>It doesn't repair a job that ran before 2.4.0 with two folders whose names
+differ only in case or accents (<code>Szamlak</code> and <code>Számlák</code>): they share one row,
+which may hold the other folder's last UID, so a resume could skip messages.
+Run such a job again from scratch (a new job), or set <code>last_uid</code> of its
+folders to 0 in <code>import_folders</code>; the messages archived already are found to
+be duplicates.</p>
 <p>For a multi-tenant deployment, run the mysql migrations for all piler databases, also
 run the manticore migrations for all tenant ids as well, and replace "piler" in the sed
 command with the tenant id, eg.</p>
