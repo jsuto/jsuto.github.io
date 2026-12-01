@@ -925,7 +925,7 @@
 <ul>
 <li><code>ENABLE_DELETE=false</code> beibehalten, oder das Löschen nur mit <code>NEED_TO_APPROVE_DELETE=true</code> aktivieren</li>
 <li>Die Aufbewahrungsfrist des Mandanten nach der längsten Pflicht festlegen, die für Ihre E-Mails gilt (z. B. 10 Jahre, 3650 Tage)</li>
-<li>Ein Jahr hinzurechnen: Piler rechnet die Frist ab dem Datum der E-Mail, die gesetzliche Frist endet erst mit dem Schluss des Kalenderjahres (z. B. 11 Jahre, 4018 Tage, für 10 Jahre)</li>
+<li><code>RETENTION_UNTIL_YEAR_END=true</code> einschalten (ab 2.4.0): Piler rechnet die Frist ab dem Datum der E-Mail, die gesetzliche Frist beginnt erst mit dem Schluss des Kalenderjahres. Mit der Einstellung wird eine E-Mail bis zum Ende des Jahres aufbewahrt, in dem ihre Frist endet: 3650 Tage bewahren eine E-Mail von 2020 bis zum 31. Dezember 2030 auf. Siehe <a href="../retention/#until-the-end-of-the-year">Until the end of the year</a>. Vor 2.4.0, oder für die vor dem Einschalten archivierten E-Mails, stattdessen ein Jahr hinzurechnen (z. B. 11 Jahre, 4018 Tage, für 10 Jahre)</li>
 <li>Aufbewahrungsregeln nur für E-Mails einsetzen, von denen Sie wissen, dass sie kürzer aufzubewahren sind (z. B. Newsletter)</li>
 </ul>
 <hr />

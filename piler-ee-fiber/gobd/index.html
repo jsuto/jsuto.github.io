@@ -925,7 +925,7 @@
 <ul>
 <li>Keep <code>ENABLE_DELETE=false</code>, or enable it only with <code>NEED_TO_APPROVE_DELETE=true</code></li>
 <li>Set the retention period of the tenant by the longest obligation that applies to your emails (e.g. 10 years, 3650 days)</li>
-<li>Add a year: Piler counts the period from the date of the email, while the legal period ends at the end of the calendar year (e.g. 11 years, 4018 days, for 10 years)</li>
+<li>Turn on <code>RETENTION_UNTIL_YEAR_END=true</code> (2.4.0+): Piler counts the period from the date of the email, while the legal period starts at the end of the calendar year. With the setting an email is kept to the end of the year its period ends in, so 3650 days keep an email of 2020 until 31 December 2030. See <a href="../retention/#until-the-end-of-the-year">Until the end of the year</a>. Before 2.4.0, or for the emails archived before you turned it on, add a year instead (e.g. 11 years, 4018 days, for 10 years)</li>
 <li>Use retention rules only for emails you know to be shorter-lived (e.g. newsletters)</li>
 </ul>
 <hr />

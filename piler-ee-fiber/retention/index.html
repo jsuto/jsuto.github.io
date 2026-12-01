@@ -287,6 +287,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Default retention">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#until-the-end-of-the-year" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Until the end of the year
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -485,6 +502,51 @@ tenant in <code>piler.tenant_settings</code>.</p>
 <p>The default retention can't be shorter than <code>MIN_RETENTION_DAYS</code> (30 days
 by default), see
 <a href="../fiber-ui-config-options/#min_retention_days">Config options</a>.</p>
+<h3 id="until-the-end-of-the-year">Until the end of the year<a class="headerlink" href="#until-the-end-of-the-year" title="Permanent link">#</a></h3>
+<p>Piler counts the retention from the date of the email: an email of 15 March
+2020 kept for 6 years (2191 days) is due on 15 March 2026. The German
+retention periods (HGB §257(5), AO §147(4)) start at the end of the calendar
+year of the document instead, so that email may go on 1 January 2027.</p>
+<p>With <code>RETENTION_UNTIL_YEAR_END=true</code> (2.4.0+, default <code>false</code>) piler keeps
+an email with a retention of 365 days or more to the end of the calendar
+year its retention ends in, for the default retention and the rules alike:</p>
+<ul>
+<li>The retention date is the next 1 January: the email is purged on that day.</li>
+<li>Only a retention of 365 days or more: the German periods are whole years.
+  A shorter one keeps its date, so a 30-day spam rule or a data minimisation
+  rule still removes the mail after its days, not at the end of the year.</li>
+<li>A retention of at least k × 365 days keeps the email for k full calendar
+  years after the year it was sent in. Set the periods in plain years:
+  3650 days (or 3653) for 10 years, 2920 for 8, 2190 for 6. Every email of
+  2020 kept for 10 years is purged on 1 January 2031, whether it was sent
+  on 1 January or 31 December.</li>
+<li>A retention of other days from 365 on (e.g. 400) ends at the end of the
+  year in which those days end.</li>
+<li>Whole years count from the end of the sent year, so the email may stay a
+  year past the plain date's year: an email of 1 January 2021 kept 365 days
+  is purged on 1 January 2023, not 2022.</li>
+<li>There is no exception for a single rule. A rule that should remove the
+  mail after exactly its days, such as "newsletters after a year", needs
+  fewer than 365 days (e.g. 364) to keep its date.</li>
+</ul>
+<p>The value is <code>true</code> or <code>false</code> (also <code>1</code>/<code>0</code>, <code>t</code>/<code>f</code>). Another value, such
+as <code>yes</code> or <code>on</code>, stops piler, pilerimport and piler-ui at startup, and
+the tenant editor and the tenant API refuse it in <code>settings_json</code>.</p>
+<p>Set it in the environment of the piler daemon and of pilerimport (the
+<code>.env</code> of the Docker installation, <code>/var/piler/.env</code> on a deb/rpm install),
+and of piler-ui so
+the retention page and the configuration report show it. With Docker, give
+the piler and piler-ui containers the same <code>.env</code>: the retention page and
+the configuration report show the tenant's <code>settings_json</code> value, else
+piler-ui's <code>.env</code> value, so with two files they can show a value the
+archive doesn't use. For one tenant
+only, set <code>"RETENTION_UNTIL_YEAR_END": true</code> in its <code>settings_json</code> in the
+tenant editor; on a multi-node setup change it on every worker too, in the
+worker's <code>.env</code> or its <code>tenant_settings</code> row, as the retention days: the
+workers archive, and nothing copies the master's settings to them. The
+retention page, the simulation and the configuration report of the master
+show the master's value. It applies to the emails archived from then on: the emails
+already in the archive keep their retention date.</p>
 <h2 id="retention-rules">Retention rules<a class="headerlink" href="#retention-rules" title="Permanent link">#</a></h2>
 <p>A retention rule keeps the emails it matches for a number of days instead
 of the default retention, e.g. 30 days for newsletters, or 8 years for the
@@ -570,8 +632,10 @@ the envelope.</p>
 <p><strong>Simulate</strong> counts the archived emails a rule matches, with the date of
 the oldest and the newest. For a retention rule it counts those older than
 the rule's days: the emails that would be past their retention if the rule
-had applied when they were archived. It changes nothing, the rules don't
-apply to the emails already archived.</p>
+had applied when they were archived. With <code>RETENTION_UNTIL_YEAR_END=true</code>
+(2.4.0+) it counts a rule of 365 days or more by the year-end retention date, see
+<a href="#until-the-end-of-the-year">Until the end of the year</a>. It changes
+nothing, the rules don't apply to the emails already archived.</p>
 <p>The simulation matches the criteria like the archiving does (2.3.1+),
 except the body: the text of the archived emails isn't in the database, so
 a body criterion isn't counted, and the result says so. A rule with a body

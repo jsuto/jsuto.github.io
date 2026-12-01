@@ -1847,6 +1847,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#retention_until_year_end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RETENTION_UNTIL_YEAR_END
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#app_trace_name" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3693,6 +3704,10 @@ DISABLED_FEATURES_AUDITOR=restore,tag,delete,smart_insights,similar_emails
 <h3 id="min_retention_days">MIN_RETENTION_DAYS<a class="headerlink" href="#min_retention_days" title="Permanent link">#</a></h3>
 <p>Default value: <code>30</code></p>
 <p>Description: The minimum retention in days (from 2.3.0, before it was the <code>min_retention_days</code> row of the <code>options</code> table): of a retention rule, when it's created or an enabled rule is changed, and of the default retention of a tenant (<code>retention_days</code> in the tenant editor or the tenant API, and from 2.3.1 the default retention on the retention page of a single-tenant install). A shorter value is refused. Set it per tenant in the tenant's <code>settings_json</code> to allow a shorter retention for that tenant. A rule shorter than the tenant's default retention is saved after the admin types its days.</p>
+<hr />
+<h3 id="retention_until_year_end">RETENTION_UNTIL_YEAR_END<a class="headerlink" href="#retention_until_year_end" title="Permanent link">#</a></h3>
+<p>Default value: <code>false</code></p>
+<p>Description: Keep an email to the end of the calendar year its retention ends in (from 2.4.0), as the German retention periods count (HGB §257(5), AO §147(4)). It applies to a retention of 365 days or more, the default retention and the retention rules alike: the email is purged on 1 January of the next year. A shorter retention (e.g. a 30-day spam rule) keeps its date. The value is <code>true</code> or <code>false</code> (also <code>1</code>/<code>0</code>, <code>t</code>/<code>f</code>); another value such as <code>yes</code> stops piler, pilerimport and piler-ui at startup, and is refused in a tenant's <code>settings_json</code>. A retention of at least k × 365 days keeps the email for k full calendar years after the year it was sent in, so 3650 to 3653 days keep a 2020 email until 31 December 2030 whatever the leap days. It's read by the piler daemon and pilerimport when they archive an email, from their environment or from the tenant's <code>settings_json</code> (e.g. <code>"RETENTION_UNTIL_YEAR_END": true</code>), which goes first. Emails archived before keep their retention date. The retention page, the rule simulation and the configuration report use the tenant's <code>settings_json</code> value, else piler-ui's: give piler and piler-ui the same <code>.env</code>, or the page and the report may show a value the archive doesn't use. See <a href="../retention/#until-the-end-of-the-year">Until the end of the year</a>.</p>
 <hr />
 <h3 id="app_trace_name">APP_TRACE_NAME<a class="headerlink" href="#app_trace_name" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>

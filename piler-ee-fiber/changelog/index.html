@@ -1266,6 +1266,21 @@ run again from scratch, see the migration notes.</p>
   The job log is the same: pilerimport tells imapfetch which files it
   started on, which failed and which were duplicates with <code>-report-files</code>,
   and those lines don't go to the log.</li>
+<li>Retention until the end of the year: with <code>RETENTION_UNTIL_YEAR_END=true</code>
+  (default <code>false</code>) an email with a retention of 365 days or more is kept to
+  the end of the calendar year its retention ends in, and purged on 1 January
+  of the next year, as the German retention periods count (HGB §257(5),
+  AO §147(4)). It applies to the default retention and the rules, for the
+  emails archived from then on; a shorter retention, such as a 30-day spam
+  rule, keeps its date. A retention of at least k × 365 days keeps an email
+  for k full calendar years after the year it was sent in. Set it for the
+  piler daemon, pilerimport and piler-ui (<code>true</code> or <code>false</code>: <code>yes</code> stops them
+  at startup), or per tenant in <code>settings_json</code>; a personal API token may set
+  it too. The retention page, the rule simulation and the configuration
+  report show it. See
+  <a href="../retention/#until-the-end-of-the-year">Until the end of the year</a>.</li>
+<li>The rule simulation counts the emails past a retention rule's days by
+  day, as the archive dates them, not by the time of day.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>

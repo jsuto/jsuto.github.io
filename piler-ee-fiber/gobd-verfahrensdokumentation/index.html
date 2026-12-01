@@ -874,16 +874,19 @@ aufbewahrungspflichtige E-Mails nicht zuverlässig von Hand trennen lassen.</em>
 </tr>
 </tbody>
 </table>
-<p>Die Aufbewahrungsfrist des Archivs ist auf [11 Jahre (4018 Tage)]
-eingestellt: die längste für die archivierten E-Mails geltende Frist und ein
-Jahr, siehe unten.
+<p>Die Aufbewahrungsfrist des Archivs ist auf [10 Jahre (3650 Tage)]
+eingestellt, bis zum Jahresende (<code>RETENTION_UNTIL_YEAR_END=true</code>): die
+längste für die archivierten E-Mails geltende Frist, siehe unten.
 [Ausnahmen per Aufbewahrungsregel: z. B. Newsletter von ... nach ... Tagen.]</p>
 <p><em>Die gesetzliche Frist beginnt mit dem Schluss des Kalenderjahres, in dem
 die E-Mail empfangen oder abgesandt wurde. Piler rechnet die Frist ab dem
 Datum der E-Mail: Eine E-Mail vom März ist nach 8 Jahren im März fällig,
-die gesetzliche Frist endet erst am Jahresende. Stellen Sie die Frist daher
-ein Jahr länger ein (z. B. 9 statt 8 Jahre), oder stimmen Sie sie mit Ihrem
-Steuerberater ab.</em></p>
+die gesetzliche Frist endet erst am Jahresende. Ab piler 2.4.0 bewahrt
+<code>RETENTION_UNTIL_YEAR_END=true</code> jede E-Mail bis zum Ende des Kalenderjahres
+auf, in dem ihre Frist endet; sie wird am 1. Januar des Folgejahres
+bereinigt. Ohne die Einstellung (vor 2.4.0, oder für die vor dem Einschalten
+archivierten E-Mails) stellen Sie die Frist ein Jahr länger ein (z. B. 9
+statt 8 Jahre). Stimmen Sie die Fristen mit Ihrem Steuerberater ab.</em></p>
 <h3 id="14-verantwortlichkeiten">1.4 Verantwortlichkeiten<a class="headerlink" href="#14-verantwortlichkeiten" title="Permanent link">#</a></h3>
 <p><em>Die Verantwortung für die Ordnungsmäßigkeit bleibt beim Unternehmen, auch
 wenn ein Dienstleister das Archiv betreibt (Rz. 21).</em></p>
