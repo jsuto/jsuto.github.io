@@ -1,0 +1,570 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://docs.mailpiler.com/piler-ee-fiber/new-features-in-2.4.0/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+    
+    
+      
+        <title>What's new in 2.4.0 - piler enterprise 2.x documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.618322db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#whats-new-in-240" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-header__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            piler enterprise 2.x documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              What's new in 2.4.0
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-nav__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    piler enterprise 2.x documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://mailpiler.com/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#ai-assistants-over-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AI assistants over MCP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#personal-api-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Personal API tokens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stronger-two-factor-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stronger two-factor authentication
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#retention-until-the-end-of-the-year" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retention until the end of the year
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#piler-1x-archives-without-conversion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Piler 1.x archives without conversion
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#search-by-a-part-of-an-address" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search by a part of an address
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reliable-imap-imports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reliable IMAP imports
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#for-service-providers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For service providers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#easier-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Easier reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#safer-purge-and-export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Safer purge and export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-hardening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security hardening
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="whats-new-in-240">What's new in 2.4.0<a class="headerlink" href="#whats-new-in-240" title="Permanent link">#</a></h1>
+<p>This page covers what's new in Piler enterprise edition 2.3.2, 2.3.3,
+2.3.4 and 2.4.0, since <a href="../new-features-in-2.3.1/">2.3.1</a>. For the detailed
+engineering changelog, including fixes, security improvements and the
+upgrade steps, see the <a href="../changelog/">Changelog</a>.</p>
+<p>Revision #1</p>
+<p>Publication date: 2026-DEC-01</p>
+<h2 id="ai-assistants-over-mcp">AI assistants over MCP<a class="headerlink" href="#ai-assistants-over-mcp" title="Permanent link">#</a></h2>
+<p>Ask an AI assistant about your archive. Piler serves the archive read only
+over MCP (Model Context Protocol) to clients such as Claude Code, Claude
+Desktop and VS Code: the assistant searches, reads emails and whole
+threads, and lists attachments with the user's own access rights, through
+a personal API token of the user. It's off by default (<code>MCP_ENABLED</code>).
+Auditors use it only when <code>AUDITOR_MCP_ACCESS</code> is on, with a read budget,
+short-lived tokens and an audit entry for bulk reading. See
+<a href="../mcp/">AI assistants over MCP</a>.</p>
+<h2 id="personal-api-tokens">Personal API tokens<a class="headerlink" href="#personal-api-tokens" title="Permanent link">#</a></h2>
+<p>Scripts no longer need a password and a TOTP code. Each user creates their
+own tokens in the settings (the gear icon), read only or full, with an
+expiry; the admin, auditor and data officer tokens are limited to the
+addresses they're allowed from. The admin sees and revokes every user's
+tokens in <strong>Users &gt; API tokens</strong>. See
+<a href="../rest-api/#personal-api-tokens">Personal API tokens</a>.</p>
+<h2 id="stronger-two-factor-authentication">Stronger two-factor authentication<a class="headerlink" href="#stronger-two-factor-authentication" title="Permanent link">#</a></h2>
+<ul>
+<li>TOTP, the backup codes and the settings belong to the account, whatever
+  address the user logs in with.</li>
+<li>Wrong TOTP codes are limited: after 5, the user's codes are refused for
+  15 minutes, and the audit log records it.</li>
+<li>The REST API login asks for the TOTP code too.</li>
+<li><strong>Reset TOTP</strong> in <strong>Users</strong> helps a user who lost the authenticator and
+  the backup codes. See
+  <a href="../security/#two-factor-authentication-totp">Two-factor authentication</a>.</li>
+</ul>
+<h2 id="retention-until-the-end-of-the-year">Retention until the end of the year<a class="headerlink" href="#retention-until-the-end-of-the-year" title="Permanent link">#</a></h2>
+<p>The German retention periods (HGB §257(5), AO §147(4)) start at the end of
+the calendar year of the document. With <code>RETENTION_UNTIL_YEAR_END=true</code>, an
+email with a retention of 365 days or more is kept to the end of the year
+its retention ends in, and purged on 1 January of the next year; shorter
+retentions, such as a 30-day spam rule, keep their date. It can be set per
+tenant, and the retention page, the rule simulation and the configuration
+report show it. See
+<a href="../retention/#until-the-end-of-the-year">Until the end of the year</a>.</p>
+<h2 id="piler-1x-archives-without-conversion">Piler 1.x archives without conversion<a class="headerlink" href="#piler-1x-archives-without-conversion" title="Permanent link">#</a></h2>
+<p>The web UI, <code>reindex</code>, <code>pilerexport</code> and the restore read the emails and
+attachments that piler 1.x encrypted with Blowfish, in place, and the purge
+removes them when their retention ends.</p>
+<h2 id="search-by-a-part-of-an-address">Search by a part of an address<a class="headerlink" href="#search-by-a-part-of-an-address" title="Permanent link">#</a></h2>
+<p><code>marco</code> or <code>righetti</code> finds <code>marco.righetti@mobilbyte.it</code> in the sender and
+recipient search, as in piler 1.x. Emails archived before 2.4.0 match this
+way after a <code>reindex</code>.</p>
+<h2 id="reliable-imap-imports">Reliable IMAP imports<a class="headerlink" href="#reliable-imap-imports" title="Permanent link">#</a></h2>
+<ul>
+<li>A message is removed from the IMAP server only after it's archived, and
+  an import job never removes any. The messages that failed are kept and
+  retried when the job runs again.</li>
+<li><code>import.sh -requeue &lt;job id&gt;</code> runs a partial or failed job again, and a
+  daily warning names the jobs that need attention. See
+  <a href="../import-emails/#running-a-job-again">Running a job again</a>.</li>
+<li>The counts of a job match the archive: duplicates are counted as such,
+  and a resumed job skips no message.</li>
+<li>Jobs survive a killed or crashed run, more than one import node, and a
+  pilerimport that can't start.</li>
+<li>Messages keep their read/unread state on the server.</li>
+</ul>
+<h2 id="for-service-providers">For service providers<a class="headerlink" href="#for-service-providers" title="Permanent link">#</a></h2>
+<ul>
+<li><code>tenant/add</code> and <code>create-tenant.sh</code> can be run again for a tenant: an
+  existing tenant with the same settings changes nothing, a clash is a
+  clear error, and an interrupted provisioning finishes on the next run.
+  See <a href="../rest-api/#adding-tenants-from-a-script">Adding tenants from a script</a>.</li>
+<li>The 2.3 line is a long-term support (LTS) line with fixes only, and its
+  own Docker image tags. See <a href="../supported-versions/">Supported versions</a>.</li>
+</ul>
+<h2 id="easier-reading">Easier reading<a class="headerlink" href="#easier-reading" title="Permanent link">#</a></h2>
+<ul>
+<li>A long message shows its first part with a neutral note and a link to
+  the whole message, instead of a red "Truncated message!" box.</li>
+<li>Blocked remote images are light grey boxes with a short note.</li>
+<li>The thread badge of the search results is faster on long threads, and
+  works on a multi-node setup.</li>
+<li>Dates are in the user's timezone everywhere: the search results, the
+  message preview, the data officer's removal requests and the audit
+  dashboard.</li>
+<li>The days before a conversation is pending can be set per tenant and by
+  each user.</li>
+</ul>
+<h2 id="safer-purge-and-export">Safer purge and export<a class="headerlink" href="#safer-purge-and-export" title="Permanent link">#</a></h2>
+<ul>
+<li><code>purge -restore-id</code> with <code>-retain-days N</code> keeps a restored email for
+  <code>N</code> days. See <a href="../retention/#restore-a-purged-email">Restore a purged email</a>.</li>
+<li>The export skips an email whose attachment can't be read, lists it in
+  <code>skipped-messages.tsv</code>, and ends with an error, so no incomplete email
+  goes into an export.</li>
+</ul>
+<h2 id="security-hardening">Security hardening<a class="headerlink" href="#security-hardening" title="Permanent link">#</a></h2>
+<ul>
+<li>Every Manticore query passes its values separately from the query, so
+  no value, e.g. a header of an archived email, can change it (needs
+  Manticore 25.0.0 or newer).</li>
+<li>Behind a reverse proxy, piler records the client's address only from a
+  trusted proxy (<code>TRUSTED_PROXIES</code>), and the health page warns about a
+  missing setting. See
+  <a href="../reverse-proxy/">Reverse proxy and the client's address</a>.</li>
+<li>Every write request to the admin API is audited, refused ones too.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
+      
+    
+  </body>
+</html>
