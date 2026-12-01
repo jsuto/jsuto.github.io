@@ -3,7 +3,7 @@
 
 ## 2.4.0 - 2026-12-01
 Upgrade step: installations with `RETRIEVER_METHOD=socket` do not start with 2.4.0 until `RETRIEVER_METHOD` is `direct` or `s3`, see Retrieverd removed (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#retrieverd-removed-240). Do this before the upgrade of piler-ui, the scanner and the other tools.
-Upgrade step: run migration 039, see Run the migrations (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations). It makes the folder names of the IMAP import jobs case and accent sensitive. A job that ran before with two folders whose names differ only in case or accents must be run again from scratch, see the migration notes.
+Upgrade step: run the migrations before starting piler-ui, see Run the migrations (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations). From 2.3.3 or earlier, 038 (of 2.3.4) is new too: it makes `tenant_id` unique in `tenant_settings`. If it prints the tenant ids that have more than one row, remove the extra rows and run it again. 039 makes the folder names of the IMAP import jobs case and accent sensitive. A job that ran before with two folders whose names differ only in case or accents must be run again from scratch, see the migration notes.
 
 ## 2.3.3 - 2026-11-13
 Upgrade step: run the migrations before starting piler-ui, see Run the migrations (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations). 034 to 037 are new: 034 the user's pending days, 035 the settings per account, 036 the personal API tokens, 037 the saved searches per account. The login reads the columns of 034 and 035: until they have run, every login fails.

@@ -16,8 +16,11 @@
 with 2.4.0 until &lt;code&gt;RETRIEVER_METHOD&lt;/code&gt; is &lt;code&gt;direct&lt;/code&gt; or &lt;code&gt;s3&lt;/code&gt;, see
 &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#retrieverd-removed-240"&gt;Retrieverd removed&lt;/a&gt;. Do this before the
 upgrade of piler-ui, the scanner and the other tools.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; run migration 039, see
-&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations"&gt;Run the migrations&lt;/a&gt;. It makes the folder
+&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; run the migrations before starting piler-ui, see
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations"&gt;Run the migrations&lt;/a&gt;. From 2.3.3 or earlier,
+038 (of 2.3.4) is new too: it makes &lt;code&gt;tenant_id&lt;/code&gt; unique in
+&lt;code&gt;tenant_settings&lt;/code&gt;. If it prints the tenant ids that have more than one row,
+remove the extra rows and run it again. 039 makes the folder
 names of the IMAP import jobs case and accent sensitive. A job that ran
 before with two folders whose names differ only in case or accents must be
 run again from scratch, see the migration notes.&lt;/p&gt;

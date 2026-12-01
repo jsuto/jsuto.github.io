@@ -1163,8 +1163,11 @@ the releases with security fixes, which have a Security section).</p>
 with 2.4.0 until <code>RETRIEVER_METHOD</code> is <code>direct</code> or <code>s3</code>, see
 <a href="../upgrade/#retrieverd-removed-240">Retrieverd removed</a>. Do this before the
 upgrade of piler-ui, the scanner and the other tools.</p>
-<p><strong>Upgrade step:</strong> run migration 039, see
-<a href="../upgrade/#run-the-migrations">Run the migrations</a>. It makes the folder
+<p><strong>Upgrade step:</strong> run the migrations before starting piler-ui, see
+<a href="../upgrade/#run-the-migrations">Run the migrations</a>. From 2.3.3 or earlier,
+038 (of 2.3.4) is new too: it makes <code>tenant_id</code> unique in
+<code>tenant_settings</code>. If it prints the tenant ids that have more than one row,
+remove the extra rows and run it again. 039 makes the folder
 names of the IMAP import jobs case and accent sensitive. A job that ran
 before with two folders whose names differ only in case or accents must be
 run again from scratch, see the migration notes.</p>
