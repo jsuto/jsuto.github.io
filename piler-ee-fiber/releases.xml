@@ -58,8 +58,8 @@ run again from scratch, see the migration notes.&lt;/p&gt;
   the command-line export and eDiscovery lacked them too, so they weren't the
   archived message. Those two get the archived message now. The Smart Insights
   scanner also sees the archived headers.&lt;/li&gt;
-&lt;li&gt;Sender and recipient search finds the words of an address: &lt;code&gt;marco&lt;/code&gt; or
-  &lt;code&gt;righetti&lt;/code&gt; finds &lt;code&gt;marco.righetti@mobilbyte.it&lt;/code&gt;, as it did in piler 1.x. The
+&lt;li&gt;Sender and recipient search finds the words of an address: &lt;code&gt;jane&lt;/code&gt; or
+  &lt;code&gt;doe&lt;/code&gt; finds &lt;code&gt;jane.doe@example.com&lt;/code&gt;, as it did in piler 1.x. The
   full address matches as before. Messages archived before 2.4.0 match only
   the full address until they are reindexed with &lt;code&gt;reindex&lt;/code&gt;. The Smart
   Insights rules use the same words.&lt;/li&gt;
