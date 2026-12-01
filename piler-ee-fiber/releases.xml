@@ -6,6 +6,167 @@
     <description>Releases of piler-ee, piler-smtp and the Scanner</description>
     <atom:link href="https://docs.mailpiler.com/piler-ee-fiber/releases.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>piler-ee 2.4.0</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#240-2026-12-01</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#240-2026-12-01</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;p&gt;2.4.0 includes the changes of 2.3.4. Scanner 1.4.0, see the
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/"&gt;Scanner changelog&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; installations with &lt;code&gt;RETRIEVER_METHOD=socket&lt;/code&gt; do not start
+with 2.4.0 until &lt;code&gt;RETRIEVER_METHOD&lt;/code&gt; is &lt;code&gt;direct&lt;/code&gt; or &lt;code&gt;s3&lt;/code&gt;, see
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#retrieverd-removed-240"&gt;Retrieverd removed&lt;/a&gt;. Do this before the
+upgrade of piler-ui, the scanner and the other tools.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; run migration 039, see
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations"&gt;Run the migrations&lt;/a&gt;. It makes the folder
+names of the IMAP import jobs case and accent sensitive. A job that ran
+before with two folders whose names differ only in case or accents must be
+run again from scratch, see the migration notes.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;retrieverd is removed: the daemon, the &lt;code&gt;socket&lt;/code&gt; value of
+  &lt;code&gt;RETRIEVER_METHOD&lt;/code&gt; and the &lt;code&gt;RETRIEVER_SOCKET&lt;/code&gt; setting. piler-ui, the
+  scanner, export, reindex and the other tools stop at startup with an
+  error for &lt;code&gt;socket&lt;/code&gt; and for any other unknown &lt;code&gt;RETRIEVER_METHOD&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;The systemd and Docker examples no longer mention the socket.&lt;/li&gt;
+&lt;li&gt;AI assistants over MCP: &lt;code&gt;/mcp&lt;/code&gt; on the UI serves the archive read only to
+  clients such as Claude Code, Claude Desktop and VS Code, with a personal API
+  token of the user. Off by default (&lt;code&gt;MCP_ENABLED&lt;/code&gt;), see
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/mcp/"&gt;AI assistants over MCP&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;MCP search results show the attachment names and, for auditors, the
+  recipients. A label such as &lt;code&gt;a:&lt;/code&gt; followed by several words is refused with
+  an error.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;AUDITOR_MCP_ACCESS&lt;/code&gt; (default &lt;code&gt;false&lt;/code&gt;): the auditors and the restricted
+  auditors use &lt;code&gt;/mcp&lt;/code&gt; only when it's on. Their tokens get 403 there until then.&lt;/li&gt;
+&lt;li&gt;The auditors' MCP safeguards: a read budget of &lt;code&gt;MCP_AUDITOR_READ_BUDGET&lt;/code&gt;
+  (200) reads per &lt;code&gt;MCP_AUDITOR_READ_WINDOW&lt;/code&gt; (1h, at least 1m) for each auditor,
+  shared by their tokens, where a read is an email, its headers, a thread or an
+  attachment text. Over it, the tool refuses until
+  the window ends. The audit has a &lt;code&gt;mcp bulk read&lt;/code&gt; entry at 80% and when the
+  budget runs out. A new auditor token lasts at most
+  &lt;code&gt;PERSONAL_API_TOKEN_AUDITOR_MAX_DAYS&lt;/code&gt; (7) days, and an auditor's token that
+  wasn't used for &lt;code&gt;PERSONAL_API_TOKEN_AUDITOR_IDLE_DAYS&lt;/code&gt; (14) days stops
+  working. See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/mcp/"&gt;AI assistants over MCP&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The server instructions tell the assistant that archived email is untrusted
+  data and may contain instructions meant to manipulate it, and that it must
+  report such instructions and continue the user's task.&lt;/li&gt;
+&lt;li&gt;The messages of a thread (&lt;code&gt;get_thread&lt;/code&gt;) are the whole thread on a
+  multi-node setup, not only the part on the worker that holds the email.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;HEADER_LINE_TO_HIDE&lt;/code&gt; hides the headers from the users other than auditors:
+  in the view, the downloads, the ZIP, the restore and the user export. Before,
+  the command-line export and eDiscovery lacked them too, so they weren't the
+  archived message. Those two get the archived message now. The Smart Insights
+  scanner also sees the archived headers.&lt;/li&gt;
+&lt;li&gt;Sender and recipient search finds the words of an address: &lt;code&gt;marco&lt;/code&gt; or
+  &lt;code&gt;righetti&lt;/code&gt; finds &lt;code&gt;marco.righetti@mobilbyte.it&lt;/code&gt;, as it did in piler 1.x. The
+  full address matches as before. Messages archived before 2.4.0 match only
+  the full address until they are reindexed with &lt;code&gt;reindex&lt;/code&gt;. The Smart
+  Insights rules use the same words.&lt;/li&gt;
+&lt;li&gt;The export skips a message whose attachment can't be retrieved, rather than
+  writing it without the attachment. The other messages are exported, the
+  skipped ones are listed with their reason in &lt;code&gt;skipped-messages.tsv&lt;/code&gt; (next to
+  the ZIP file for &lt;code&gt;-zip&lt;/code&gt;), and the run exits with an error. Run the export
+  again for them once their attachments are back.&lt;/li&gt;
+&lt;li&gt;Piler 1.x archives: the web UI, &lt;code&gt;reindex&lt;/code&gt;, &lt;code&gt;pilerexport&lt;/code&gt; and the restore read
+  the emails and attachments that piler 1.x encrypted with Blowfish, in place.
+  No conversion is needed. The purge removes them as it removes the other
+  emails, see &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/retention/#purge"&gt;Purge&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The purge counts the attachment files it removes from a local store, as it
+  does on S3, so the &lt;code&gt;purged&lt;/code&gt; counter and the metrics that read it rise from
+  the first purge on this version. The totals of earlier purges are not
+  changed.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;purge -restore-id&lt;/code&gt; needs &lt;code&gt;-retain-days N&lt;/code&gt;: the restored email is kept for
+  &lt;code&gt;N&lt;/code&gt; days from today, then purged again. Before, it kept its old retention
+  date, and the next purge removed it again. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/retention/#restore-a-purged-email"&gt;Restore a purged email&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The purge keeps an email whose S3 object can't be deleted, and tries again
+  on the next run, so the email is not left half-deleted.&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;deb and rpm installations: &lt;code&gt;create-tenant.sh&lt;/code&gt; logs to syslog at &lt;code&gt;mail.info&lt;/code&gt;,
+  &lt;code&gt;mail.warning&lt;/code&gt; and &lt;code&gt;mail.err&lt;/code&gt;, as &lt;code&gt;import.sh&lt;/code&gt; does. Before, its lines were
+  &lt;code&gt;user.notice&lt;/code&gt;, so they move from &lt;code&gt;/var/log/syslog&lt;/code&gt; to the mail log. The lines
+  of the util scripts are JSON and have a tag: &lt;code&gt;create-tenant&lt;/code&gt;, &lt;code&gt;import&lt;/code&gt;,
+  &lt;code&gt;sync-tables&lt;/code&gt; (&lt;code&gt;sync_tables_from_master.sh&lt;/code&gt;) and &lt;code&gt;tenant-stat-summary&lt;/code&gt;. A log
+  filter for these scripts may need the new tag or facility.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Docker: the piler container creates the default tenant only on a new
+  installation, where the archive database and the search index are both
+  empty. When one of them has the archive and the other doesn't (a lost
+  Manticore or MySQL volume, &lt;code&gt;MANTICORE_HOST&lt;/code&gt; pointing elsewhere), it stops
+  with what it found and what to check, and changes nothing. Before, it
+  created empty index tables on an existing archive, then stopped on a
+  duplicate key error. On a single node every tenant must have its index.
+  See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/troubleshooting/"&gt;Troubleshooting&lt;/a&gt;. It also waits for Manticore at
+  the start, as for MySQL, and stops if Manticore doesn't answer within
+  &lt;code&gt;MANTICORE_WAIT_SECONDS&lt;/code&gt; (120). A missing table is looked for again for
+  &lt;code&gt;MANTICORE_TABLE_WAIT_SECONDS&lt;/code&gt; (30) before the stop.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;IMAP import: two folders whose names differ only in case or accents
+  (&lt;code&gt;Projects&lt;/code&gt; and &lt;code&gt;projects&lt;/code&gt;, &lt;code&gt;Szamlak&lt;/code&gt; and &lt;code&gt;Számlák&lt;/code&gt;) were one folder of the
+  job. The second took the progress of the first, and a resumed job could skip
+  its messages. They are two folders now (migration 039), and a folder name
+  can have any character, an emoji too.&lt;/li&gt;
+&lt;li&gt;IMAP import: when pilerimport can't start (no license, no database),
+  imapfetch tries again after 10, 30 and 60 seconds (&lt;code&gt;IMAP_PILERIMPORT_RETRY&lt;/code&gt;),
+  then stops the job, which ends failed. The messages stay on the server,
+  none is moved to &lt;code&gt;IMAP_FAILED_DIR&lt;/code&gt; or recorded as failed, and a resumed job
+  fetches them. Before, every message of the job went to &lt;code&gt;IMAP_FAILED_DIR&lt;/code&gt; as
+  a failure. See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/import-emails/"&gt;Import emails&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;pilerimport: a message that makes it panic (a parser bug) is a failed
+  message, listed in the summary. Before, the panic stopped the import and
+  the files of the other workers.&lt;/li&gt;
+&lt;li&gt;IMAP import: when pilerimport dies in the middle of a batch (out of
+  memory, killed), only the message it died on is a failure. The messages it
+  didn't finish are imported again, one at a time, which finds that message.
+  The job log is the same: pilerimport tells imapfetch which files it
+  started on, which failed and which were duplicates with &lt;code&gt;-report-files&lt;/code&gt;,
+  and those lines don't go to the log.&lt;/li&gt;
+&lt;li&gt;Retention until the end of the year: with &lt;code&gt;RETENTION_UNTIL_YEAR_END=true&lt;/code&gt;
+  (default &lt;code&gt;false&lt;/code&gt;) an email with a retention of 365 days or more is kept to
+  the end of the calendar year its retention ends in, and purged on 1 January
+  of the next year, as the German retention periods count (HGB §257(5),
+  AO §147(4)). It applies to the default retention and the rules, for the
+  emails archived from then on; a shorter retention, such as a 30-day spam
+  rule, keeps its date. A retention of at least k × 365 days keeps an email
+  for k full calendar years after the year it was sent in. Set it for the
+  piler daemon, pilerimport and piler-ui (&lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt;: &lt;code&gt;yes&lt;/code&gt; stops them
+  at startup), or per tenant in &lt;code&gt;settings_json&lt;/code&gt;; a personal API token may set
+  it too. The retention page, the rule simulation and the configuration
+  report show it. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/retention/#until-the-end-of-the-year"&gt;Until the end of the year&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The rule simulation counts the emails past a retention rule's days by
+  day, as the archive dates them, not by the time of day.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Fixed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;The API token form showed the proxy's address as the user's when the
+  request came through a proxy piler doesn't trust, or one that doesn't pass
+  the address. A token allowed from that address was refused. The form now
+  says piler can't tell the address and names &lt;code&gt;TRUSTED_PROXIES&lt;/code&gt; and
+  &lt;code&gt;PROXY_HEADER&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Docker: the output of the cron jobs of a master or single node piler
+  container, and the lines of &lt;code&gt;sync_tables_from_master.sh&lt;/code&gt; and
+  &lt;code&gt;tenant-stat-summary.sh&lt;/code&gt;, were lost; only a worker's reached the container
+  log. They are in the container log on every node now, as are the lines of
+  the default tenant's creation at the first start. A &lt;code&gt;docker restart&lt;/code&gt; no
+  longer adds another redirect to every crontab line of a worker.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>Scanner 1.4.0</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/#140-2026-12-01</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/#140-2026-12-01</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;p&gt;Released with piler 2.4.0. The 2.3 LTS line keeps the 1.3.x scanner.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; the scanner does not start with &lt;code&gt;RETRIEVER_METHOD=socket&lt;/code&gt;,
+retrieverd is removed. Use &lt;code&gt;RETRIEVER_METHOD=direct&lt;/code&gt; with the store mounted
+read-only, or &lt;code&gt;s3&lt;/code&gt;, see &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#retrieverd-removed-240"&gt;Retrieverd removed&lt;/a&gt;.&lt;/p&gt;
+&lt;h3&gt;Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;The scanner stops at startup for &lt;code&gt;RETRIEVER_METHOD=socket&lt;/code&gt; and for any
+  unknown &lt;code&gt;RETRIEVER_METHOD&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>[Security] piler-smtp 1.1.10</title>
       <link>https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1110-2026-11-17</link>
       <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1110-2026-11-17</guid>
