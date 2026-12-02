@@ -615,12 +615,15 @@ recipient a rule matches is excluded even if that recipient is only in
 the envelope.</p>
 <h2 id="when-a-change-applies">When a change applies<a class="headerlink" href="#when-a-change-applies" title="Permanent link">#</a></h2>
 <ul>
-<li><strong>The piler daemon</strong> reads the rules again every 30 minutes: a new or
-  changed rule applies within 30 minutes, the first rule of a tenant too.
-  To check a new rule at once, use <a href="#simulate-a-rule">Simulate</a> instead of
-  a test email. If the database can't be read when the rules are due, the
-  daemon keeps the rules it has, logs an error and tries again every 30
-  seconds. It reads the default retention for each email.</li>
+<li><strong>The piler daemon</strong> reads the rules of a tenant with its first email
+  after the daemon starts, then again every 30 minutes: a new or changed
+  rule applies within 30 minutes. This is true for the first rule of a
+  tenant whose emails were already archived without rules, too. Rules
+  created before a tenant's first email apply to that email. To check a
+  new rule at once, use <a href="#simulate-a-rule">Simulate</a> instead of a test
+  email. If the database can't be read when the rules are due, the daemon
+  keeps the rules it has, logs an error and tries again every 30 seconds.
+  It reads the default retention for each email.</li>
 <li><strong>pilerimport</strong> reads the rules and the default retention when it starts:
   a change applies to the next import run.</li>
 <li><strong>Multi-node:</strong> the rules are created on the master. Each worker copies

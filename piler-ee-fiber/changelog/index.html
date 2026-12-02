@@ -1198,9 +1198,11 @@ the releases with security fixes, which have a Security section).</p>
 <h2 id="241-unreleased">2.4.1 - unreleased<a class="headerlink" href="#241-unreleased" title="Permanent link">#</a></h2>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
-<li>The first exclusion or retention rule of a tenant applies within 30
-  minutes, like every other new or changed rule. It applied from the next
-  email before, as a side effect of the fix below. See
+<li>A rule added to a tenant whose emails were already archived without
+  rules applies within 30 minutes, like every other new or changed rule.
+  It applied from the next email before, as a side effect of the fix
+  below. Rules created before a tenant's first email still apply to that
+  email. See
   <a href="../retention/#when-a-change-applies">When a change applies</a>.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
