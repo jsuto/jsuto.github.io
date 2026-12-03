@@ -682,6 +682,16 @@ the piler container), for each tenant whose <code>enable_purge</code> is on in
 <li><strong>Multi-node:</strong> the purge runs on every worker, by the <code>enable_purge</code> of
   the tenant on that worker. A worker without the tenant's row doesn't purge
   it.</li>
+<li><strong>Errors</strong> (2.4.1+): the purge doesn't start if MariaDB or Manticore
+  can't be reached, or Manticore has no index of the tenant (check
+  <code>MANTICORE_DSN</code>). It removes the stored files of the emails first, then
+  their index entries (with the notes and tags of the users), then marks
+  them deleted. An email whose stored file can't be removed stays as it
+  was, searchable. If an index entry can't be removed, the emails of that
+  batch are not marked deleted and the purge stops; the next run tries
+  them again. If anything was left
+  behind (a file, an index entry, a database row), the purge exits with 1
+  and logs the errors, so the cron job or your monitoring sees it.</li>
 <li><strong>Turned off</strong> (<code>enable_purge</code> is 0): the emails stay in the archive after
   their retention date, until it's turned on again. Until then:</li>
 <li>an email that was indexed before its retention date ended stays

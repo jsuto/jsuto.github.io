@@ -1254,6 +1254,19 @@ caught up, see <a href="../reindex/#when-to-run-it">Reindex</a>.</p>
   restored as the documentation says.</li>
 <li><code>purge -dry-run -restore-id</code> restored the email for real: the restore has
   no dry run. The combination is now refused.</li>
+<li>The purge went on without removing the index entries when
+  <code>MANTICORE_DSN</code> was invalid, and the purged emails stayed in the search.
+  Now it stops at the start if MariaDB or Manticore can't be reached, or
+  Manticore has no index of the tenant. An email whose index entry or
+  stored file can't be removed is not marked purged, so the next run tries
+  it again (a stored file that couldn't be removed stayed for good).</li>
+<li>The purge exited with 0 when emails, files or index entries couldn't be
+  removed, and a restore whose index entry couldn't be written exited
+  with 0 too. Both exit with 1 now.</li>
+<li>The purge left the notes and tags of the users on the purged emails in
+  the search index.</li>
+<li>The dry run listed and counted the stored files that were already gone,
+  and with S3 it counted every object and reported a stored size of 0.</li>
 </ul>
 <h2 id="240-2026-12-01">2.4.0 - 2026-12-01<a class="headerlink" href="#240-2026-12-01" title="Permanent link">#</a></h2>
 <p>2.4.0 includes the changes of 2.3.4. Scanner 1.4.0, see the
