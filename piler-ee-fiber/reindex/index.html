@@ -268,6 +268,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#emails-missing-from-the-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Emails missing from the search
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-to-run-it" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -334,7 +345,7 @@ stored emails. Use it after restoring the archive without its search index,
 after a restore of an email, or to bring old index entries up to date with
 a newer piler (e.g. the e-invoice mark of 2.3.0, the address search of
 2.4.0).</p>
-<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; [-workers &lt;n&gt;] [-progress]
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; [-workers &lt;n&gt;] [-progress] [-missing]
 </code></pre>
 <table>
 <thead>
@@ -361,6 +372,10 @@ a newer piler (e.g. the e-invoice mark of 2.3.0, the address search of
 <td>A progress bar, and the summary on the standard output instead of the log</td>
 </tr>
 <tr>
+<td><code>-missing</code></td>
+<td>Only reindexes the emails of the range that have no index entry, see <a href="#emails-missing-from-the-search">Emails missing from the search</a></td>
+</tr>
+<tr>
 <td><code>-participants</code></td>
 <td>Only fills the <code>participants</code> attribute of the entries that don't have it, see <a href="../upgrade/#add-the-participants-column-230">Add the participants column</a></td>
 </tr>
@@ -373,6 +388,26 @@ a newer piler (e.g. the e-invoice mark of 2.3.0, the address search of
 A large archive takes hours; the search keeps working meanwhile, and an
 entry is replaced when it's rebuilt. A large range can be split into
 smaller ones, run one after the other.</p>
+<h2 id="emails-missing-from-the-search">Emails missing from the search<a class="headerlink" href="#emails-missing-from-the-search" title="Permanent link">#</a></h2>
+<p>An email that is in the archive (the <code>metadata</code> table) but has no index
+entry can't be found by a search. This happens when Manticore was down or
+lost its data while the emails were archived, or when an index entry
+couldn't be written. <code>-missing</code> reindexes only those emails:</p>
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; -missing -progress
+</code></pre>
+<p>It reads the range 1000 emails at a time, looks the live ones up in the
+index, and reindexes the ones that aren't there. The emails that have an
+entry are left alone, so a full range is checked in a fraction of the time
+of a reindex. The emails archived in the last 5 minutes are not taken for
+missing: the archiving may still be writing their entry.</p>
+<pre><code>Checked 2400000 live messages of the range: 915000 have no index entry
+Reindex completed: processed=915000, succeeded=915000, failed=0
+</code></pre>
+<p>The emails left out of the reindex (removed, past their retention, or
+purged, see below) are not missing: they have no entry on purpose. If the
+index can't be read, the run stops with an error before reindexing
+anything. Run it again with the same range after a failure: the emails
+reindexed by then have their entry.</p>
 <h2 id="when-to-run-it">When to run it<a class="headerlink" href="#when-to-run-it" title="Permanent link">#</a></h2>
 <p>Run the reindex once the <a href="../changelog-scanner/">Scanner</a> has caught up with
 the emails of the range. The reindex keeps the Smart Insights categories of
