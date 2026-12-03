@@ -1220,6 +1220,13 @@ caught up, see <a href="../reindex/#when-to-run-it">Reindex</a>.</p>
   It checks the range 1000 emails at a time and leaves the emails that are
   found in the search alone. See
   <a href="../reindex/#emails-missing-from-the-search">Emails missing from the search</a>.</li>
+<li><code>pilerimport -failed-dir &lt;dir&gt;</code> moves the files that failed out of the
+  import directory, with their envelope files and the reason in
+  <code>&lt;file&gt;.err</code>, so the directory can be imported again once the reason is
+  fixed. See <a href="../import-emails/#failed-files">Failed files</a>.</li>
+<li>A docs page on the <a href="../archiving-pipeline/">archiving pipeline</a>: where an
+  email that fails ends up, the metrics, alerts and log lines, and how to
+  process the error directory again.</li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>

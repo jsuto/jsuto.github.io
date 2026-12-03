@@ -330,8 +330,8 @@
 
 <h1 id="hosting-monitoring">Hosting: monitoring<a class="headerlink" href="#hosting-monitoring" title="Permanent link">#</a></h1>
 <p>This documentation applies to Piler enterprise edition 2.3.0+</p>
-<p>Revision #4</p>
-<p>Publication date: 2026-NOV-01</p>
+<p>Revision #5</p>
+<p>Publication date: 2026-DEC-03</p>
 <p>piler-ui exposes its metrics in the Prometheus text format at <code>/metrics</code>,
 and a health check at <code>/healthz</code> (<code>503</code> when MariaDB, Manticore or Redis is
 down). Any monitoring system that reads Prometheus metrics can use them:
@@ -467,9 +467,11 @@ hour, the snapshot or a tenant's usage over an hour old. With several
 masters each serves the same values.</p>
 <h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">#</a></h2>
 <p>The containers log to stdout in JSON: collect them with your log system
-(the Grafana Cloud example sends them to Loki). piler logs every archived
-email (<code>stored metadata id=..., message id=...</code>), and errors with the
-reason.</p>
+(the Grafana Cloud example sends them to Loki). piler logs every email
+with its result (<code>status=stored</code>, <code>duplicate</code>, <code>discarded</code>, <code>error</code>), and
+errors with the reason. See
+<a href="../../archiving-pipeline/">Archiving pipeline and failure handling</a> for
+where a failed email ends up and how to process it again.</p>
 
 
 

@@ -280,6 +280,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#what-happens-to-each-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What happens to each file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#failed-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Failed files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#bcc-recipients-of-migrated-mail" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -579,9 +601,9 @@
 
 
 <h1 id="import-emails">Import emails<a class="headerlink" href="#import-emails" title="Permanent link">#</a></h1>
-<p>This documentation applies to Piler enterprise edition 2.1.0 (envelope files and <code>-add-recipients</code>: 2.2.4+, PST files and the Microsoft 365 download options: 2.3.0+, the IMAP failed messages, logs and <code>import.sh -requeue</code>: 2.3.4+)</p>
-<p>Revision #7</p>
-<p>Publication date: 2026-NOV-28</p>
+<p>This documentation applies to Piler enterprise edition 2.1.0 (envelope files and <code>-add-recipients</code>: 2.2.4+, PST files and the Microsoft 365 download options: 2.3.0+, the IMAP failed messages, logs and <code>import.sh -requeue</code>: 2.3.4+, <code>-failed-dir</code>: 2.4.1+)</p>
+<p>Revision #8</p>
+<p>Publication date: 2026-DEC-03</p>
 <h2 id="import-local-emails">Import local emails<a class="headerlink" href="#import-local-emails" title="Permanent link">#</a></h2>
 <pre><code>Usage: pilerimport [options]
 
@@ -594,6 +616,8 @@ Options:
         With -add-recipients: report what would be added, change nothing
   -eml string
         Process a single EML file
+  -failed-dir string
+        With -dir or -eml: move the files that failed here, with their envelope files and the reason in &lt;file&gt;.err
   -mbox string
         Process an mbox file (extracts all messages)
   -progress
@@ -617,7 +641,106 @@ Examples:
   pilerimport -mbox archive.mbox -tenantid fictive -workers 4 -progress
   pilerimport -pst mailbox.pst -x500-map dn-to-mail.csv -workers 4 -progress
   pilerimport -dir /path/to/emails -remove -workers 4 -progress
+  pilerimport -dir /path/to/emails -remove -failed-dir /path/to/failed
   pilerimport -dir /path/to/emails -add-recipients -dry-run
+</code></pre>
+<h3 id="what-happens-to-each-file">What happens to each file<a class="headerlink" href="#what-happens-to-each-file" title="Permanent link">#</a></h3>
+<p>pilerimport archives each email completely before it goes on: when it
+counts an email as successful, the email is stored, its metadata is
+committed and its search index entry is written. Nothing is left to a
+later step. Each file ends up in one of these, logged per file and counted
+in the summary at the end:</p>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
+<th>With <code>-remove</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Successful</td>
+<td>archived and searchable</td>
+<td>removed</td>
+</tr>
+<tr>
+<td>Not indexed</td>
+<td>stored, but its retention had already ended at the import: it's not searchable, and the purge deletes it. Also counted as successful</td>
+<td>removed</td>
+</tr>
+<tr>
+<td>Duplicate</td>
+<td>already archived. A missing search index entry of the archived email is written, and the recipients of its envelope file are added within <code>ENVELOPE_MERGE_WINDOW_HOURS</code></td>
+<td>removed</td>
+</tr>
+<tr>
+<td>Excluded</td>
+<td>an exclusion rule matched: not archived, on purpose</td>
+<td>removed</td>
+</tr>
+<tr>
+<td>Failed</td>
+<td>not archived: e.g. an email that can't be parsed, a database or storage error</td>
+<td>never removed; moved with <code>-failed-dir</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code>=== Import Summary ===
+Tenant ID:       piler
+Total files:     5000
+Successful:      4990
+Duplicates:      6
+Excluded:        0
+Not indexed:     0 (retention ended; stored for the purge)
+Failed:          4
+</code></pre>
+<p>The reason of each failure is in the log (<code>Failed to process &lt;file&gt;:
+&lt;reason&gt;</code>), the failed files are listed after the summary, and the exit code
+is 1. Running pilerimport again on the same files is safe: the emails
+archived meanwhile are duplicates.</p>
+<p><strong>Importing old mail:</strong> an email whose retention has already ended when
+it's imported, i.e. older than the retention of its tenant
+(<code>retention_days</code>) or of the <a href="../retention/">retention rule</a> it matches, is
+counted as "Not indexed": it's stored for the purge, but not searchable.
+Set a retention long enough for the oldest emails before importing them.</p>
+<h3 id="failed-files">Failed files<a class="headerlink" href="#failed-files" title="Permanent link">#</a></h3>
+<p>From 2.4.1, <code>-failed-dir</code> moves each file that failed out of the import
+directory, with its envelope file, and writes the reason next to it. The
+files keep their path below <code>-dir</code> (with <code>-eml</code>, their name):</p>
+<pre><code>pilerimport -dir /var/tmp/emails -remove -failed-dir /var/piler/import-failed
+</code></pre>
+<pre><code>/var/piler/import-failed/jane/Inbox/1.eml
+/var/piler/import-failed/jane/Inbox/1.eml.env
+/var/piler/import-failed/jane/Inbox/1.eml.err
+</code></pre>
+<pre><code>file: /var/tmp/emails/jane/Inbox/1.eml
+time: 2026-12-03T10:00:00Z
+error: failed to parse email: failed to parse email: malformed header line: &quot;X-MS-Exchange-Or7&quot;
+</code></pre>
+<p>A name taken by an earlier failure gets a number (<code>1.eml.1</code>): nothing is
+overwritten. pilerimport creates the directory and checks it before it
+imports anything: it must not overlap the <code>-dir</code> directory (neither inside
+it nor above it), and it must belong to the user pilerimport runs as, with
+no write access for others, since the failed emails and their Bcc
+recipients go there. A file that can't be moved, or is a symbolic link,
+stays where it is, and the list after the summary says why. The envelope
+file reaches the failed directory before the email leaves, so even a killed
+run never leaves an email without it.</p>
+<p>Once the reason is fixed, import the failed directory, with another
+<code>-failed-dir</code> for what fails again:</p>
+<pre><code>pilerimport -dir /var/piler/import-failed -remove -failed-dir /var/piler/import-failed-2
+</code></pre>
+<p><code>-dir</code> skips the notes (an <code>.err</code> file next to its email, starting with
+<code>file:</code>; any other <code>.err</code> file is imported), and <code>-remove</code> removes the note
+of an email that is archived. An email that fails again gets a new note in
+the new failed directory, and its earlier note is removed: the new note
+has the newest reason, and the path in the earlier failed directory. <code>-failed-dir</code> works with <code>-dir</code> and <code>-eml</code>; an mbox
+or PST file has no file per email to move.</p>
+<p>A pilerimport installed setuid or setgid refuses <code>-failed-dir</code>: it would move
+the files as the piler user, so anyone allowed to run it could move piler's
+own files. Run it as the piler user instead:</p>
+<pre><code>sudo -u piler pilerimport -dir /var/tmp/emails -remove -failed-dir /var/piler/import-failed
 </code></pre>
 <h3 id="bcc-recipients-of-migrated-mail">Bcc recipients of migrated mail<a class="headerlink" href="#bcc-recipients-of-migrated-mail" title="Permanent link">#</a></h3>
 <p>A Bcc recipient is in no header of an EML file, so it can't find the email after the import. If you know the recipients of each email, put them in an envelope file next to the EML (<code>message.eml.env</code> for <code>message.eml</code>):</p>

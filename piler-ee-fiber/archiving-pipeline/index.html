@@ -1,0 +1,640 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://docs.mailpiler.com/piler-ee-fiber/archiving-pipeline/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+    
+    
+      
+        <title>Archiving pipeline and failure handling - piler enterprise 2.x documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.618322db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#archiving-pipeline-and-failure-handling" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-header__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            piler enterprise 2.x documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Archiving pipeline and failure handling
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-nav__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    piler enterprise 2.x documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://mailpiler.com/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The stages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-a-failure-ends-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where a failure ends up
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metrics-and-alerts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metrics and alerts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#log-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Log lines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#processing-the-error-directory-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Processing the error directory again
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checking-the-archive-against-the-index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the archive against the index
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="archiving-pipeline-and-failure-handling">Archiving pipeline and failure handling<a class="headerlink" href="#archiving-pipeline-and-failure-handling" title="Permanent link">#</a></h1>
+<p>This documentation applies to Piler enterprise edition 2.3.0+ (<code>reindex -missing</code> and <code>pilerimport -failed-dir</code>: 2.4.1+)</p>
+<p>Revision #1</p>
+<p>Publication date: 2026-DEC-03</p>
+<p>This page follows an email from the SMTP transaction to the search index,
+and shows where it ends up when a step fails, how you see it, and how to
+process it again. Nothing is retried automatically, and nothing is dropped
+silently: an email piler accepted is in the archive, in the queue, or in the
+error directory.</p>
+<h2 id="the-stages">The stages<a class="headerlink" href="#the-stages" title="Permanent link">#</a></h2>
+<ol>
+<li><strong>piler-smtp</strong> receives the email from your mail server or Microsoft</li>
+<li>It answers <code>250</code> only after the email is written to disk,
+   fsync'ed, and linked into a worker directory (<code>/var/piler/tmp/&lt;n&gt;</code>)
+   with the directory fsync'ed: from that moment the email survives a
+   crash or a power loss. The <a href="../envelope-recipients/">envelope file</a>, if
+   enabled, is written before the email. If any of this fails, the client
+   gets <code>451</code> and sends the email again later.</li>
+<li><strong>The piler daemon</strong> takes the emails of each worker directory in
+   batches (<code>BATCH_SIZE</code>, <code>PILER_THREADS</code> workers), and archives each one
+   synchronously, in this order:<ol>
+<li>parses it (<code>MIME_MAX_DEPTH</code>, <code>MIME_MAX_PARTS</code>),</li>
+<li>applies the exclusion rules,</li>
+<li>stores the encrypted email and its attachments (in the store, or in
+   <code>/var/piler/s3</code> for s3uploader),</li>
+<li>commits its metadata in MariaDB in one transaction (retried 3 times
+   on a deadlock or a lock wait timeout),</li>
+<li>writes its search index entry in Manticore,</li>
+<li>removes the email (and its envelope file) from the worker directory.</li>
+</ol>
+</li>
+<li><strong>s3uploader</strong> (only with <a href="../s3-storage/">S3 storage</a>) uploads the
+   stored files, and removes them from <code>/var/piler/s3</code>.</li>
+</ol>
+<p>pilerimport archives the same way, without the SMTP and queue steps; see
+<a href="../import-emails/#what-happens-to-each-file">What happens to each file</a>.</p>
+<h2 id="where-a-failure-ends-up">Where a failure ends up<a class="headerlink" href="#where-a-failure-ends-up" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>What happens</th>
+<th>Where the email is</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>piler-smtp can't write or queue the email</td>
+<td>Nowhere: the client got <code>451</code></td>
+<td>Nothing, the client sends it again</td>
+</tr>
+<tr>
+<td>piler-smtp rejects it (<code>550</code> licensed domain, <code>552</code> too large, <code>554</code> empty)</td>
+<td>Nowhere: the sender gets a bounce</td>
+<td>Check the piler-smtp log</td>
+</tr>
+<tr>
+<td>It can't be parsed, is over a MIME limit, its envelope file can't be read, it can't be stored, or its metadata can't be committed</td>
+<td>The error directory (<code>/var/piler/error</code>), with its envelope file</td>
+<td><a href="#processing-the-error-directory-again">Process it again</a> when the cause is fixed</td>
+</tr>
+<tr>
+<td>Its search index entry can't be written</td>
+<td>The error directory; its metadata is committed</td>
+<td>Process it again: it's found as a duplicate, and the missing index entry is written</td>
+</tr>
+<tr>
+<td>The daemon stops or crashes during the email</td>
+<td>Still in the worker directory</td>
+<td>Nothing: it's processed again at the start, as a duplicate if it got as far as its metadata, and its missing index entry is written</td>
+</tr>
+<tr>
+<td>It can't be moved to the error directory (e.g. the disk is full)</td>
+<td>Still in the worker directory: it fails again at every batch</td>
+<td>Fix the disk; it's counted as an error at every try</td>
+</tr>
+<tr>
+<td>It's a duplicate (the same Message-ID)</td>
+<td>Dropped, counted as a duplicate</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>An exclusion rule matched</td>
+<td>Dropped, counted as discarded</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Its retention had already ended</td>
+<td>Stored and its metadata committed, but not indexed: the purge deletes it</td>
+<td>Nothing; see <a href="../import-emails/#what-happens-to-each-file">Import old mail</a></td>
+</tr>
+<tr>
+<td>s3uploader can't upload a file after its retries</td>
+<td>The error directory (the same one)</td>
+<td>Move it back to <code>/var/piler/s3/0/</code>, see <a href="../s3-storage/">S3 storage</a></td>
+</tr>
+</tbody>
+</table>
+<p>There is no other queue, database table or retry loop of failures: the
+error directory is the dead-letter queue.</p>
+<h2 id="metrics-and-alerts">Metrics and alerts<a class="headerlink" href="#metrics-and-alerts" title="Permanent link">#</a></h2>
+<p>piler-ui's <code>/metrics</code> (see <a href="../hosting/monitoring/">Monitoring</a> for the
+setup) has the counts of the daemon and of s3uploader of its node:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>piler_archive_messages_total{result="archived\|duplicate\|discarded\|error"}</code></td>
+<td>The emails the daemon processed, by result</td>
+</tr>
+<tr>
+<td><code>piler_queue_files</code></td>
+<td>The emails waiting in the worker directories</td>
+</tr>
+<tr>
+<td><code>piler_error_dir_files</code></td>
+<td>The files in the error directory: emails, and S3 files not uploaded</td>
+</tr>
+<tr>
+<td><code>piler_s3_uploads_total{result}</code>, <code>piler_s3_queue_files</code>, <code>piler_s3_queue_oldest_age_seconds</code></td>
+<td>The S3 uploads, and the files waiting for them</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://github.com/jsuto/piler-examples/tree/master/examples/monitoring">alert rules</a>
+of the examples cover each failure above:</p>
+<table>
+<thead>
+<tr>
+<th>Alert</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PilerArchivingErrors</code></td>
+<td>Any email failed in the last 10 minutes</td>
+</tr>
+<tr>
+<td><code>PilerErrorDirectoryNotEmpty</code></td>
+<td>The error directory has files for an hour</td>
+</tr>
+<tr>
+<td><code>PilerArchivingStalled</code></td>
+<td>Emails wait, and the daemon processed none for 20 minutes</td>
+</tr>
+<tr>
+<td><code>PilerQueueBacklog</code></td>
+<td>Over 10000 emails wait for 30 minutes</td>
+</tr>
+<tr>
+<td><code>PilerPipelineMetricsMissing</code></td>
+<td>The daemon hasn't written its metrics for 15 minutes</td>
+</tr>
+<tr>
+<td><code>PilerTenantJournalingStopped</code></td>
+<td>A tenant received no email for 6 hours</td>
+</tr>
+<tr>
+<td><code>PilerS3UploadErrors</code>, <code>PilerS3UploadBacklog</code></td>
+<td>S3 uploads fail, or a file waits over an hour</td>
+</tr>
+</tbody>
+</table>
+<p>piler-smtp has no metrics: its accepted and rejected transactions are in
+its log only.</p>
+<h2 id="log-lines">Log lines<a class="headerlink" href="#log-lines" title="Permanent link">#</a></h2>
+<p>The piler daemon logs one line per email, with its result in <code>status=</code>:</p>
+<pre><code>tenant=acme, metadata id=1814517, piler id=..., message-id=&lt;...&gt;, retention=2557, status=stored
+tenant=acme, file=..., piler id=..., status=duplicate, error=...
+tenant=acme, file=..., piler id=..., message id=&lt;...&gt;, status=discarded, rule=..., rule id=...
+tenant=acme, piler id=..., file=..., status=error
+</code></pre>
+<p>The line before a <code>status=error</code> has the reason (<code>Worker &lt;n&gt;: Failed to
+process &lt;file&gt;: &lt;reason&gt;</code>). An email stored without an index entry has
+<code>status=stored, not indexed: the retention has ended</code>.</p>
+<p>piler-smtp logs each accepted email (<code>received: &lt;file&gt;, tenant=..., from=...,
+size=..., client=...</code>), and with <code>ERROR:</code> the recipient domains it's not
+licensed for, unknown tenants, emails over the size limit, and the disk
+errors that made it answer <code>451</code>.</p>
+<h2 id="processing-the-error-directory-again">Processing the error directory again<a class="headerlink" href="#processing-the-error-directory-again" title="Permanent link">#</a></h2>
+<p>First fix the cause: the log line before the <code>status=error</code> of the email
+has it. Then move the emails back to a worker directory, and the daemon
+archives them like new ones. An email that fails again goes back to the
+error directory.</p>
+<p>The error directory has both the emails of the daemon and the files
+s3uploader couldn't upload. The S3 files end in <code>.m</code>, or have <code>-A00-</code> in
+their name; everything else is an email, maybe with its <code>.env</code> envelope
+file. Move the envelope file first, so the email never arrives without it,
+and run this as the piler user (in the piler container with Docker). <code>mv</code>
+within <code>/var/piler</code> is a rename, so the daemon never sees a half copied
+file:</p>
+<pre><code>cd /var/piler/error
+find . -maxdepth 1 -type f ! -name '*.env' ! -name '*.m' ! -name '*-A00-*' | while read -r f; do
+    [ -f &quot;$f.env&quot; ] &amp;&amp; mv &quot;$f.env&quot; /var/piler/tmp/0/
+    mv &quot;$f&quot; /var/piler/tmp/0/
+done
+</code></pre>
+<p>On a multi-tenant installation the emails are named <code>&lt;tenant&gt;-&lt;id&gt;</code>, and
+are archived for that tenant again.</p>
+<p>An email over a MIME limit fails again in the daemon; if it's real mail,
+archive it with pilerimport and a higher limit, see
+<a href="../fiber-ui-config-options/#mime_max_parts">MIME_MAX_PARTS</a>.</p>
+<h2 id="checking-the-archive-against-the-index">Checking the archive against the index<a class="headerlink" href="#checking-the-archive-against-the-index" title="Permanent link">#</a></h2>
+<p>The checks below find what the metrics can't:</p>
+<ul>
+<li><strong>Accepted by piler-smtp, never archived:</strong> the email is in a worker
+  directory (<code>piler_queue_files</code>) or in the error directory
+  (<code>piler_error_dir_files</code>). The daemon removes an email only after it's
+  archived, so there's no other place.</li>
+<li><strong>Archived, but not in MariaDB:</strong> can't happen silently. The metadata is
+  committed before the index entry is written; an email whose metadata
+  can't be committed goes to the error directory. A stored file that no
+  email refers to (the daemon stopped between the two) is found by
+  <code>purge -orphans</code>.</li>
+<li><strong>In MariaDB, but not in the search index:</strong> <code>reindex -missing</code> checks a
+  range of ids, and writes the missing entries. It leaves the emails of
+  the last 5 minutes to the daemon, and the removed and expired ones out.
+  See <a href="../reindex/#emails-missing-from-the-search">Emails missing from the search</a>.</li>
+</ul>
+<p>E.g. a nightly check of the emails of the last two days:</p>
+<pre><code>mariadb piler -N -e 'select min(id), max(id) from metadata where arrived &gt;= unix_timestamp(now() - interval 2 day)'
+reindex -tenantid piler -start &lt;min&gt; -stop &lt;max&gt; -missing
+</code></pre>
+<pre><code>Checked 41230 live messages of the range: 0 have no index entry
+</code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
+      
+    
+  </body>
+</html>
