@@ -1196,6 +1196,12 @@ release of piler-ee, piler-smtp and the Scanner) or
 <a href="https://docs.mailpiler.com/piler-ee-fiber/security.xml">security.xml</a> (only
 the releases with security fixes, which have a Security section).</p>
 <h2 id="241-unreleased">2.4.1 - unreleased<a class="headerlink" href="#241-unreleased" title="Permanent link">#</a></h2>
+<p>Scanner 1.4.1, see the <a href="../changelog-scanner/">Scanner changelog</a>.</p>
+<p><strong>Upgrade notes:</strong> if you reindexed emails archived by piler 1.x or by an
+early 2.x version, reindex them again with 2.4.1: their entries may lack
+attachments, the text after the first attachment, the size, the direction
+and the Smart Insights categories. Run the reindex once the scanner has
+caught up, see <a href="../reindex/#when-to-run-it">Reindex</a>.</p>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
 <li>A rule added to a tenant whose emails were already archived without
@@ -1216,6 +1222,38 @@ the releases with security fixes, which have a Security section).</p>
   it has, logs an error and tries again in 30 seconds. Before, an email
   whose rules couldn't be read was archived without the exclusion and
   retention rules.</li>
+<li>reindex lost the attachments of many emails archived by piler 1.x and by
+  the first 2.x versions after the first attachment: the entry had 0
+  attachments, no attachment types, and no text after the first
+  attachment. These emails are now read in full.</li>
+<li>reindex wrote the size of the email without its attachments, the
+  direction as unknown, and dropped the Smart Insights categories of the
+  entry. The size and the direction now come from the database, and the
+  categories are kept. If they can't be read, the email is counted as
+  failed and its entry is left as it is.</li>
+<li>With attachment extraction, reindex took the attachment types from their
+  content instead of the email. The names and types are now those of the
+  email, and each attachment is decoded by its own transfer encoding.</li>
+<li>reindex counts the emails whose attachment couldn't be read in the
+  summary (the entry is written without its text), and says so when all
+  the emails of a range are left out (removed, past their retention, or
+  purged). See <a href="../reindex/">Reindex</a>.</li>
+<li>The body preview in the search results and the AI summary of an email
+  lost the text after an attachment of some emails with CRLF line endings.</li>
+<li>The envelope merge and <code>pilerimport -add-recipients</code> wrote the search
+  index entry without its Smart Insights categories when they couldn't be
+  read. Now the entry is not written then: the merged email goes to the
+  error directory, and <code>-add-recipients</code> fails the file.</li>
+<li><code>pilerimport -add-recipients</code> stops the run when MariaDB or Manticore
+  can't be reached, instead of failing every remaining file the same way.
+  Run it again when they work, see
+  <a href="../envelope-recipients/#adding-the-recipients-to-mail-imported-earlier">Adding the recipients to mail imported earlier</a>.</li>
+<li><code>purge -dry-run</code> and <code>purge -restore-id</code> exited without doing anything
+  for a tenant with <code>enable_purge</code> turned off. Both run now: the dry run
+  shows what turning the purge on would remove, and a purged email can be
+  restored as the documentation says.</li>
+<li><code>purge -dry-run -restore-id</code> restored the email for real: the restore has
+  no dry run. The combination is now refused.</li>
 </ul>
 <h2 id="240-2026-12-01">2.4.0 - 2026-12-01<a class="headerlink" href="#240-2026-12-01" title="Permanent link">#</a></h2>
 <p>2.4.0 includes the changes of 2.3.4. Scanner 1.4.0, see the

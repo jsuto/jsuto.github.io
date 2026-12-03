@@ -688,7 +688,7 @@ the piler container), for each tenant whose <code>enable_purge</code> is on in
     searchable and viewable;</li>
 <li>an email whose retention had already ended when it was archived is
     stored, but not indexed, so it isn't searchable;</li>
-<li>an export and a reindex leave out the emails past their retention, and
+<li>an export and a <a href="../reindex/">reindex</a> leave out the emails past their retention, and
     a removed email stays out of them as before.</li>
 </ul>
 <p>So if you keep the mail of a tenant without purging it, set the retention
@@ -699,7 +699,9 @@ the piler container), for each tenant whose <code>enable_purge</code> is on in
 only the stored skeleton files (<code>.m</code>) of the emails it would purge. A purge
 without <code>-dry-run</code> also removes the stored attachment files of those emails,
 unless another email that is kept still has the same attachment. The dry
-run marks nothing in the database, so it doesn't list the attachments.</p>
+run marks nothing in the database, so it doesn't list the attachments. It
+also runs with <code>enable_purge</code> turned off (2.4.1+), to see what turning it
+on would remove.</p>
 <p>An attachment that two emails share is kept while one of them is stored.
 Purging the first of them keeps the attachment for the other. When the other
 is purged later, the attachment is removed, and the first email can no longer

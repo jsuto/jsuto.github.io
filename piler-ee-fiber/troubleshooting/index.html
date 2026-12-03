@@ -434,7 +434,7 @@ command: their tables are gone too.</p>
 docker compose exec piler su -s /bin/bash piler -c 'reindex -tenantid piler -start 1 -stop &lt;max id&gt; -progress'</code></p>
 <p>A multi-tenant installation reindexes every tenant, with the ids of its
 database (<code>piler_&lt;tenant&gt;</code>). A large archive takes hours: the search finds
-the emails as the reindex gets to them.</p>
+the emails as the reindex gets to them. See <a href="../reindex/">Reindex</a>.</p>
 </li>
 </ol>
 <h2 id="archive-database-empty">Archive database empty<a class="headerlink" href="#archive-database-empty" title="Permanent link">#</a></h2>
