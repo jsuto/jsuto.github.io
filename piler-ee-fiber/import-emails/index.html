@@ -699,6 +699,26 @@ Failed:          4
 &lt;reason&gt;</code>), the failed files are listed after the summary, and the exit code
 is 1. Running pilerimport again on the same files is safe: the emails
 archived meanwhile are duplicates.</p>
+<p><strong>When the databases can't be reached:</strong> from 2.4.1, an import with <code>-dir</code>
+or <code>-eml</code> stops when MariaDB or Manticore can't be reached. That includes a
+refused or dropped connection, no answer in time, too many connections, or
+a MariaDB that turned read only. An error that Manticore answers with
+(e.g. a dropped search table) fails each email instead. Every next file would fail the same way,
+so failing them one by one would only fill the list of failed files. When
+only the connection was lost but both databases answer at once, the error
+was of that email (e.g. one whose search index write makes Manticore drop
+the connection): it fails like any other, and the import goes on.</p>
+<ul>
+<li>The file that hit the error is not counted as failed: it's listed under
+  <code>STOPPED</code>, and stays where it is, also with <code>-failed-dir</code>.</li>
+<li>The files not started yet are skipped, and the summary says <code>STOPPED</code> with
+  their number.</li>
+<li>Run the same command again once the databases work. With <code>-remove</code>, only
+  the files left are imported.</li>
+</ul>
+<p>A statement that a database rejects for one email, such as a document too
+large for the search index, fails only that file. <code>-mbox</code> and <code>-pst</code> don't
+stop: their emails fail one by one.</p>
 <p><strong>Importing old mail:</strong> an email whose retention has already ended when
 it's imported, i.e. older than the retention of its tenant
 (<code>retention_days</code>) or of the <a href="../retention/">retention rule</a> it matches, is
@@ -716,7 +736,7 @@ files keep their path below <code>-dir</code> (with <code>-eml</code>, their nam
 </code></pre>
 <pre><code>file: /var/tmp/emails/jane/Inbox/1.eml
 time: 2026-12-03T10:00:00Z
-error: failed to parse email: failed to parse email: malformed header line: &quot;X-MS-Exchange-Or7&quot;
+error: failed to parse email: failed to read the headers: malformed header line: &quot;X-MS-Exchange-Or7&quot;
 </code></pre>
 <p>A name taken by an earlier failure gets a number (<code>1.eml.1</code>): nothing is
 overwritten. pilerimport creates the directory and checks it before it
@@ -780,7 +800,9 @@ hasn't started yet. It runs, for each job:</p>
   (<code>IMAP_PILERIMPORT_RETRY</code>, Go durations separated by commas, empty for no
   retry), then stops the job: it ends failed and exits 1. The messages stay
   on the server and aren't recorded as failed: once the reason is fixed, run
-  the job again and it fetches them.</li>
+  the job again and it fetches them. From 2.4.1 the same applies when
+  pilerimport stops because MariaDB or Manticore can't be reached in the
+  middle of a batch: the message it was on is not counted as failed.</li>
 <li><strong>Retries the messages pilerimport didn't finish when it died (from
   2.4.0):</strong> out of memory or killed. Only the message it died on is a
   failure: to find it, the next run of pilerimport takes one message at a

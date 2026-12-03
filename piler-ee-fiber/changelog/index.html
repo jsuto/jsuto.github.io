@@ -1230,6 +1230,14 @@ caught up, see <a href="../reindex/#when-to-run-it">Reindex</a>.</p>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
+<li><code>pilerimport -dir</code> and <code>-eml</code> stop when MariaDB or Manticore can't be
+  reached, instead of failing every remaining file the same way. The file
+  that hit the error stays where it is (it's not moved to <code>-failed-dir</code>),
+  and the run can simply be started again. An IMAP import doesn't count
+  such a message as failed: it tries again after the waits of
+  <code>IMAP_PILERIMPORT_RETRY</code>, then stops the job like when pilerimport can't
+  start, and the messages stay on the server. See
+  <a href="../import-emails/#what-happens-to-each-file">What happens to each file</a>.</li>
 <li>A rule added to a tenant whose emails were already archived without
   rules applies within 30 minutes, like every other new or changed rule.
   It applied from the next email before, as a side effect of the fix
