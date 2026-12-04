@@ -1219,11 +1219,11 @@ release of piler-ee, piler-smtp and the Scanner) or
 the releases with security fixes, which have a Security section).</p>
 <h2 id="241-unreleased">2.4.1 - unreleased<a class="headerlink" href="#241-unreleased" title="Permanent link">#</a></h2>
 <p>Scanner 1.4.1, see the <a href="../changelog-scanner/">Scanner changelog</a>.</p>
-<p><strong>Upgrade notes:</strong> if you reindexed emails archived by piler 1.x or by an
-early 2.x version, reindex them again with 2.4.1: their entries may lack
-attachments, the text after the first attachment, the size, the direction
-and the Smart Insights categories. Run the reindex once the scanner has
-caught up, see <a href="../reindex/#when-to-run-it">Reindex</a>.</p>
+<p><strong>Upgrade notes:</strong> if you ran reindex before 2.4.1, run it again with
+2.4.1 on the same ranges, once the scanner has caught up (see
+<a href="../reindex/#when-to-run-it">Reindex</a>). The stored emails are not affected,
+only the search entries that reindex wrote: some details in them may be
+wrong or missing, see the reindex items under Fixed below.</p>
 <p>pilerexport is no longer installed setuid: run it as root or as the piler
 user, e.g. <code>sudo -u piler pilerexport ...</code>. See
 <a href="../export-emails/#running-pilerexport">Running pilerexport</a>.</p>
@@ -1278,8 +1278,8 @@ user, e.g. <code>sudo -u piler pilerexport ...</code>. See
   it has, logs an error and tries again in 30 seconds. Before, an email
   whose rules couldn't be read was archived without the exclusion and
   retention rules.</li>
-<li>reindex lost the attachments of many emails archived by piler 1.x and by
-  the first 2.x versions after the first attachment: the entry had 0
+<li>reindex lost the attachments of many emails archived by piler 1.x and
+  2.0.x after the first attachment: the entry had 0
   attachments, no attachment types, and no text after the first
   attachment. These emails are now read in full.</li>
 <li>reindex wrote the size of the email without its attachments, the
@@ -1326,19 +1326,16 @@ user, e.g. <code>sudo -u piler pilerexport ...</code>. See
 </ul>
 <h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
 <ul>
-<li>pilerexport was installed setuid piler, so any local account of the
-  archive server, including the service account of another program, could
-  export the whole archive in plain text. It's no longer setuid: only root
-  and the piler user can run it.</li>
-<li>A ZIP written by pilerexport was readable by every local account with the
-  usual umask (022). Every file pilerexport writes (the ZIP, the emails, the
-  reports) is now created with mode 0600.</li>
-<li>pilerexport wrote through a symbolic link at the output path, and reused
-  an existing file in place, so an export into a directory others can write
-  to, such as <code>/tmp</code>, could be redirected to overwrite another file, or read
-  through a file another user had opened. A symbolic link at an output path
-  is now refused, and an existing file is replaced by a new one. See
+<li>pilerexport was installed setuid piler, so other local accounts of the
+  archive server could run it. It's no longer setuid: only root and the
+  piler user can run it. If you can't upgrade yet, remove the bit with
+  <code>chmod u-s,g-s /usr/bin/pilerexport</code>.</li>
+<li>The files pilerexport writes are now readable by the user running it
+  only (mode 0600), and it no longer writes through symbolic links. Export
+  into a directory that only the piler user can write to, not <code>/tmp</code>. See
   <a href="../export-emails/#files-it-writes">Files it writes</a>.</li>
+<li>DOMPurify, used by the web UI, is updated to 3.5.0 (a high severity
+  sanitizer bypass).</li>
 </ul>
 <h2 id="240-2026-12-01">2.4.0 - 2026-12-01<a class="headerlink" href="#240-2026-12-01" title="Permanent link">#</a></h2>
 <p>2.4.0 includes the changes of 2.3.4. Scanner 1.4.0, see the
