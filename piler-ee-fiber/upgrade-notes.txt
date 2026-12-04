@@ -1,6 +1,9 @@
 # The upgrade notes of the piler-ee releases, the newest first.
 # From https://docs.mailpiler.com/piler-ee-fiber/changelog/, read by piler-upgrade.sh.
 
+## 2.4.1 - 2026-12-04
+Upgrade notes: if you ran reindex before 2.4.1, run it again with 2.4.1 on the same ranges, once the scanner has caught up (see Reindex (https://docs.mailpiler.com/piler-ee-fiber/reindex/#when-to-run-it)). The stored emails are not affected, only the search entries that reindex wrote: some details in them may be wrong or missing, see the reindex items under Fixed below.
+
 ## 2.4.0 - 2026-12-01
 Upgrade step: installations with `RETRIEVER_METHOD=socket` do not start with 2.4.0 until `RETRIEVER_METHOD` is `direct` or `s3`, see Retrieverd removed (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#retrieverd-removed-240). Do this before the upgrade of piler-ui, the scanner and the other tools.
 Upgrade step: run the migrations before starting piler-ui, see Run the migrations (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations). From 2.3.3 or earlier, 038 (of 2.3.4) is new too: it makes `tenant_id` unique in `tenant_settings`. If it prints the tenant ids that have more than one row, remove the extra rows and run it again. 039 makes the folder names of the IMAP import jobs case and accent sensitive. A job that ran before with two folders whose names differ only in case or accents must be run again from scratch, see the migration notes.

@@ -6,6 +6,131 @@
     <description>Releases of piler-ee, piler-smtp and the Scanner with security fixes</description>
     <atom:link href="https://docs.mailpiler.com/piler-ee-fiber/security.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>[Security] piler-ee 2.4.1</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#241-2026-12-04</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#241-2026-12-04</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;p&gt;Scanner 1.4.1, see the &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/"&gt;Scanner changelog&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade notes:&lt;/strong&gt; if you ran reindex before 2.4.1, run it again with
+2.4.1 on the same ranges, once the scanner has caught up (see
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/reindex/#when-to-run-it"&gt;Reindex&lt;/a&gt;). The stored emails are not affected,
+only the search entries that reindex wrote: some details in them may be
+wrong or missing, see the reindex items under Fixed below.&lt;/p&gt;
+&lt;p&gt;pilerexport is no longer installed setuid: run it as root or as the piler
+user, e.g. &lt;code&gt;sudo -u piler pilerexport ...&lt;/code&gt;. See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/export-emails/#running-pilerexport"&gt;Running pilerexport&lt;/a&gt;.&lt;/p&gt;
+&lt;h3&gt;Added&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;reindex -missing&lt;/code&gt; reindexes only the emails of a range that have no
+  search index entry, e.g. after a Manticore outage or the loss of its data.
+  It checks the range 1000 emails at a time and leaves the emails that are
+  found in the search alone. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/reindex/#emails-missing-from-the-search"&gt;Emails missing from the search&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;pilerimport -failed-dir &amp;lt;dir&amp;gt;&lt;/code&gt; moves the files that failed out of the
+  import directory, with their envelope files and the reason in
+  &lt;code&gt;&amp;lt;file&amp;gt;.err&lt;/code&gt;, so the directory can be imported again once the reason is
+  fixed. See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/import-emails/#failed-files"&gt;Failed files&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;A docs page on the &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/archiving-pipeline/"&gt;archiving pipeline&lt;/a&gt;: where an
+  email that fails ends up, the metrics, alerts and log lines, and how to
+  process the error directory again.&lt;/li&gt;
+&lt;li&gt;The metrics &lt;code&gt;piler_error_dir_oldest_age_seconds&lt;/code&gt; and
+  &lt;code&gt;piler_queue_oldest_age_seconds&lt;/code&gt;: how long the oldest file has been in the
+  error directory, and the oldest email in the worker directories. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/archiving-pipeline/#metrics-and-alerts"&gt;Metrics and alerts&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;pilerexport checks every email it exports against the size and the SHA-256
+  digest recorded at archiving, and lists the ones that differ in
+  &lt;code&gt;verify-mismatches.tsv&lt;/code&gt; (exit code 1). See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/export-emails/#emails-that-differ-from-their-metadata"&gt;Emails that differ from their metadata&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;pilerimport -dir&lt;/code&gt; and &lt;code&gt;-eml&lt;/code&gt; stop when MariaDB or Manticore can't be
+  reached, instead of failing every remaining file the same way. The file
+  that hit the error stays where it is (it's not moved to &lt;code&gt;-failed-dir&lt;/code&gt;),
+  and the run can simply be started again. An IMAP import doesn't count
+  such a message as failed: it tries again after the waits of
+  &lt;code&gt;IMAP_PILERIMPORT_RETRY&lt;/code&gt;, then stops the job like when pilerimport can't
+  start, and the messages stay on the server. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/import-emails/#what-happens-to-each-file"&gt;What happens to each file&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;A rule added to a tenant whose emails were already archived without
+  rules applies within 30 minutes, like every other new or changed rule.
+  It applied from the next email before, as a side effect of the fix
+  below. Rules created before a tenant's first email still apply to that
+  email. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/retention/#when-a-change-applies"&gt;When a change applies&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Fixed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;The piler daemon read the exclusion and retention rules from the
+  database for every email of a tenant without rules, instead of every 30
+  minutes. One worker reads the rules and local domains of a tenant again
+  when they're due, while the others go on with the ones they have, and
+  the workers no longer share them without a lock.&lt;/li&gt;
+&lt;li&gt;If the rules can't be read when they're due, the daemon keeps the rules
+  it has, logs an error and tries again in 30 seconds. Before, an email
+  whose rules couldn't be read was archived without the exclusion and
+  retention rules.&lt;/li&gt;
+&lt;li&gt;reindex lost the attachments of many emails archived by piler 1.x and
+  2.0.x after the first attachment: the entry had 0
+  attachments, no attachment types, and no text after the first
+  attachment. These emails are now read in full.&lt;/li&gt;
+&lt;li&gt;reindex wrote the size of the email without its attachments, the
+  direction as unknown, and dropped the Smart Insights categories of the
+  entry. The size and the direction now come from the database, and the
+  categories are kept. If they can't be read, the email is counted as
+  failed and its entry is left as it is.&lt;/li&gt;
+&lt;li&gt;With attachment extraction, reindex took the attachment types from their
+  content instead of the email. The names and types are now those of the
+  email, and each attachment is decoded by its own transfer encoding.&lt;/li&gt;
+&lt;li&gt;reindex counts the emails whose attachment couldn't be read in the
+  summary (the entry is written without its text), and says so when all
+  the emails of a range are left out (removed, past their retention, or
+  purged). See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/reindex/"&gt;Reindex&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The body preview in the search results and the AI summary of an email
+  lost the text after an attachment of some emails with CRLF line endings.&lt;/li&gt;
+&lt;li&gt;The envelope merge and &lt;code&gt;pilerimport -add-recipients&lt;/code&gt; wrote the search
+  index entry without its Smart Insights categories when they couldn't be
+  read. Now the entry is not written then: the merged email goes to the
+  error directory, and &lt;code&gt;-add-recipients&lt;/code&gt; fails the file.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;pilerimport -add-recipients&lt;/code&gt; stops the run when MariaDB or Manticore
+  can't be reached, instead of failing every remaining file the same way.
+  Run it again when they work, see
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/envelope-recipients/#adding-the-recipients-to-mail-imported-earlier"&gt;Adding the recipients to mail imported earlier&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;purge -dry-run&lt;/code&gt; and &lt;code&gt;purge -restore-id&lt;/code&gt; exited without doing anything
+  for a tenant with &lt;code&gt;enable_purge&lt;/code&gt; turned off. Both run now: the dry run
+  shows what turning the purge on would remove, and a purged email can be
+  restored as the documentation says.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;purge -dry-run -restore-id&lt;/code&gt; restored the email for real: the restore has
+  no dry run. The combination is now refused.&lt;/li&gt;
+&lt;li&gt;The purge went on without removing the index entries when
+  &lt;code&gt;MANTICORE_DSN&lt;/code&gt; was invalid, and the purged emails stayed in the search.
+  Now it stops at the start if MariaDB or Manticore can't be reached, or
+  Manticore has no index of the tenant. An email whose index entry or
+  stored file can't be removed is not marked purged, so the next run tries
+  it again (a stored file that couldn't be removed stayed for good).&lt;/li&gt;
+&lt;li&gt;The purge exited with 0 when emails, files or index entries couldn't be
+  removed, and a restore whose index entry couldn't be written exited
+  with 0 too. Both exit with 1 now.&lt;/li&gt;
+&lt;li&gt;The purge left the notes and tags of the users on the purged emails in
+  the search index.&lt;/li&gt;
+&lt;li&gt;The dry run listed and counted the stored files that were already gone,
+  and with S3 it counted every object and reported a stored size of 0.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Security&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;pilerexport was installed setuid piler, so other local accounts of the
+  archive server could run it. It's no longer setuid: only root and the
+  piler user can run it. If you can't upgrade yet, remove the bit with
+  &lt;code&gt;chmod u-s,g-s /usr/bin/pilerexport&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;The files pilerexport writes are now readable by the user running it
+  only (mode 0600), and it no longer writes through symbolic links. Export
+  into a directory that only the piler user can write to, not &lt;code&gt;/tmp&lt;/code&gt;. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/export-emails/#files-it-writes"&gt;Files it writes&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;DOMPurify, used by the web UI, is updated to 3.5.0 (a high severity
+  sanitizer bypass).&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>[Security] piler-smtp 1.1.10</title>
       <link>https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1110-2026-11-17</link>
       <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1110-2026-11-17</guid>
