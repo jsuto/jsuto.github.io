@@ -369,12 +369,12 @@ other address is refused.</p>
 </tr>
 <tr>
 <td>No email is stuck</td>
-<td><code>piler_archive_messages_total{result="error"}</code>, <code>piler_error_dir_files</code></td>
+<td><code>piler_archive_messages_total{result="error"}</code>, <code>piler_error_dir_files</code>, <code>piler_error_dir_oldest_age_seconds</code></td>
 <td>An email the piler daemon can't archive goes to the error directory: it's not in the archive until it's processed again</td>
 </tr>
 <tr>
 <td>The daemon keeps up</td>
-<td><code>piler_queue_files</code>, the rate of <code>piler_archive_messages_total</code></td>
+<td><code>piler_queue_files</code>, <code>piler_queue_oldest_age_seconds</code>, the rate of <code>piler_archive_messages_total</code></td>
 <td>Emails waiting while the daemon processes none: it's stopped, or MariaDB or Manticore is down</td>
 </tr>
 <tr>

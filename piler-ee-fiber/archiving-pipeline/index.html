@@ -466,12 +466,12 @@ setup) has the counts of the daemon and of s3uploader of its node:</p>
 <td>The emails the daemon processed, by result</td>
 </tr>
 <tr>
-<td><code>piler_queue_files</code></td>
-<td>The emails waiting in the worker directories</td>
+<td><code>piler_queue_files</code>, <code>piler_queue_oldest_age_seconds</code></td>
+<td>The emails waiting in the worker directories, and how long the oldest of them has been waiting</td>
 </tr>
 <tr>
-<td><code>piler_error_dir_files</code></td>
-<td>The files in the error directory: emails, and S3 files not uploaded</td>
+<td><code>piler_error_dir_files</code>, <code>piler_error_dir_oldest_age_seconds</code></td>
+<td>The files in the error directory (emails, and S3 files not uploaded), and the age of the oldest</td>
 </tr>
 <tr>
 <td><code>piler_s3_uploads_total{result}</code>, <code>piler_s3_queue_files</code>, <code>piler_s3_queue_oldest_age_seconds</code></td>
@@ -479,6 +479,11 @@ setup) has the counts of the daemon and of s3uploader of its node:</p>
 </tr>
 </tbody>
 </table>
+<p>The directories are scanned once a minute. An age is the time since the
+file's modification time: the arrival of the email, or the move to the error
+directory when it's on another filesystem. It's 0 without a file. It keeps
+growing between the scans, so it may be up to a minute more than the real
+age.</p>
 <p>The <a href="https://github.com/jsuto/piler-examples/tree/master/examples/monitoring">alert rules</a>
 of the examples cover each failure above:</p>
 <table>
