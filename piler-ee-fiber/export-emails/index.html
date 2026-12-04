@@ -446,7 +446,7 @@ is exported all the same, and listed with <code>message_id</code>, <code>piler_i
 </ul>
 <p>A clean run ends with <code>Verified N messages read: size and sha256 match the
 metadata</code>. To check a whole archive, export it in ranges of ids:</p>
-<pre><code>pilerexport -tenantid piler -start 1 -stop 1000000 -dir /var/tmp/export-check
+<pre><code>sudo -u piler pilerexport -tenantid piler -start 1 -stop 1000000 -dir /var/piler/export/check
 </code></pre>
 
 
