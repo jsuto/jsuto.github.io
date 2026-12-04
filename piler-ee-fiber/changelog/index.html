@@ -1231,6 +1231,10 @@ caught up, see <a href="../reindex/#when-to-run-it">Reindex</a>.</p>
   <code>piler_queue_oldest_age_seconds</code>: how long the oldest file has been in the
   error directory, and the oldest email in the worker directories. See
   <a href="../archiving-pipeline/#metrics-and-alerts">Metrics and alerts</a>.</li>
+<li>pilerexport checks every email it exports against the size and the SHA-256
+  digest recorded at archiving, and lists the ones that differ in
+  <code>verify-mismatches.tsv</code> (exit code 1). See
+  <a href="../export-emails/#emails-that-differ-from-their-metadata">Emails that differ from their metadata</a>.</li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>

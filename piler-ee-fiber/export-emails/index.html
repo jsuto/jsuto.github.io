@@ -261,6 +261,53 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#reports-and-exit-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reports and exit code
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reports and exit code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#emails-not-exported" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Emails not exported
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#emails-that-differ-from-their-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Emails that differ from their metadata
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -301,6 +348,52 @@
 Examples:
   pilerexport -tenantid piler -email user@example.com -dir export
   pilerexport -tenantid piler -email user@example.com -zip export-user.zip
+</code></pre>
+<h2 id="reports-and-exit-code">Reports and exit code<a class="headerlink" href="#reports-and-exit-code" title="Permanent link">#</a></h2>
+<p>pilerexport writes two reports next to the export, on every run (a report
+left by an earlier run is replaced):</p>
+<table>
+<thead>
+<tr>
+<th>Report</th>
+<th>With <code>-dir</code></th>
+<th>With <code>-zip</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Emails not exported</td>
+<td><code>skipped-messages.tsv</code></td>
+<td><code>&lt;zip&gt;.skipped.tsv</code></td>
+</tr>
+<tr>
+<td>Emails that differ from their metadata</td>
+<td><code>verify-mismatches.tsv</code></td>
+<td><code>&lt;zip&gt;.mismatches.tsv</code></td>
+</tr>
+</tbody>
+</table>
+<p>The exit code is 1 when either report lists an email, or the export failed.</p>
+<h3 id="emails-not-exported">Emails not exported<a class="headerlink" href="#emails-not-exported" title="Permanent link">#</a></h3>
+<p>An email that can't be read from the store (a missing or damaged file, a
+missing attachment) is skipped, and listed with the reason: <code>message_id</code>,
+<code>piler_id</code>, <code>reason</code>. The other emails are exported.</p>
+<h3 id="emails-that-differ-from-their-metadata">Emails that differ from their metadata<a class="headerlink" href="#emails-that-differ-from-their-metadata" title="Permanent link">#</a></h3>
+<p>Since 2.4.1 pilerexport checks every email it reads against the size and the
+SHA-256 digest that piler recorded when it archived the email (<code>metadata.size</code>
+and <code>metadata.digest</code>). On an intact archive both match. An email that differs
+is exported all the same, and listed with <code>message_id</code>, <code>piler_id</code>,
+<code>metadata_size</code>, <code>exported_size</code> and <code>digest</code>:</p>
+<ul>
+<li><code>same</code>: the exported email is the one archived, only the recorded size is
+  wrong.</li>
+<li><code>different</code>: the exported email is not exactly the one archived. Please
+  report it to support with the line of the report.</li>
+<li><code>none</code>: the metadata has no digest, only the size was compared.</li>
+</ul>
+<p>A clean run ends with <code>Verified N messages read: size and sha256 match the
+metadata</code>. To check a whole archive, export it in ranges of ids:</p>
+<pre><code>pilerexport -tenantid piler -start 1 -stop 1000000 -dir /var/tmp/export-check
 </code></pre>
 
 
