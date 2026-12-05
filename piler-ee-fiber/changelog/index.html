@@ -1276,10 +1276,16 @@ the releases with security fixes, which have a Security section).</p>
   why an approval was refused, and the email stays visible to the auditors
   and in eDiscovery. A user's removal request skips the held emails. See
   <a href="../fiber-ui-config-options/#removed-emails-and-legal-holds">Removed emails and legal holds</a>.</li>
-<li>GDPR erasure checks the legal holds again when it's executed, on every
-  node. If a worker fails or an email is kept for a hold, the execution
-  fails and the request goes back to approved, to be executed again. See
+<li>GDPR erasure checks the legal holds again when it's executed, on the
+  master and on every node. If a worker fails or an email is kept for a
+  hold, the execution fails and the request goes back to approved, to be
+  executed again. See
   <a href="../gdpr-right-to-erasure/#executing-the-deletion">Executing the deletion</a>.</li>
+<li>GDPR erasure deletes the data subject's statistics kept per address: the
+  storage page's Top users and Top domains, the analytics top senders and
+  recipients, and their dashboard totals. Before, their address stayed
+  listed with its storage, also after the purge. The analytics leave the
+  removed emails out before the purge too.</li>
 <li>The purge of a user's emails (<code>POST /api/v1/admin/user/purge-emails</code>)
   keeps the emails held through another party, e.g. the domain of an
   external sender, and the user's recipient entries of them. The last batch
@@ -1301,6 +1307,21 @@ the releases with security fixes, which have a Security section).</p>
   checks no database and writes no log line; <code>/healthz</code> stays for
   monitoring. A <code>LISTEN_ADDR</code> set only in <code>.env</code> needs a healthcheck
   override in compose.</li>
+<li>GDPR erasure answers: an execution refused for a legal hold on a worker
+  answered 500 "execute the request again"; now 409, to release the hold
+  first. The assessment's <code>total_emails</code> counted an email twice when the
+  data subject both sent and received it, and listed a hold once per
+  worker.</li>
+<li>GDPR erasure on a multi-node master: a legal hold placed on the master
+  didn't stop the assessment or the execution until the workers synced it
+  (every minute by cron). Two executions of the same request at the same
+  time could both run; the second now answers 409. The same master check
+  applies to the purge of a user's emails, which answers 500 (not 409) for
+  a database error on a single node.</li>
+<li>GDPR erasure ignored a legal hold on a group the data subject is a
+  member of: the assessment and the execution now block it, as the other
+  removals do. A failed legal hold query read as "no hold"; now it fails
+  the assessment and the execution.</li>
 </ul>
 <h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
 <ul>
