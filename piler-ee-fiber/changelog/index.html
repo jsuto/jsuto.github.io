@@ -1286,6 +1286,15 @@ the releases with security fixes, which have a Security section).</p>
   recipients, and their dashboard totals. Before, their address stayed
   listed with its storage, also after the purge. The analytics leave the
   removed emails out before the purge too.</li>
+<li>GDPR erasure deletes the data subject's address from the metadata of the
+  erased emails (their recipient entries, the sender and the envelope
+  sender if it's them): the
+  purge kept it in the record of each purged email. Emails removed or
+  purged before the request have it deleted too, and are counted in the new
+  <code>removed_before_count</code>, not in <code>deleted_count</code>. The <code>deleted_count</code> of a
+  request executed in parts (a legal hold, a failure) counts each email
+  once, the earlier executions included. See
+  <a href="../gdpr-right-to-erasure/#executing-the-deletion">Executing the deletion</a>.</li>
 <li>The purge of a user's emails (<code>POST /api/v1/admin/user/purge-emails</code>)
   keeps the emails held through another party, e.g. the domain of an
   external sender, and the user's recipient entries of them. The last batch
@@ -1322,6 +1331,17 @@ the releases with security fixes, which have a Security section).</p>
   member of: the assessment and the execution now block it, as the other
   removals do. A failed legal hold query read as "no hold"; now it fails
   the assessment and the execution.</li>
+<li>The body preview of a search result (<code>/api/v1/message/bodytip/:id</code>)
+  answered 200 "internal error" for an email the user may not see (no
+  access, removed) or a purged one; now 404, as the message view.</li>
+<li>Multi-node removal requests: when a request failed partway and the
+  master couldn't delete what it had recorded, the workers' copies were
+  withdrawn all the same, and the data officer's approval of the
+  remaining requests failed. The workers now keep the ones the master
+  keeps.</li>
+<li>The purge of a user's emails on a multi-node master answered 409 for any
+  worker failure; now 409 only for a legal hold, 500 otherwise, as on a
+  single node.</li>
 </ul>
 <h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
 <ul>
