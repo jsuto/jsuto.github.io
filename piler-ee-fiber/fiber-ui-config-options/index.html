@@ -1786,6 +1786,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#removed-emails-and-legal-holds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removed emails and legal holds
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3563,6 +3574,21 @@ or put it on a network of its own with piler-ui.</p>
 <li>The decision of the data officer (approve or reject) is carried out by the worker of the message, then recorded on the master. If the worker can't be reached, the request stays pending.</li>
 </ul>
 <p>A data officer can only approve or reject a message that has a pending removal request.</p>
+<h4 id="removed-emails-and-legal-holds">Removed emails and legal holds<a class="headerlink" href="#removed-emails-and-legal-holds" title="Permanent link">#</a></h4>
+<p>From 2.4.2:</p>
+<ul>
+<li>A removed email is shown to nobody, an auditor neither, from the moment
+  of its removal: it's left out of the search, the message view, threads,
+  downloads and eDiscovery. The purge deletes its stored file later; with
+  the purge off it stays hidden for good.</li>
+<li>A legal hold wins: an email under an active legal hold (its sender or a
+  recipient, their domain or group, is a custodian) can't be removed. The
+  data officer's approval is refused with the reason, and a user's removal
+  request skips the held emails. The email stays visible to the auditors
+  and in eDiscovery.</li>
+<li>In a multi-node setup a new legal hold reaches the workers with the
+  hourly table sync. Until then, the workers don't know about it.</li>
+</ul>
 <hr />
 <h3 id="dataofficer_review_only">DATAOFFICER_REVIEW_ONLY<a class="headerlink" href="#dataofficer_review_only" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>

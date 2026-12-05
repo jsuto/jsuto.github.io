@@ -679,6 +679,9 @@ the piler container), for each tenant whose <code>enable_purge</code> is on in
 <li><strong>Legal hold:</strong> an email of a custodian under an active legal hold (a
   user, a domain or a group, as sender or recipient) is not purged, even
   after its retention date.</li>
+<li><strong>Removed emails</strong> (2.4.2+): the purge keeps the Message-ID of a removed
+  email, so a later copy of it is not archived as a new email, and
+  <code>purge -restore-id</code> refuses it.</li>
 <li><strong>Multi-node:</strong> the purge runs on every worker, by the <code>enable_purge</code> of
   the tenant on that worker. A worker without the tenant's row doesn't purge
   it.</li>

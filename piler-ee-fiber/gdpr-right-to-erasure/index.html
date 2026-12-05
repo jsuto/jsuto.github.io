@@ -943,7 +943,8 @@
 <li>Removes emails from the semantic search embeddings (if enabled)</li>
 <li>Logs all actions to the audit trail</li>
 </ol>
-<p><strong>Note</strong>: The actual removal of archived message files from storage occurs when the purge daemon runs, according to your system's purge schedule.</p>
+<p><strong>Note</strong>: The actual removal of archived message files from storage occurs when the purge daemon runs, according to your system's purge schedule. From 2.4.2 an erased email is shown to nobody from the moment of the execution, an auditor neither.</p>
+<p>From 2.4.2 the execution checks the legal holds again, on every node: a hold placed after the approval still wins. If an email is kept for a hold, or a worker fails, the execution fails and the request goes back to <code>approved</code>. Release the hold, or fix the worker, then execute it again: the emails erased already are not erased twice.</p>
 <h3 id="downloading-the-deletion-certificate">Downloading the Deletion Certificate<a class="headerlink" href="#downloading-the-deletion-certificate" title="Permanent link">#</a></h3>
 <p>After execution completes:</p>
 <ol>
