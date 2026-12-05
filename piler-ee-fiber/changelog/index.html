@@ -1292,6 +1292,8 @@ the releases with security fixes, which have a Security section).</p>
 <ul>
 <li>The data officer page showed nothing when an approval was refused, and
   <code>[object Object]</code> when a rejection was refused.</li>
+<li>Smart Insights' PII detections found in an attachment didn't say which
+  attachment.</li>
 </ul>
 <h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
 <ul>
@@ -1302,7 +1304,11 @@ the releases with security fixes, which have a Security section).</p>
   moment of its removal: in the search, the message view, threads, copies,
   tags, downloads and eDiscovery.</li>
 <li>Smart Insights' high-risk security and compliance lists showed the
-  sender, recipients and subject of removed and purged emails.</li>
+  sender, recipients and subject of removed and purged emails, and its PII
+  detections the text around each finding.</li>
+<li>The storage page's largest messages showed the subject, sender and first
+  recipient of removed and purged emails, and its largest attachments their
+  names.</li>
 </ul>
 <h2 id="241-2026-12-04">2.4.1 - 2026-12-04<a class="headerlink" href="#241-2026-12-04" title="Permanent link">#</a></h2>
 <p>Scanner 1.4.1, see the <a href="../changelog-scanner/">Scanner changelog</a>.</p>
