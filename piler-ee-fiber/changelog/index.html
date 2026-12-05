@@ -1294,6 +1294,13 @@ the releases with security fixes, which have a Security section).</p>
   <code>[object Object]</code> when a rejection was refused.</li>
 <li>Smart Insights' PII detections found in an attachment didn't say which
   attachment.</li>
+<li>Docker healthchecks: the piler-ee image checks that the piler daemon runs
+  (with a 3-minute start period for the database waits of the entrypoint),
+  and the piler-ui image calls <code>/livez</code> on <code>LISTEN_ADDR</code> (default <code>:3000</code>):
+  the old check of the UI passed while the server didn't answer. <code>/livez</code>
+  checks no database and writes no log line; <code>/healthz</code> stays for
+  monitoring. A <code>LISTEN_ADDR</code> set only in <code>.env</code> needs a healthcheck
+  override in compose.</li>
 </ul>
 <h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
 <ul>
