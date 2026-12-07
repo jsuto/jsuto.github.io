@@ -268,6 +268,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#1111-2026-12-07" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1.11 - 2026-12-07
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.1.11 - 2026-12-07">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1110-2026-11-17" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -291,7 +319,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added" class="md-nav__link">
+  <a href="#added_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -503,7 +531,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_1" class="md-nav__link">
+  <a href="#added_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -542,7 +570,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_2" class="md-nav__link">
+  <a href="#added_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -620,6 +648,23 @@ independently of the main application, see the
 <a href="../changelog/">Piler Enterprise changelog</a>.</p>
 <p>Packages (deb, rpm) and Docker images (<code>sutoj/piler-smtp</code>) are on the
 <a href="https://github.com/jsuto/piler-smtp/releases">releases page</a>.</p>
+<h2 id="1111-2026-12-07">1.1.11 - 2026-12-07<a class="headerlink" href="#1111-2026-12-07" title="Permanent link">#</a></h2>
+<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Stats file for the metrics.</strong> piler-smtp counts the accepted and the
+  refused emails (per reason, e.g. size, recipient domain, tenant) and the
+  refused connections (e.g. access list, connection limits), and writes the
+  counters to <code>smtp-stats.&lt;hostname&gt;</code> in <code>statdir</code> at the start, every 15
+  seconds and at shutdown. The piler daemon reads this file and adds the
+  counts to its metrics (<code>piler_smtp_messages_total</code>,
+  <code>piler_smtp_connections_rejected_total</code>).</li>
+<li>New setting <code>statdir</code> (default <code>/var/piler/stat</code>), created at the start if
+  it's missing. A failed write is logged once and doesn't affect receiving
+  emails. Stats files not updated for an hour (e.g. of a container recreated
+  with another hostname) are removed at the start.</li>
+<li>With the Docker image, mount <code>/var/piler/stat</code> as a volume the piler daemon
+  can read.</li>
+</ul>
 <h2 id="1110-2026-11-17">1.1.10 - 2026-11-17<a class="headerlink" href="#1110-2026-11-17" title="Permanent link">#</a></h2>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
@@ -655,7 +700,7 @@ independently of the main application, see the
   addresses appear as <code>\u00XX</code> escapes in the logs.</li>
 <li>A reload (SIGHUP) with an unreadable <code>smtp.acl</code> keeps the rules in use.</li>
 </ul>
-<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">#</a></h3>
+<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">#</a></h3>
 <ul>
 <li><code>smtp_max_session_time</code> (seconds, default 0 = no limit): a connection that
   lasts longer than this, however busy the client is, gets <code>421</code> and is
@@ -766,7 +811,7 @@ independently of the main application, see the
   script.</li>
 </ul>
 <h2 id="114-2026-10-07">1.1.4 - 2026-10-07<a class="headerlink" href="#114-2026-10-07" title="Permanent link">#</a></h2>
-<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">#</a></h3>
+<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">#</a></h3>
 <ul>
 <li><strong>Envelope files</strong> (<code>enable_envelope_sidecar</code>, off by default): the
   envelope of each email is written to a <code>.env</code> file next to it, with the
@@ -783,7 +828,7 @@ independently of the main application, see the
   endings and NUL bytes in the message.</li>
 </ul>
 <h2 id="113-2026-09-01">1.1.3 - 2026-09-01<a class="headerlink" href="#113-2026-09-01" title="Permanent link">#</a></h2>
-<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">#</a></h3>
+<h3 id="added_3">Added<a class="headerlink" href="#added_3" title="Permanent link">#</a></h3>
 <ul>
 <li>Packages for Ubuntu 26.04.</li>
 </ul>

@@ -6,6 +6,28 @@
     <description>Releases of piler-ee, piler-smtp and the Scanner</description>
     <atom:link href="https://docs.mailpiler.com/piler-ee-fiber/releases.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>piler-smtp 1.1.11</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1111-2026-12-07</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1111-2026-12-07</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;h3&gt;Added&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Stats file for the metrics.&lt;/strong&gt; piler-smtp counts the accepted and the
+  refused emails (per reason, e.g. size, recipient domain, tenant) and the
+  refused connections (e.g. access list, connection limits), and writes the
+  counters to &lt;code&gt;smtp-stats.&amp;lt;hostname&amp;gt;&lt;/code&gt; in &lt;code&gt;statdir&lt;/code&gt; at the start, every 15
+  seconds and at shutdown. The piler daemon reads this file and adds the
+  counts to its metrics (&lt;code&gt;piler_smtp_messages_total&lt;/code&gt;,
+  &lt;code&gt;piler_smtp_connections_rejected_total&lt;/code&gt;).&lt;/li&gt;
+&lt;li&gt;New setting &lt;code&gt;statdir&lt;/code&gt; (default &lt;code&gt;/var/piler/stat&lt;/code&gt;), created at the start if
+  it's missing. A failed write is logged once and doesn't affect receiving
+  emails. Stats files not updated for an hour (e.g. of a container recreated
+  with another hostname) are removed at the start.&lt;/li&gt;
+&lt;li&gt;With the Docker image, mount &lt;code&gt;/var/piler/stat&lt;/code&gt; as a volume the piler daemon
+  can read.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>[Security] piler-ee 2.4.1</title>
       <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#241-2026-12-04</link>
       <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#241-2026-12-04</guid>
