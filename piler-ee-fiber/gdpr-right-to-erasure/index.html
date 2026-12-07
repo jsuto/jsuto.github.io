@@ -767,6 +767,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#request-stuck-in-executing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request Stuck in "Executing"
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#deletion-not-appearing-complete" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -937,6 +948,9 @@
 <li>Review the final warning showing the number of emails to be deleted</li>
 <li>Confirm to proceed</li>
 </ol>
+<p>From 2.4.2 the deletion runs in the background. The request shows a spinner and the time the execution was last alive, and the page reports the outcome when it ends: <code>completed</code>, or back to <code>approved</code> with the error of the failed execution, to be executed again. You can leave the page meanwhile.</p>
+<p>An execution that is cut off, e.g. by a restart of piler-ui, stops being alive. After 5 minutes the request shows a <strong>Resume execution</strong> button: it executes the request again, and the audit trail records it as <code>execution_resumed</code>. The emails erased already are not erased twice. An execution that makes no progress for 10 minutes (no email erased, no answer of a running worker, e.g. a database that hangs) stops and fails.</p>
+<p>In a multi-node setup the master starts the erasure on every worker and polls them until they finish. A worker that is cut off, or that can't be reached for 5 minutes, fails the execution. The master and the workers must run the same version.</p>
 <p>The deletion process:</p>
 <ol>
 <li>Sets each email's retention date to today (scheduling for purge)</li>
@@ -949,7 +963,7 @@
 <p>The emails removed or purged before the request (by a user, the data officer, their retention) have their address deleted too. They are not counted in <code>deleted_count</code>, but in <code>removed_before_count</code>. The other parties of an email, its domains and the record of its removal stay. A legal hold placed later on the data subject's domain no longer keeps an erased email that is waiting for the purge: its recipient entry with the domain is gone.</p>
 <p>The statistics are deleted, not anonymised: the address is their key. The totals of the data subject's domain drop by their share, and the data subject no longer counts in the active users of the quota page and the billing report. An email of the data subject archived after the erasure starts new statistics for them; the erasure covers the data archived until its execution.</p>
 <p><strong>Note</strong>: The actual removal of archived message files from storage occurs when the purge daemon runs, according to your system's purge schedule. From 2.4.2 an erased email is shown to nobody from the moment of the execution, an auditor neither.</p>
-<p>From 2.4.2 the execution checks the legal holds again, on the master and on every node: a hold placed after the approval still wins, also before the workers have synced it. If an email is kept for a hold, or a worker fails, the execution fails and the request goes back to <code>approved</code>. Release the hold, or fix the worker, then execute it again: the emails erased already are not erased twice, and <code>deleted_count</code> of the completed request (and its certificate) includes the ones of the earlier, partial executions. The answer tells which: <code>409</code> for a legal hold (release it first, executing again before that is refused again), <code>500</code> for a failure (execute again).</p>
+<p>From 2.4.2 the execution checks the legal holds again, on the master and on every node: a hold placed after the approval still wins, also before the workers have synced it. If an email is kept for a hold, or a worker fails, the execution fails and the request goes back to <code>approved</code>. Release the hold, or fix the worker, then execute it again: the emails erased already are not erased twice, and <code>deleted_count</code> of the completed request (and its certificate) includes the ones of the earlier, partial executions. The error of the request tells which: a legal hold (release it first, executing again before that is refused again), or a failure (execute again).</p>
 <h3 id="downloading-the-deletion-certificate">Downloading the Deletion Certificate<a class="headerlink" href="#downloading-the-deletion-certificate" title="Permanent link">#</a></h3>
 <p>After execution completes:</p>
 <ol>
@@ -1066,8 +1080,9 @@
 <h3 id="execute-deletion">Execute Deletion<a class="headerlink" href="#execute-deletion" title="Permanent link">#</a></h3>
 <pre><code>POST /api/v1/admin/gdpr/requests/:request_id/execute
 </code></pre>
-<p><code>409</code>: an active legal hold covers the data subject or an email of theirs; release it, then execute again. <code>409</code> also when the request is being executed already (only one execution runs). <code>500</code>: some emails could not be deleted; execute again.</p>
-<p>When only emails held through another party are left, the data subject's statistics are erased all the same: the request answers <code>409</code> with the number of emails deleted (<code>deleted_count</code>, a partial erasure), and the held emails are erased when it's executed again after the hold's release. Until then the analytics top senders and recipients count the held emails again: they are still in the archive, as evidence. An analytics sync running at the moment of the execution may also bring the data subject's row back; executing the request again removes it. A failed or refused execution is recorded in the audit trail as <code>execution_failed</code>, with the error.</p>
+<p>From 2.4.2 the erasure runs in the background: the call answers <code>202</code> with the request, <code>executing</code>. Poll <a href="#get-request-details">Get Request Details</a> until it's <code>completed</code>, or back to <code>approved</code> with <code>execution_error</code>, which says why it failed: an active legal hold covers the data subject or an email of theirs (release it, then execute again), or some emails could not be deleted (execute again). While it runs, <code>execution_heartbeat</code> is the time it was last alive; <code>execution_stale</code> is true when it's cut off (not alive for 5 minutes), and executing the request again resumes it. Before 2.4.2 the call waited for the erasure, and answered <code>409</code> for a legal hold and <code>500</code> for a failure.</p>
+<p>Other answers: <code>409</code> when the request is being executed already (only one execution runs), <code>400</code> when it's not approved, <code>403</code> on a demo instance. <a href="#reject-request">Reject Request</a> answers <code>409</code> for a request being executed.</p>
+<p>When only emails held through another party are left, the data subject's statistics are erased all the same: the execution fails with the number of emails deleted (<code>deleted_count</code>, a partial erasure), and the held emails are erased when it's executed again after the hold's release. Until then the analytics top senders and recipients count the held emails again: they are still in the archive, as evidence. An analytics sync running at the moment of the execution may also bring the data subject's row back; executing the request again removes it. A failed or refused execution is recorded in the audit trail as <code>execution_failed</code>, with the error.</p>
 <h3 id="get-certificate-html">Get Certificate (HTML)<a class="headerlink" href="#get-certificate-html" title="Permanent link">#</a></h3>
 <pre><code>GET /api/v1/admin/gdpr/requests/:request_id/certificate
 </code></pre>
@@ -1190,6 +1205,21 @@
 <td>certificate_hash</td>
 <td>VARCHAR(64)</td>
 <td>SHA-256 hash of certificate</td>
+</tr>
+<tr>
+<td>execution_id</td>
+<td>CHAR(36)</td>
+<td>Claim of the running execution (2.4.2)</td>
+</tr>
+<tr>
+<td>execution_heartbeat</td>
+<td>DATETIME</td>
+<td>The running execution was last alive (2.4.2)</td>
+</tr>
+<tr>
+<td>execution_error</td>
+<td>TEXT</td>
+<td>Why the last execution failed (2.4.2)</td>
 </tr>
 </tbody>
 </table>
@@ -1335,6 +1365,11 @@
 <li>Ensure Gotenberg service is running and accessible</li>
 <li>Check <code>GOTENBERG_URL</code> configuration</li>
 <li>HTML certificates remain available as fallback</li>
+</ul>
+<h3 id="request-stuck-in-executing">Request Stuck in "Executing"<a class="headerlink" href="#request-stuck-in-executing" title="Permanent link">#</a></h3>
+<ul>
+<li>From 2.4.2 an execution cut off (e.g. by a restart) shows a <strong>Resume execution</strong> button after 5 minutes: click it to execute the request again</li>
+<li>Before 2.4.2 a cut-off execution stayed <code>executing</code> for good</li>
 </ul>
 <h3 id="deletion-not-appearing-complete">Deletion Not Appearing Complete<a class="headerlink" href="#deletion-not-appearing-complete" title="Permanent link">#</a></h3>
 <ul>

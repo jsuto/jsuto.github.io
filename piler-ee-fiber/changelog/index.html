@@ -1268,8 +1268,28 @@ release of piler-ee, piler-smtp and the Scanner) or
 <a href="https://docs.mailpiler.com/piler-ee-fiber/security.xml">security.xml</a> (only
 the releases with security fixes, which have a Security section).</p>
 <h2 id="242-unreleased">2.4.2 - unreleased<a class="headerlink" href="#242-unreleased" title="Permanent link">#</a></h2>
+<p><strong>Upgrade step:</strong> run migration 040 before starting piler-ui, see
+<a href="../upgrade/#run-the-migrations">Run the migrations</a>. It adds the execution
+columns to <code>gdpr_requests</code> and the <code>gdpr_worker_executions</code> table, in the
+piler database and the database of every tenant. In a multi-node setup,
+upgrade the master and every worker to 2.4.2 together: a GDPR erasure
+fails between a 2.4.2 master and an older worker, and the other way round.</p>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
+<li>GDPR erasure runs in the background (API change):
+  <code>POST /api/v1/admin/gdpr/requests/:request_id/execute</code> answers <code>202</code> with
+  the request, which is <code>executing</code> until it's <code>completed</code>, or back to
+  <code>approved</code> with the new <code>execution_error</code> field. Poll
+  <code>GET /api/v1/admin/gdpr/requests/:request_id</code> for the outcome. Before, the
+  call waited for the erasure, and a restart or a timeout cut off left the
+  request <code>executing</code> for good; in a multi-node setup, the master's 45s
+  timeout could start a second erasure of the same request on a worker. An
+  execution cut off (not alive for 5 minutes, <code>execution_stale</code>) is resumed
+  by executing the request again: the page shows a <strong>Resume execution</strong>
+  button, and the audit trail an <code>execution_resumed</code> entry. An execution
+  that makes no progress for 10 minutes stops and fails. A request being
+  executed can't be rejected (<code>409</code>). See
+  <a href="../gdpr-right-to-erasure/#executing-the-deletion">Executing the deletion</a>.</li>
 <li>A legal hold wins over a removal: a removal request, its approval and a
   GDPR erasure refuse an email under an active legal hold (its sender or a
   recipient, their domain or group, is a custodian). The data officer sees
@@ -1317,8 +1337,8 @@ the releases with security fixes, which have a Security section).</p>
   monitoring. A <code>LISTEN_ADDR</code> set only in <code>.env</code> needs a healthcheck
   override in compose.</li>
 <li>GDPR erasure answers: an execution refused for a legal hold on a worker
-  answered 500 "execute the request again"; now 409, to release the hold
-  first. The assessment's <code>total_emails</code> counted an email twice when the
+  failed with "execute the request again"; now its error says to release
+  the hold first. The assessment's <code>total_emails</code> counted an email twice when the
   data subject both sent and received it, and listed a hold once per
   worker.</li>
 <li>GDPR erasure on a multi-node master: a legal hold placed on the master
