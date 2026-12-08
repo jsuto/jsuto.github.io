@@ -1322,6 +1322,10 @@ fails between a 2.4.2 master and an older worker, and the other way round.</p>
 <li>The purge keeps the Message-ID of a removed email, so a later copy of it
   is not archived again as a new email. <code>purge -restore-id</code> refuses a
   removed email.</li>
+<li>A tenant's domain must be a fully qualified name: it needs a dot and a
+  top-level domain of letters, without a trailing dot. Saving a tenant whose
+  domain doesn't meet this (for example <code>corp</code>) answers <code>400</code> until the
+  domain is corrected.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>
@@ -1362,6 +1366,9 @@ fails between a 2.4.2 master and an older worker, and the other way round.</p>
 <li>The purge of a user's emails on a multi-node master answered 409 for any
   worker failure; now 409 only for a legal hold, 500 otherwise, as on a
   single node.</li>
+<li>A domain or a tenant domain starting with a digit, such as
+  <code>100percentfoundation.co.za</code>, was refused with <code>400</code>, and so was a domain
+  with a one-letter label (<code>a.example.com</code>).</li>
 </ul>
 <h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
 <ul>
@@ -1755,6 +1762,9 @@ than one row, remove the extra rows and run it again.</p>
   the preview scroll sideways on a phone.</li>
 <li>The deb and rpm packages install <code>reindex</code> setuid piler, like pilerimport,
   pilerexport and purge.</li>
+<li>Adding a domain starting with a digit, such as
+  <code>100percentfoundation.co.za</code>, or with a one-letter label (<code>a.example.com</code>)
+  was refused with <code>400</code>.</li>
 </ul>
 <h2 id="233-2026-11-13">2.3.3 - 2026-11-13<a class="headerlink" href="#233-2026-11-13" title="Permanent link">#</a></h2>
 <p><strong>Upgrade step:</strong> run the migrations before starting piler-ui, see
