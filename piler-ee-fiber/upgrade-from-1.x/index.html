@@ -441,8 +441,8 @@
 
 <h1 id="upgrading">Upgrading<a class="headerlink" href="#upgrading" title="Permanent link">#</a></h1>
 <p>This documentation applies to Piler enterprise edition 2.3.0</p>
-<p>Revision #3</p>
-<p>Publication date: 2026-OCT-21</p>
+<p>Revision #4</p>
+<p>Publication date: 2026-DEC-11</p>
 <p>This document describes how to upgrade from 1.8.4 to the latest 2.x version of piler enterprise.</p>
 <p>It applies to <strong>single node, no-tenant deployments</strong> only, ie. a single host
 running all piler components with the single <code>piler</code> database.</p>
@@ -537,6 +537,12 @@ done
 </code></pre>
 <p>Both loops stop at the first failing migration. Fix the reported error, then
 run the loop again, the migrations are safe to run more than once.</p>
+<p>From 2.4.2, migration 041 drops the 1.x tables piler 2.x doesn't use when
+they are empty. A table with rows (the 1.x audit log in <code>audit</code>, the
+statistics in <code>accounting</code>, emails not indexed yet in <code>sph_index</code>) is kept
+and listed with <code>✗ Migration 041: ...</code>: export the rows you must keep, then
+drop the table, see <a href="../upgrade/#run-the-migrations">Upgrading</a>. On a large
+<code>metadata</code> table, 041 also takes a while to rebuild two indexes, once.</p>
 <p>Add the participants column to the index, and the <code>deleted_at</code> column to
 the Slack table. Piler 2.x refuses to start without the first, the Slack
 purge fails without the second:</p>
