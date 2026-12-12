@@ -1296,7 +1296,8 @@ fails between a 2.4.2 master and an older worker, and the other way round.</p>
   without Piler: <code>manifest.tsv</code> lists each email with its Message-ID, dates,
   retention date, legal hold status, sender, envelope sender, all the
   recipients piler archived it for (Bcc included, which the EML doesn't
-  have), size and SHA-256; <code>SHA256SUMS</code> checks the whole export with
+  have; separated by a space, as an address can contain a comma but never
+  a space), size and SHA-256; <code>SHA256SUMS</code> checks the whole export with
   <code>sha256sum -c</code>, and pilerexport prints its SHA-256 to pass on to the
   recipient. See <a href="../export-emails/#manifest-and-checksums">Manifest and checksums</a>.</li>
 <li>pilerexport <code>-from-date</code> and <code>-to-date</code>: export the emails archived on
