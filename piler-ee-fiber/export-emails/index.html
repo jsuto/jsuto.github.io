@@ -458,8 +458,11 @@ Examples:
 <code>-email jane.doe@example.com -from-date 2024-01-01 -to-date 2024-12-31</code> exports
 her emails of 2024. Before 2.4.2, <code>-start</code> and <code>-stop</code> were ignored with
 <code>-email</code>.</p>
-<p>Only live emails are exported: a removed email, or one past its retention,
-is left out and counted at the end.</p>
+<p>The emails within their retention are exported, and since 2.4.2 also the
+ones past it that an active legal hold keeps, as the
+<a href="../retention/#purge">purge</a> keeps them: the hold wins. A removed email is
+never exported, also under a hold placed after the removal. The others
+(removed, or past their retention) are left out and counted at the end.</p>
 <h2 id="running-pilerexport">Running pilerexport<a class="headerlink" href="#running-pilerexport" title="Permanent link">#</a></h2>
 <p>pilerexport writes the archive in plain text, so only root and the piler
 user can run it: they can read the encryption key, the license and the
@@ -474,17 +477,18 @@ where the container has no sudo:</p>
 <ul>
 <li>Every file (the emails, the ZIP, the reports) is a new file of mode 0600,
   whatever the umask. A new batch directory (<code>export-&lt;n&gt;</code>) is created with
-  0750; an existing one is reused as it is.</li>
-<li>A regular file already at an output path, e.g. from an earlier export, is
+  0750.</li>
+<li>A regular file already at an output path, e.g. a ZIP of an earlier export, is
   deleted and a new file written in its place: whoever had the old file open
   doesn't see the new content. A symbolic link or anything but a regular
   file at an output path is refused and left as it was, and so is a batch
   directory that is, or is swapped for, a symbolic link.</li>
 <li>The output directory itself is used as given: choose one only you can
-  write to, such as a directory under <code>/var/piler/export</code>, not <code>/tmp</code>. Use a
-  new directory for each run: the batch directories and <code>timestamps/</code> of an
-  earlier run are reused, and its files stay next to the new ones (the
-  manifest and <code>SHA256SUMS</code> list only the files of the new run).</li>
+  write to, such as a directory under <code>/var/piler/export</code>, not <code>/tmp</code>.</li>
+<li>Since 2.4.2, <code>-dir</code> must be a new or an empty directory: pilerexport
+  refuses one that holds anything, and names an entry it found, so the
+  files of an earlier run never stand next to the new manifest. Use a new
+  directory for each run.</li>
 </ul>
 <h2 id="manifest-and-checksums">Manifest and checksums<a class="headerlink" href="#manifest-and-checksums" title="Permanent link">#</a></h2>
 <p>Since 2.4.2 every export describes and proves itself, so a customer who
@@ -542,7 +546,7 @@ to the batch directories (inside the ZIP with <code>-zip</code>) it writes:</p>
 </tr>
 <tr>
 <td><code>recipients</code></td>
-<td>the recipients piler archived the email for, comma separated: To, Cc and the envelope recipients, so also the Bcc recipients, which are not in the EML (see <a href="../envelope-recipients/">Envelope recipients</a>)</td>
+<td>the recipients piler archived the email for, separated by a space (an address can contain a comma, <code>"smith,john"@example.com</code>, but never a space): To, Cc and the envelope recipients, so also the Bcc recipients, which are not in the EML (see <a href="../envelope-recipients/">Envelope recipients</a>)</td>
 </tr>
 <tr>
 <td><code>size</code></td>
@@ -581,9 +585,8 @@ a signed letter, a separate email). If <code>sha256sum SHA256SUMS</code> gives t
 value and <code>sha256sum -c SHA256SUMS</code> passes, the recipient has the export as
 it was written.</p>
 <p>The manifest and <code>SHA256SUMS</code> are written only by a run that goes to its
-end. A directory export removes the ones of an earlier run when it starts,
-so a run that fails or is killed leaves none; with <code>-zip</code>, the ZIP of a run
-that stopped on an error is discarded. An email that can't be read doesn't
+end, so a run that fails or is killed leaves none; with <code>-zip</code>, the ZIP of
+a run that stopped on an error is discarded. An email that can't be read doesn't
 stop the run: it's left out of the manifest and listed in the skipped report,
 and the exit code is 1. Check the exit code and the reports before handing
 an export over.</p>

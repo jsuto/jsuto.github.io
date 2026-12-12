@@ -1311,6 +1311,10 @@ fails between a 2.4.2 master and an older worker, and the other way round.</p>
 <ul>
 <li>pilerexport: <code>-start</code> and <code>-stop</code> given with <code>-email</code> now narrow the
   export to that id range; before, they were ignored.</li>
+<li>pilerexport refuses a <code>-dir</code> that is not empty: the batch directories and
+  reports of an earlier run would stand next to the new export. Use a new
+  directory for each run, see
+  <a href="../export-emails/#files-it-writes">Files it writes</a>.</li>
 <li>The migrations change only the database they run in. Migrations 032 to
   037 and 040 also changed the tenant databases when run on <code>piler</code>: run
   every migration on <code>piler</code> and on the database of every tenant, see
@@ -1378,6 +1382,10 @@ fails between a 2.4.2 master and an older worker, and the other way round.</p>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>
+<li>pilerexport left out the emails past their retention that an active legal
+  hold keeps, so an evidence export of a case missed them. They are exported
+  now, marked <code>legal_hold = yes</code> in the manifest; a removed email is still
+  left out. See <a href="../export-emails/#selecting-the-emails">Selecting the emails</a>.</li>
 <li>The data officer page showed nothing when an approval was refused, and
   <code>[object Object]</code> when a rejection was refused.</li>
 <li>Smart Insights' PII detections found in an attachment didn't say which
