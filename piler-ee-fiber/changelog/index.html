@@ -280,6 +280,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#changed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -330,7 +341,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added" class="md-nav__link">
+  <a href="#added_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -480,7 +491,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added_1" class="md-nav__link">
+  <a href="#added_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -591,7 +602,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added_2" class="md-nav__link">
+  <a href="#added_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -652,7 +663,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added_3" class="md-nav__link">
+  <a href="#added_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -702,7 +713,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_4" class="md-nav__link">
+  <a href="#added_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -774,7 +785,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added_5" class="md-nav__link">
+  <a href="#added_6" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -835,7 +846,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added_6" class="md-nav__link">
+  <a href="#added_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -896,7 +907,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added_7" class="md-nav__link">
+  <a href="#added_8" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -946,7 +957,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added_8" class="md-nav__link">
+  <a href="#added_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1007,7 +1018,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_9" class="md-nav__link">
+  <a href="#added_10" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1068,7 +1079,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_10" class="md-nav__link">
+  <a href="#added_11" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1140,7 +1151,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added_11" class="md-nav__link">
+  <a href="#added_12" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1201,7 +1212,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_12" class="md-nav__link">
+  <a href="#added_13" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1278,8 +1289,28 @@ with rows and lists it with <code>✗</code>, and on a large <code>metadata</cod
 while to rebuild two indexes, once. In a multi-node setup,
 upgrade the master and every worker to 2.4.2 together: a GDPR erasure
 fails between a 2.4.2 master and an older worker, and the other way round.</p>
+<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">#</a></h3>
+<ul>
+<li>pilerexport writes a manifest and checksums with every export, so a
+  customer who leaves, an auditor or a court gets a copy they can check
+  without Piler: <code>manifest.tsv</code> lists each email with its Message-ID, dates,
+  retention date, legal hold status, sender, envelope sender, all the
+  recipients piler archived it for (Bcc included, which the EML doesn't
+  have), size and SHA-256; <code>SHA256SUMS</code> checks the whole export with
+  <code>sha256sum -c</code>, and pilerexport prints its SHA-256 to pass on to the
+  recipient. See <a href="../export-emails/#manifest-and-checksums">Manifest and checksums</a>.</li>
+<li>pilerexport <code>-from-date</code> and <code>-to-date</code>: export the emails archived on
+  these days, alone or with <code>-email</code> or an id range. See
+  <a href="../export-emails/#selecting-the-emails">Selecting the emails</a>.</li>
+<li>pilerexport <code>-timestamps</code>: adds the RFC 3161 timestamps of the archive
+  covering the exported emails, with the digests they were computed of, to
+  verify with <code>openssl ts -verify</code>. See
+  <a href="../export-emails/#rfc-3161-timestamps">RFC 3161 timestamps</a>.</li>
+</ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
+<li>pilerexport: <code>-start</code> and <code>-stop</code> given with <code>-email</code> now narrow the
+  export to that id range; before, they were ignored.</li>
 <li>The migrations change only the database they run in. Migrations 032 to
   037 and 040 also changed the tenant databases when run on <code>piler</code>: run
   every migration on <code>piler</code> and on the database of every tenant, see
@@ -1420,7 +1451,7 @@ wrong or missing, see the reindex items under Fixed below.</p>
 <p>pilerexport is no longer installed setuid: run it as root or as the piler
 user, e.g. <code>sudo -u piler pilerexport ...</code>. See
 <a href="../export-emails/#running-pilerexport">Running pilerexport</a>.</p>
-<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">#</a></h3>
+<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">#</a></h3>
 <ul>
 <li><code>reindex -missing</code> reindexes only the emails of a range that have no
   search index entry, e.g. after a Manticore outage or the loss of its data.
@@ -1831,7 +1862,7 @@ in the index: reindex them again after the upgrade.</p>
   piler-ui uses the address the trusted proxy saw now, see
   <code>TRUSTED_PROXIES</code> in the upgrade notes.</li>
 </ul>
-<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">#</a></h3>
+<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">#</a></h3>
 <ul>
 <li>Personal API tokens for scripts, instead of a password and a TOTP code:
   each user creates their own in the settings (the gear icon), read only
@@ -2004,7 +2035,7 @@ formats left over from 1.8.x, see
   an email are stored apart, the others stay in the stored email. An email
   within the limits takes about the memory of 6-8 copies of itself.</li>
 </ul>
-<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">#</a></h3>
+<h3 id="added_3">Added<a class="headerlink" href="#added_3" title="Permanent link">#</a></h3>
 <ul>
 <li>The default retention of a single-tenant install on the retention page
   (<strong>Compliance &gt; Retention Policy</strong>): how long the emails no retention rule
@@ -2129,7 +2160,7 @@ an example. See
   kept until the user's next login. See
   <a href="../upgrade/#refresh-sessions-230">Refresh sessions</a>.</li>
 </ul>
-<h3 id="added_3">Added<a class="headerlink" href="#added_3" title="Permanent link">#</a></h3>
+<h3 id="added_4">Added<a class="headerlink" href="#added_4" title="Permanent link">#</a></h3>
 <ul>
 <li>Native backups for the deb/rpm installs: <code>/usr/libexec/piler/piler-backup.sh</code>
   backs up the databases, the search index, the stored emails and the
@@ -2419,7 +2450,7 @@ an example. See
 </ul>
 <h2 id="224-2026-10-17">2.2.4 - 2026-10-17<a class="headerlink" href="#224-2026-10-17" title="Permanent link">#</a></h2>
 <p>2.2.3 was not released; its changes are included here.</p>
-<h3 id="added_4">Added<a class="headerlink" href="#added_4" title="Permanent link">#</a></h3>
+<h3 id="added_5">Added<a class="headerlink" href="#added_5" title="Permanent link">#</a></h3>
 <ul>
 <li><strong>Outlook add-in</strong> (off by default, <code>OUTLOOK_ADDIN_ENABLED</code>): search the
   archive, preview a message, read the full message and restore it to the
@@ -2509,7 +2540,7 @@ an example. See
 <li>Upgraded <code>grpc</code> and <code>go.opentelemetry.io/otel</code> to address
   <strong>CVE-2026-84304</strong> and related CVEs</li>
 </ul>
-<h3 id="added_5">Added<a class="headerlink" href="#added_5" title="Permanent link">#</a></h3>
+<h3 id="added_6">Added<a class="headerlink" href="#added_6" title="Permanent link">#</a></h3>
 <ul>
 <li>Per-message delete action in the preview pane</li>
 <li>Stable HTML customization hooks (<code>data-*</code> attributes) for MSP frontend
@@ -2543,7 +2574,7 @@ an example. See
 <ul>
 <li>Upgraded <code>nanoid</code> to 3.3.18 to fix <strong>CVE-2026-67213</strong> (high severity)</li>
 </ul>
-<h3 id="added_6">Added<a class="headerlink" href="#added_6" title="Permanent link">#</a></h3>
+<h3 id="added_7">Added<a class="headerlink" href="#added_7" title="Permanent link">#</a></h3>
 <ul>
 <li><code>S3_SKIP_EXISTING_OBJECTS</code> to skip re-uploading objects already present
   across nodes</li>
@@ -2578,7 +2609,7 @@ an example. See
   (<code>SEMANTIC_SEARCH_ENDPOINT_URL</code>); <code>piler-ui</code> image switched to an
   Alpine base as a result (no longer needs ONNX Runtime/CGO)</li>
 </ul>
-<h3 id="added_7">Added<a class="headerlink" href="#added_7" title="Permanent link">#</a></h3>
+<h3 id="added_8">Added<a class="headerlink" href="#added_8" title="Permanent link">#</a></h3>
 <ul>
 <li>OX (Open-Xchange) webmail integration: theme, language, timezone, and
   iframe CSS synchronization</li>
@@ -2599,7 +2630,7 @@ an example. See
 <li><code>gofiber</code> and <code>golang.org/x/net</code> upgraded (security-motivated)</li>
 <li><code>dompurify</code> 3.4.11 → 3.4.12</li>
 </ul>
-<h3 id="added_8">Added<a class="headerlink" href="#added_8" title="Permanent link">#</a></h3>
+<h3 id="added_9">Added<a class="headerlink" href="#added_9" title="Permanent link">#</a></h3>
 <ul>
 <li>Pending conversations: badge in search results plus a dedicated drawer
   for messages awaiting a reply</li>
@@ -2639,7 +2670,7 @@ an example. See
   <code>docker/metadata-action</code>, <code>softprops/action-gh-release</code>)</li>
 </ul>
 <h2 id="214-2026-06-09">2.1.4 - 2026-06-09<a class="headerlink" href="#214-2026-06-09" title="Permanent link">#</a></h2>
-<h3 id="added_9">Added<a class="headerlink" href="#added_9" title="Permanent link">#</a></h3>
+<h3 id="added_10">Added<a class="headerlink" href="#added_10" title="Permanent link">#</a></h3>
 <ul>
 <li>Standalone importer web app (<code>cmd/import</code> UI)</li>
 <li><code>ANALYTICS_ENABLED</code> environment variable</li>
@@ -2669,7 +2700,7 @@ an example. See
 <li><code>Azure/go-ntlmssp</code> bumped</li>
 </ul>
 <h2 id="213-2026-04-09">2.1.3 - 2026-04-09<a class="headerlink" href="#213-2026-04-09" title="Permanent link">#</a></h2>
-<h3 id="added_10">Added<a class="headerlink" href="#added_10" title="Permanent link">#</a></h3>
+<h3 id="added_11">Added<a class="headerlink" href="#added_11" title="Permanent link">#</a></h3>
 <ul>
 <li><code>SHOW_IMPORT_MENU</code> configuration option</li>
 <li>NIS2 compliance documentation</li>
@@ -2701,7 +2732,7 @@ round of <code>gosec</code>-driven security hardening.</p>
 <li>Added additional iframe-embedding security headers</li>
 <li>Sensitive SIEM connection details no longer appear in logs</li>
 </ul>
-<h3 id="added_11">Added<a class="headerlink" href="#added_11" title="Permanent link">#</a></h3>
+<h3 id="added_12">Added<a class="headerlink" href="#added_12" title="Permanent link">#</a></h3>
 <ul>
 <li><strong>Slack and Microsoft Teams collectors</strong>: initial unified-archiving
   support for chat platforms, including a parallelized Slack collector and
@@ -2734,7 +2765,7 @@ round of <code>gosec</code>-driven security hardening.</p>
   2.52.11 → 2.52.12; <code>filippo.io/edwards25519</code> 1.1.0 → 1.1.1</li>
 </ul>
 <h2 id="211-2025-12-13">2.1.1 - 2025-12-13<a class="headerlink" href="#211-2025-12-13" title="Permanent link">#</a></h2>
-<h3 id="added_12">Added<a class="headerlink" href="#added_12" title="Permanent link">#</a></h3>
+<h3 id="added_13">Added<a class="headerlink" href="#added_13" title="Permanent link">#</a></h3>
 <ul>
 <li>SIEM support</li>
 <li><code>install.sh</code> bare-metal installer script</li>

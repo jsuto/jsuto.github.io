@@ -268,6 +268,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#selecting-the-emails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Selecting the emails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#running-pilerexport" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -284,6 +295,56 @@
     <span class="md-ellipsis">
       
         Files it writes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#manifest-and-checksums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Manifest and checksums
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Manifest and checksums">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#manifesttsv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        manifest.tsv
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sha256sums" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SHA256SUMS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rfc-3161-timestamps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RFC 3161 timestamps
       
     </span>
   </a>
@@ -353,8 +414,8 @@
 
 <h1 id="export-emails">Export emails<a class="headerlink" href="#export-emails" title="Permanent link">#</a></h1>
 <p>This documentation applies to Piler enterprise edition 2.1.0</p>
-<p>Revision #1</p>
-<p>Publication date: 2025-DEC-07</p>
+<p>Revision #2</p>
+<p>Publication date: 2026-DEC-12</p>
 <pre><code>Usage of pilerexport:
   -batch-size int
         Number of files per batch directory (default 1000)
@@ -362,6 +423,8 @@
         Output directory for EML files
   -email string
         Export emails from/to specific email address
+  -from-date string
+        Export emails archived on or after this day (YYYY-MM-DD, local time)
   -progress
         Show progress bar (suppresses info logs)
   -start uint
@@ -370,13 +433,33 @@
         End metadata ID
   -tenantid string
         Tenant ID (required) (default &quot;piler&quot;)
+  -timestamps
+        Add the RFC 3161 timestamps covering the exported emails
+  -to-date string
+        Export emails archived on or before this day (YYYY-MM-DD, local time)
   -zip string
         Output ZIP file for EML files
 
 Examples:
   pilerexport -tenantid piler -email user@example.com -dir export
   pilerexport -tenantid piler -email user@example.com -zip export-user.zip
+  pilerexport -tenantid piler -from-date 2024-01-01 -to-date 2024-12-31 -zip 2024.zip -timestamps
 </code></pre>
+<h2 id="selecting-the-emails">Selecting the emails<a class="headerlink" href="#selecting-the-emails" title="Permanent link">#</a></h2>
+<ul>
+<li><code>-email</code>: the emails where the address is the sender or a recipient.</li>
+<li><code>-start</code> and <code>-stop</code> (together): a range of metadata ids.</li>
+<li><code>-from-date</code> and <code>-to-date</code> (since 2.4.2): the emails archived on these
+  days, both included, in the local time zone of the server. The date is the
+  archive date (when piler archived the email), not the Date header. Either
+  can be left out for an open range.</li>
+</ul>
+<p>At least one is needed. Given together, an email must match all of them:
+<code>-email jane.doe@example.com -from-date 2024-01-01 -to-date 2024-12-31</code> exports
+her emails of 2024. Before 2.4.2, <code>-start</code> and <code>-stop</code> were ignored with
+<code>-email</code>.</p>
+<p>Only live emails are exported: a removed email, or one past its retention,
+is left out and counted at the end.</p>
 <h2 id="running-pilerexport">Running pilerexport<a class="headerlink" href="#running-pilerexport" title="Permanent link">#</a></h2>
 <p>pilerexport writes the archive in plain text, so only root and the piler
 user can run it: they can read the encryption key, the license and the
@@ -399,9 +482,153 @@ where the container has no sudo:</p>
   directory that is, or is swapped for, a symbolic link.</li>
 <li>The output directory itself is used as given: choose one only you can
   write to, such as a directory under <code>/var/piler/export</code>, not <code>/tmp</code>. Use a
-  new directory for each run: the batch directories of an earlier run are
-  reused, and its emails stay next to the new ones.</li>
+  new directory for each run: the batch directories and <code>timestamps/</code> of an
+  earlier run are reused, and its files stay next to the new ones (the
+  manifest and <code>SHA256SUMS</code> list only the files of the new run).</li>
 </ul>
+<h2 id="manifest-and-checksums">Manifest and checksums<a class="headerlink" href="#manifest-and-checksums" title="Permanent link">#</a></h2>
+<p>Since 2.4.2 every export describes and proves itself, so a customer who
+leaves, an auditor or a court gets a copy they can check without Piler. Next
+to the batch directories (inside the ZIP with <code>-zip</code>) it writes:</p>
+<h3 id="manifesttsv">manifest.tsv<a class="headerlink" href="#manifesttsv" title="Permanent link">#</a></h3>
+<p>A tab separated file with a header and one line per exported email:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file</code></td>
+<td>the path of the EML in the export, e.g. <code>export-1/123.eml</code></td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>the metadata id</td>
+</tr>
+<tr>
+<td><code>piler_id</code></td>
+<td>the piler id</td>
+</tr>
+<tr>
+<td><code>message_id</code></td>
+<td>the Message-ID header</td>
+</tr>
+<tr>
+<td><code>sent</code></td>
+<td>the date of the email (Date header), UTC</td>
+</tr>
+<tr>
+<td><code>arrived</code></td>
+<td>when piler archived it, UTC</td>
+</tr>
+<tr>
+<td><code>retained</code></td>
+<td>the end of its retention, <code>YYYY-MM-DD</code></td>
+</tr>
+<tr>
+<td><code>legal_hold</code></td>
+<td><code>yes</code> if it's under an active legal hold</td>
+</tr>
+<tr>
+<td><code>from</code></td>
+<td>the sender</td>
+</tr>
+<tr>
+<td><code>envelope_from</code></td>
+<td>the envelope sender piler-smtp recorded, if any (unverified)</td>
+</tr>
+<tr>
+<td><code>recipients</code></td>
+<td>the recipients piler archived the email for, comma separated: To, Cc and the envelope recipients, so also the Bcc recipients, which are not in the EML (see <a href="../envelope-recipients/">Envelope recipients</a>)</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>the size of the EML in bytes</td>
+</tr>
+<tr>
+<td><code>sha256</code></td>
+<td>the SHA-256 of the EML</td>
+</tr>
+<tr>
+<td><code>verified</code></td>
+<td><code>yes</code> if the EML matches the size and digest recorded at archiving, <code>no</code> if it's in the mismatch report, <code>no-digest</code> if only the size could be compared</td>
+</tr>
+<tr>
+<td><code>timestamp_id</code></td>
+<td>the RFC 3161 timestamp covering the email, if any</td>
+</tr>
+</tbody>
+</table>
+<p>Tags and notes are not in the manifest: they are annotations of single
+users, not archive data.</p>
+<h3 id="sha256sums">SHA256SUMS<a class="headerlink" href="#sha256sums" title="Permanent link">#</a></h3>
+<p>The SHA-256 of every file of the export (the emails, the manifest, the
+timestamps) in the format of <code>sha256sum</code>. The recipient checks the export
+with:</p>
+<pre><code>cd export-dir        # or the directory the ZIP was extracted to
+sha256sum -c SHA256SUMS        # on macOS: shasum -a 256 -c SHA256SUMS
+</code></pre>
+<p>At the end pilerexport prints the SHA-256 of <code>SHA256SUMS</code>, and of the ZIP
+with <code>-zip</code>:</p>
+<pre><code>sha256 of SHA256SUMS: 12eefd666ae31d3e0dc38a6e2885c8cefd0eb8eb02186d543b8a75ae0d033801
+</code></pre>
+<p>A checksum file next to the data doesn't protect against someone who changes
+both: pass this value to the recipient by another way (the handover record,
+a signed letter, a separate email). If <code>sha256sum SHA256SUMS</code> gives the same
+value and <code>sha256sum -c SHA256SUMS</code> passes, the recipient has the export as
+it was written.</p>
+<p>The manifest and <code>SHA256SUMS</code> are written only by a run that goes to its
+end. A directory export removes the ones of an earlier run when it starts,
+so a run that fails or is killed leaves none; with <code>-zip</code>, the ZIP of a run
+that stopped on an error is discarded. An email that can't be read doesn't
+stop the run: it's left out of the manifest and listed in the skipped report,
+and the exit code is 1. Check the exit code and the reports before handing
+an export over.</p>
+<p>Both files are written while exporting, not kept in memory: an export of
+millions of emails needs no more memory than a small one. They are written
+to temporary files first (<code>.manifest.tsv.tmp</code>, <code>.SHA256SUMS.tmp</code>, next to the
+ZIP with <code>-zip</code>); a killed run may leave them behind.</p>
+<h3 id="rfc-3161-timestamps">RFC 3161 timestamps<a class="headerlink" href="#rfc-3161-timestamps" title="Permanent link">#</a></h3>
+<p>If the archive is timestamped by a timestamp authority (the <code>sign</code> utility,
+<code>/usr/libexec/piler/sign</code>), <code>-timestamps</code> adds the timestamps covering the
+exported emails to <code>timestamps/</code>. pilerexport doesn't request new timestamps:
+<code>sign</code> timestamps blocks of consecutive emails (up to 100,000), the hash of
+their digests concatenated in id order, and the export includes the blocks
+its emails are in:</p>
+<ul>
+<li><code>&lt;id&gt;.tsr</code>: the response of the timestamp authority (DER);</li>
+<li><code>&lt;id&gt;.digests</code>: the SHA-256 digests of the emails of the block, one per
+  line;</li>
+<li><code>index.tsv</code>: one line per block: id, first and last metadata id, count,
+  hash, time and <code>hash_check</code>:<ul>
+<li><code>same</code>: the digests give the timestamped hash;</li>
+<li><code>rows_changed</code>: the archive has another number of emails in the range
+  than was timestamped, e.g. an email that got its id before the
+  timestamp was taken but was stored after it (two piler daemons
+  writing at once);</li>
+<li><code>different</code>: a digest is not the one timestamped, e.g. a purged email
+  restored by a copy of it.</li>
+</ul>
+</li>
+</ul>
+<p>A block that doesn't check out is written all the same and printed as a
+warning; the run doesn't fail for it. To verify an email (<code>1234</code> is its
+<code>timestamp_id</code> in the manifest):</p>
+<pre><code># 1. its SHA-256 is among the digests of the block
+grep -c &quot;$(sha256sum export-1/123.eml | cut -d' ' -f1)&quot; timestamps/1234.digests
+# 2. the digests give the timestamped hash
+HASH=$(tr -d '\n' &lt; timestamps/1234.digests | sha256sum | cut -d' ' -f1)
+# 3. the timestamp authority signed that hash at that time
+openssl ts -verify -digest &quot;$HASH&quot; -in timestamps/1234.tsr -CAfile tsa-ca.pem
+</code></pre>
+<p>The <code>.digests</code> file of a block has the digests of all its emails, also of
+the ones not in the export (64 characters each, nothing of their content).
+That's why the timestamps are an option: leave it off when the recipient
+should learn nothing about other emails, not even their number. Emails
+archived after the last <code>sign</code> run are in no block.</p>
 <h2 id="reports-and-exit-code">Reports and exit code<a class="headerlink" href="#reports-and-exit-code" title="Permanent link">#</a></h2>
 <p>pilerexport writes two reports next to the export, on every run (a report
 left by an earlier run is replaced):</p>
