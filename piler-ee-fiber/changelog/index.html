@@ -1279,14 +1279,15 @@ release of piler-ee, piler-smtp and the Scanner) or
 <a href="https://docs.mailpiler.com/piler-ee-fiber/security.xml">security.xml</a> (only
 the releases with security fixes, which have a Security section).</p>
 <h2 id="242-2026-12-13">2.4.2 - 2026-12-13<a class="headerlink" href="#242-2026-12-13" title="Permanent link">#</a></h2>
-<p><strong>Upgrade step:</strong> run migrations 040 and 041 before starting piler-ui, on
+<p><strong>Upgrade step:</strong> run migrations 040, 041 and 042 before starting piler-ui, on
 the piler database and the database of every tenant, see
 <a href="../upgrade/#run-the-migrations">Run the migrations</a>: from 2.4.2 a migration
 changes only the database it runs in. 040 adds the execution columns to
 <code>gdpr_requests</code> and the <code>gdpr_worker_executions</code> table. 041 gives a database
 upgraded from 1.x the schema of a new installation: it keeps a 1.x table
 with rows and lists it with <code>✗</code>, and on a large <code>metadata</code> table it takes a
-while to rebuild two indexes, once. In a multi-node setup,
+while to rebuild two indexes, once. 042 adds the facet filters, an id and a
+new unique key to the saved searches (<code>search</code>). In a multi-node setup,
 upgrade the master and every worker to 2.4.2 together: a GDPR erasure
 fails between a 2.4.2 master and an older worker, and the other way round.</p>
 <p><strong>Upgrade step:</strong> piler needs Manticore 29.9.0 or newer (was 25.0.0):
@@ -1314,6 +1315,11 @@ facet attributes. The Docker image runs it at every start. Then optionally
   <code>facets</code>; <code>sender_domain</code>, <code>rcpt_domain</code> (auditors only, <code>403</code> for
   others), <code>attachment_kind</code> and <code>year</code> filter the results. <code>403</code> when the
   <code>facets</code> feature is turned off.</li>
+<li>A saved search keeps its Refine filters, and loading it runs the search
+  with them again; the saved searches list shows them. The same search
+  text can be saved more times with other filters, and more advanced
+  searches are kept side by side: before, a new one replaced the previous
+  one. See <a href="../user-guide/#save-a-search-query">Save a search query</a>.</li>
 <li><code>reindex -facets</code> fills the facet attributes of the emails archived
   before 2.4.2 from the database, without reading the emails. See
   <a href="../reindex/#search-facets">Search facets</a>.</li>
@@ -1336,6 +1342,13 @@ facet attributes. The Docker image runs it at every start. Then optionally
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
+<li>Saved searches API (API change): <code>GET /api/v1/search/load</code> returns the
+  <code>id</code> and the <code>facets</code> of each saved search, and <code>POST /api/v1/search/save</code>
+  takes <code>sender_domain</code>, <code>rcpt_domain</code>, <code>attachment_kind</code> and <code>year</code>.
+  <code>POST /api/v1/search/remove</code>, <code>/favorite</code> and <code>/increment</code> take the <code>id</code>.
+  Without it, the <code>search</code> text names the saved search with that exact text
+  (case-sensitive) and without an advanced form and filters; <code>400</code> without
+  both, <code>404</code> for no such search (remove, favorite).</li>
 <li>piler-ui, the scanner and the Slack collector need Manticore 29.9.0 or
   newer, the version piler is tested with; before, 25.0.0.</li>
 <li>The purge of a user's emails (<code>POST /api/v1/admin/user/purge-emails</code>)

@@ -660,6 +660,9 @@ queries, then select the search term you want to execute again.</p>
 <h3 id="save-a-search-query">Save a search query<a class="headerlink" href="#save-a-search-query" title="Permanent link">#</a></h3>
 <p>The UI lets you save then load search queries. It's especially handy if you entered a longer search expression
 or if you have to perform some regular searches. To save the current search query, click on the “Save query” button.</p>
+<p>From 2.4.2 the filters of the <a href="#refine-the-search-results">Refine</a> panel are saved with the search, and the saved
+searches list shows them under the search expression. You can save the same search expression more times with
+other filters.</p>
 <h3 id="execute-a-saved-search-criteria">Execute a saved search criteria<a class="headerlink" href="#execute-a-saved-search-criteria" title="Permanent link">#</a></h3>
 <p>Click on the “Load queries” button to recall your saved searches, then click on the appropriate search
 criteria to execute it. You may remove a saved query by clicking on the red trash bin icon next to the search expression.</p>
@@ -690,7 +693,7 @@ contracts of 2024.</p>
 filters, with new counts; going to another page of the results keeps the
 filters.
 Exporting the results exports what the filters leave. A saved search
-doesn't keep the filters yet.</p>
+keeps the filters, see <a href="#save-a-search-query">Save a search query</a>.</p>
 <p>The emails archived before the upgrade to 2.4.2 are counted once the
 administrator has run <code>reindex -facets</code>, see <a href="../reindex/#search-facets">Search facets</a>.
 The panel is not shown in the thread view, and has no counts when the

@@ -10,14 +10,15 @@
       <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#242-2026-12-13</link>
       <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#242-2026-12-13</guid>
       <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
-      <description>&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; run migrations 040 and 041 before starting piler-ui, on
+      <description>&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; run migrations 040, 041 and 042 before starting piler-ui, on
 the piler database and the database of every tenant, see
 &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations"&gt;Run the migrations&lt;/a&gt;: from 2.4.2 a migration
 changes only the database it runs in. 040 adds the execution columns to
 &lt;code&gt;gdpr_requests&lt;/code&gt; and the &lt;code&gt;gdpr_worker_executions&lt;/code&gt; table. 041 gives a database
 upgraded from 1.x the schema of a new installation: it keeps a 1.x table
 with rows and lists it with &lt;code&gt;✗&lt;/code&gt;, and on a large &lt;code&gt;metadata&lt;/code&gt; table it takes a
-while to rebuild two indexes, once. In a multi-node setup,
+while to rebuild two indexes, once. 042 adds the facet filters, an id and a
+new unique key to the saved searches (&lt;code&gt;search&lt;/code&gt;). In a multi-node setup,
 upgrade the master and every worker to 2.4.2 together: a GDPR erasure
 fails between a 2.4.2 master and an older worker, and the other way round.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; piler needs Manticore 29.9.0 or newer (was 25.0.0):
@@ -45,6 +46,11 @@ facet attributes. The Docker image runs it at every start. Then optionally
   &lt;code&gt;facets&lt;/code&gt;; &lt;code&gt;sender_domain&lt;/code&gt;, &lt;code&gt;rcpt_domain&lt;/code&gt; (auditors only, &lt;code&gt;403&lt;/code&gt; for
   others), &lt;code&gt;attachment_kind&lt;/code&gt; and &lt;code&gt;year&lt;/code&gt; filter the results. &lt;code&gt;403&lt;/code&gt; when the
   &lt;code&gt;facets&lt;/code&gt; feature is turned off.&lt;/li&gt;
+&lt;li&gt;A saved search keeps its Refine filters, and loading it runs the search
+  with them again; the saved searches list shows them. The same search
+  text can be saved more times with other filters, and more advanced
+  searches are kept side by side: before, a new one replaced the previous
+  one. See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/user-guide/#save-a-search-query"&gt;Save a search query&lt;/a&gt;.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;reindex -facets&lt;/code&gt; fills the facet attributes of the emails archived
   before 2.4.2 from the database, without reading the emails. See
   &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/reindex/#search-facets"&gt;Search facets&lt;/a&gt;.&lt;/li&gt;
@@ -67,6 +73,13 @@ facet attributes. The Docker image runs it at every start. Then optionally
 &lt;/ul&gt;
 &lt;h3&gt;Changed&lt;/h3&gt;
 &lt;ul&gt;
+&lt;li&gt;Saved searches API (API change): &lt;code&gt;GET /api/v1/search/load&lt;/code&gt; returns the
+  &lt;code&gt;id&lt;/code&gt; and the &lt;code&gt;facets&lt;/code&gt; of each saved search, and &lt;code&gt;POST /api/v1/search/save&lt;/code&gt;
+  takes &lt;code&gt;sender_domain&lt;/code&gt;, &lt;code&gt;rcpt_domain&lt;/code&gt;, &lt;code&gt;attachment_kind&lt;/code&gt; and &lt;code&gt;year&lt;/code&gt;.
+  &lt;code&gt;POST /api/v1/search/remove&lt;/code&gt;, &lt;code&gt;/favorite&lt;/code&gt; and &lt;code&gt;/increment&lt;/code&gt; take the &lt;code&gt;id&lt;/code&gt;.
+  Without it, the &lt;code&gt;search&lt;/code&gt; text names the saved search with that exact text
+  (case-sensitive) and without an advanced form and filters; &lt;code&gt;400&lt;/code&gt; without
+  both, &lt;code&gt;404&lt;/code&gt; for no such search (remove, favorite).&lt;/li&gt;
 &lt;li&gt;piler-ui, the scanner and the Slack collector need Manticore 29.9.0 or
   newer, the version piler is tested with; before, 25.0.0.&lt;/li&gt;
 &lt;li&gt;The purge of a user's emails (&lt;code&gt;POST /api/v1/admin/user/purge-emails&lt;/code&gt;)
