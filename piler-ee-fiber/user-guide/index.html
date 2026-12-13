@@ -384,6 +384,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#refine-the-search-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refine the search results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#use-the-search-results" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -655,6 +666,37 @@ criteria to execute it. You may remove a saved query by clicking on the red tras
 <p>The saved queries belong to your account, not to the address you logged in with: if you have more addresses,
 any of them lists the same saved queries.</p>
 <p><img alt="" src="../images/search-saved.png" /></p>
+<h2 id="refine-the-search-results">Refine the search results<a class="headerlink" href="#refine-the-search-results" title="Permanent link">#</a></h2>
+<p>From 2.4.2 the <strong>Refine</strong> panel next to the search results shows what the
+results consist of, with the number of emails of each value:</p>
+<ul>
+<li><strong>Sender domain</strong>: the domains the emails came from;</li>
+<li><strong>Recipient domain</strong>: the domains they were sent to, Bcc recipients
+  included. Shown to the auditors only;</li>
+<li><strong>Attachment</strong>: the kinds of the attachments: PDF, Document, Spreadsheet,
+  Presentation, Image, Archive, Email, Calendar, Text, Audio/video,
+  E-invoice and Other;</li>
+<li><strong>Year</strong>: the year the emails were sent (UTC).</li>
+</ul>
+<p>Each lists its 10 most frequent values. Click a value to narrow the results
+to it: the filter is shown above the results, remove it with its ×, or all
+of them with <strong>Clear filters</strong>. The filters add up, e.g. the PDFs from one
+domain in 2025, and they combine with the search terms. The panel can be
+folded, and stays as you left it.</p>
+<p>For example, search for <code>contract</code>, click the domain of a customer under
+Sender domain, then 2024 under Year: the results are that customer's
+contracts of 2024.</p>
+<p>The counts are of the emails you may see. A new search starts without
+filters, with new counts; going to another page of the results keeps the
+filters.
+Exporting the results exports what the filters leave. A saved search
+doesn't keep the filters yet.</p>
+<p>The emails archived before the upgrade to 2.4.2 are counted once the
+administrator has run <code>reindex -facets</code>, see <a href="../reindex/#search-facets">Search facets</a>.
+The panel is not shown in the thread view, and has no counts when the
+results include similar emails of the semantic search. Your administrator
+may turn it off (the <code>facets</code> key of <code>DISABLED_FEATURES_USER</code> and
+<code>DISABLED_FEATURES_AUDITOR</code>).</p>
 <h2 id="use-the-search-results">Use the search results<a class="headerlink" href="#use-the-search-results" title="Permanent link">#</a></h2>
 <p>If you have a search result then you can view any of the messages by clicking on it, eg. on the subject line.
 The message is shown in the preview pane to the right.</p>

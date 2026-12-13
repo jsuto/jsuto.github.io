@@ -1289,8 +1289,34 @@ with rows and lists it with <code>✗</code>, and on a large <code>metadata</cod
 while to rebuild two indexes, once. In a multi-node setup,
 upgrade the master and every worker to 2.4.2 together: a GDPR erasure
 fails between a 2.4.2 master and an older worker, and the other way round.</p>
+<p><strong>Upgrade step:</strong> piler needs Manticore 29.9.0 or newer (was 25.0.0):
+upgrade Manticore first, see
+<a href="../upgrade/#manticore-2990-or-newer-242">Manticore 29.9.0 or newer</a>.</p>
+<p><strong>Upgrade step:</strong> on a native install, run
+<code>/usr/libexec/piler/add-missing-columns.sh 0 --all</code> before starting piler
+(on the workers of a multinode setup; <code>--no-index</code> on the master): piler,
+piler-ui, pilerimport and reindex refuse to start without the new search
+facet attributes. The Docker image runs it at every start. Then optionally
+<code>reindex -facets</code> for the emails archived before. See
+<a href="../upgrade/#search-facets-columns-242">Search facets columns</a>.</p>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">#</a></h3>
 <ul>
+<li>Search facets: the <strong>Refine</strong> panel next to the search results counts
+  the results by sender domain, recipient domain, attachment kind (PDF,
+  spreadsheet, image, e-invoice...) and year, and narrows them with a
+  click. The filters add up and combine with the search terms. The
+  recipient domains include the Bcc recipients, so they are the auditors'
+  only; a regular user's counts are only of the emails they may see. Turn
+  it off with the <code>facets</code> key of <code>DISABLED_FEATURES_USER</code> /
+  <code>DISABLED_FEATURES_AUDITOR</code>. See
+  <a href="../user-guide/#refine-the-search-results">Refine the search results</a>.</li>
+<li>Search API: <code>facets=true</code> on the first page returns the counts in
+  <code>facets</code>; <code>sender_domain</code>, <code>rcpt_domain</code> (auditors only, <code>403</code> for
+  others), <code>attachment_kind</code> and <code>year</code> filter the results. <code>403</code> when the
+  <code>facets</code> feature is turned off.</li>
+<li><code>reindex -facets</code> fills the facet attributes of the emails archived
+  before 2.4.2 from the database, without reading the emails. See
+  <a href="../reindex/#search-facets">Search facets</a>.</li>
 <li>pilerexport writes a manifest and checksums with every export, so a
   customer who leaves, an auditor or a court gets a copy they can check
   without Piler: <code>manifest.tsv</code> lists each email with its Message-ID, dates,
@@ -1310,6 +1336,12 @@ fails between a 2.4.2 master and an older worker, and the other way round.</p>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
+<li>piler-ui, the scanner and the Slack collector need Manticore 29.9.0 or
+  newer, the version piler is tested with; before, 25.0.0.</li>
+<li>The purge of a user's emails (<code>POST /api/v1/admin/user/purge-emails</code>)
+  returns <code>index_left</code>: the number of the removed emails whose search index
+  entry could not be deleted or updated (an upper bound). Run the purge
+  again to retry them.</li>
 <li>pilerexport: <code>-start</code> and <code>-stop</code> given with <code>-email</code> now narrow the
   export to that id range; before, they were ignored.</li>
 <li>pilerexport refuses a <code>-dir</code> that is not empty: the batch directories and
@@ -1383,6 +1415,13 @@ fails between a 2.4.2 master and an older worker, and the other way round.</p>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>
+<li>The purge of a user's emails left the user's address in the search index
+  entries of the emails other internal recipients keep, and ignored a
+  failed delete of a removed email's index entry. The counts of the search
+  facets, which are not checked in the database like the results, would
+  have shown such emails. Now the entry is updated before the user's
+  recipient entries are deleted, and a failed delete is retried by running
+  the purge again.</li>
 <li>pilerexport left out the emails past their retention that an active legal
   hold keeps, so an evidence export of a case missed them. They are exported
   now, marked <code>legal_hold = yes</code> in the manifest; a removed email is still

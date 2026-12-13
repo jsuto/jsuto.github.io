@@ -268,6 +268,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#142-unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4.2 - unreleased
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.4.2 - unreleased">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#141-2026-12-04" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -308,7 +336,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -375,7 +403,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -442,7 +470,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_2" class="md-nav__link">
+  <a href="#changed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -481,7 +509,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_3" class="md-nav__link">
+  <a href="#changed_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -509,7 +537,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_4" class="md-nav__link">
+  <a href="#changed_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -537,7 +565,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_5" class="md-nav__link">
+  <a href="#changed_6" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -574,6 +602,17 @@
 search, PII detection, categorization), starting from 1.2.0. The Scanner
 is versioned and released independently of the main application, see the
 <a href="../changelog/">Piler Enterprise changelog</a>.</p>
+<h2 id="142-unreleased">1.4.2 - unreleased<a class="headerlink" href="#142-unreleased" title="Permanent link">#</a></h2>
+<p>To be released with piler 2.4.2.</p>
+<p><strong>Upgrade step:</strong> the scanner needs Manticore 29.9.0 or newer, like piler
+2.4.2, see
+<a href="../upgrade/#manticore-2990-or-newer-242">Manticore 29.9.0 or newer</a>.</p>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
+<ul>
+<li>The scanner logs an error at startup when Manticore is older than
+  29.9.0 (was 25.0.0), and saves no semantic search data until it's
+  upgraded.</li>
+</ul>
 <h2 id="141-2026-12-04">1.4.1 - 2026-12-04<a class="headerlink" href="#141-2026-12-04" title="Permanent link">#</a></h2>
 <p>Released with piler 2.4.1.</p>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
@@ -586,7 +625,7 @@ is versioned and released independently of the main application, see the
 <p><strong>Upgrade step:</strong> the scanner does not start with <code>RETRIEVER_METHOD=socket</code>,
 retrieverd is removed. Use <code>RETRIEVER_METHOD=direct</code> with the store mounted
 read-only, or <code>s3</code>, see <a href="../upgrade/#retrieverd-removed-240">Retrieverd removed</a>.</p>
-<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">#</a></h3>
 <ul>
 <li>The scanner stops at startup for <code>RETRIEVER_METHOD=socket</code> and for any
   unknown <code>RETRIEVER_METHOD</code>.</li>
@@ -607,7 +646,7 @@ read-only, or <code>s3</code>, see <a href="../upgrade/#retrieverd-removed-240">
   saves its semantic search data: a crafted address could change the
   query. The values are passed separately from the query now.</li>
 </ul>
-<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">#</a></h3>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">#</a></h3>
 <ul>
 <li>The scanner logs an error at startup when Manticore is older than
   25.0.0.</li>
@@ -631,7 +670,7 @@ read-only, or <code>s3</code>, see <a href="../upgrade/#retrieverd-removed-240">
   s3uploader was scanned without them, or failed. The scanner now treats
   it like an email that is not uploaded yet, and scans it again later.</li>
 </ul>
-<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">#</a></h3>
+<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">#</a></h3>
 <ul>
 <li>The scanner and piler-ui use the same code to read and write the Smart
   Insights settings and results, instead of two copies of it.</li>
@@ -651,14 +690,14 @@ read-only, or <code>s3</code>, see <a href="../upgrade/#retrieverd-removed-240">
   earlier keep their embeddings until they are embedded again, e.g. by
   running the scanner with <code>-backfill</code>.</li>
 </ul>
-<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">#</a></h3>
+<h3 id="changed_4">Changed<a class="headerlink" href="#changed_4" title="Permanent link">#</a></h3>
 <ul>
 <li>The scanner logs a warning when it reads the emails through retrieverd
   (<code>RETRIEVER_METHOD=socket</code>), which is not recommended and will be phased
   out.</li>
 </ul>
 <h2 id="130-2026-09-27">1.3.0 - 2026-09-27<a class="headerlink" href="#130-2026-09-27" title="Permanent link">#</a></h2>
-<h3 id="changed_4">Changed<a class="headerlink" href="#changed_4" title="Permanent link">#</a></h3>
+<h3 id="changed_5">Changed<a class="headerlink" href="#changed_5" title="Permanent link">#</a></h3>
 <ul>
 <li>The ML phishing detector no longer depends on a native runtime library
   or CGO - it's now a fully static, dependency-free Go binary. This makes
@@ -672,7 +711,7 @@ read-only, or <code>s3</code>, see <a href="../upgrade/#retrieverd-removed-240">
   matching the main application image's build process.</li>
 </ul>
 <h2 id="120-2026-08-16">1.2.0 - 2026-08-16<a class="headerlink" href="#120-2026-08-16" title="Permanent link">#</a></h2>
-<h3 id="changed_5">Changed<a class="headerlink" href="#changed_5" title="Permanent link">#</a></h3>
+<h3 id="changed_6">Changed<a class="headerlink" href="#changed_6" title="Permanent link">#</a></h3>
 <ul>
 <li><strong>Semantic search embeddings</strong> are computed by an external,
   OpenAI-compatible endpoint (<code>SEMANTIC_SEARCH_ENDPOINT_URL</code>, e.g. Ollama)

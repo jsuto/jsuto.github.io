@@ -279,6 +279,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#search-facets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search facets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-to-run-it" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -345,7 +356,7 @@ stored emails. Use it after restoring the archive without its search index,
 after a restore of an email, or to bring old index entries up to date with
 a newer piler (e.g. the e-invoice mark of 2.3.0, the address search of
 2.4.0).</p>
-<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; [-workers &lt;n&gt;] [-progress] [-missing]
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; [-workers &lt;n&gt;] [-progress] [-missing | -participants | -facets]
 </code></pre>
 <table>
 <thead>
@@ -379,6 +390,10 @@ a newer piler (e.g. the e-invoice mark of 2.3.0, the address search of
 <td><code>-participants</code></td>
 <td>Only fills the <code>participants</code> attribute of the entries that don't have it, see <a href="../upgrade/#add-the-participants-column-230">Add the participants column</a></td>
 </tr>
+<tr>
+<td><code>-facets</code></td>
+<td>Only fills the search facet attributes of the entries that don't have them (from 2.4.2), see <a href="#search-facets">Search facets</a></td>
+</tr>
 </tbody>
 </table>
 <p>The ids of a tenant:</p>
@@ -408,6 +423,25 @@ purged, see below) are not missing: they have no entry on purpose. If the
 index can't be read, the run stops with an error before reindexing
 anything. Run it again with the same range after a failure: the emails
 reindexed by then have their entry.</p>
+<h2 id="search-facets">Search facets<a class="headerlink" href="#search-facets" title="Permanent link">#</a></h2>
+<p>From 2.4.2 the <a href="../user-guide/#refine-the-search-results">search facets</a>
+count the results by sender domain, recipient domain, attachment kind and
+year. The index entries written before the upgrade don't have the
+attributes they need, so those emails are not counted, and a facet filter
+leaves them out. <code>-facets</code> fills them:</p>
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; -facets -progress
+</code></pre>
+<p>It doesn't read the emails: the sender comes from the <code>metadata</code> table, the
+recipients (envelope recipients included) from <code>rcpt</code>, the attachment kinds
+from the names and types in <code>attachment</code>, and the e-invoice mark from the
+entry itself. It only sets the three attributes of the entries that don't
+have them yet, 1000 at a time; the full-text index is not rewritten. So it
+takes a fraction of the time of a reindex, can run while piler is archiving
+and users are searching, and can be interrupted and run again: the filled
+entries are left alone. The removed and purged emails have no entry, and
+get none.</p>
+<p><code>-missing</code>, <code>-participants</code> and <code>-facets</code> can't be combined: run them one
+after the other. A full reindex writes the attributes too.</p>
 <h2 id="when-to-run-it">When to run it<a class="headerlink" href="#when-to-run-it" title="Permanent link">#</a></h2>
 <p>Run the reindex once the <a href="../changelog-scanner/">Scanner</a> has caught up with
 the emails of the range. The reindex keeps the Smart Insights categories of
