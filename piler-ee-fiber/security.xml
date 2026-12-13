@@ -6,6 +6,222 @@
     <description>Releases of piler-ee, piler-smtp and the Scanner with security fixes</description>
     <atom:link href="https://docs.mailpiler.com/piler-ee-fiber/security.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>[Security] piler-ee 2.4.2</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#242-2026-12-13</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#242-2026-12-13</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; run migrations 040 and 041 before starting piler-ui, on
+the piler database and the database of every tenant, see
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations"&gt;Run the migrations&lt;/a&gt;: from 2.4.2 a migration
+changes only the database it runs in. 040 adds the execution columns to
+&lt;code&gt;gdpr_requests&lt;/code&gt; and the &lt;code&gt;gdpr_worker_executions&lt;/code&gt; table. 041 gives a database
+upgraded from 1.x the schema of a new installation: it keeps a 1.x table
+with rows and lists it with &lt;code&gt;✗&lt;/code&gt;, and on a large &lt;code&gt;metadata&lt;/code&gt; table it takes a
+while to rebuild two indexes, once. In a multi-node setup,
+upgrade the master and every worker to 2.4.2 together: a GDPR erasure
+fails between a 2.4.2 master and an older worker, and the other way round.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; piler needs Manticore 29.9.0 or newer (was 25.0.0):
+upgrade Manticore first, see
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#manticore-2990-or-newer-242"&gt;Manticore 29.9.0 or newer&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; on a native install, run
+&lt;code&gt;/usr/libexec/piler/add-missing-columns.sh 0 --all&lt;/code&gt; before starting piler
+(on the workers of a multinode setup; &lt;code&gt;--no-index&lt;/code&gt; on the master): piler,
+piler-ui, pilerimport and reindex refuse to start without the new search
+facet attributes. The Docker image runs it at every start. Then optionally
+&lt;code&gt;reindex -facets&lt;/code&gt; for the emails archived before. See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#search-facets-columns-242"&gt;Search facets columns&lt;/a&gt;.&lt;/p&gt;
+&lt;h3&gt;Added&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Search facets: the &lt;strong&gt;Refine&lt;/strong&gt; panel next to the search results counts
+  the results by sender domain, recipient domain, attachment kind (PDF,
+  spreadsheet, image, e-invoice...) and year, and narrows them with a
+  click. The filters add up and combine with the search terms. The
+  recipient domains include the Bcc recipients, so they are the auditors'
+  only; a regular user's counts are only of the emails they may see. Turn
+  it off with the &lt;code&gt;facets&lt;/code&gt; key of &lt;code&gt;DISABLED_FEATURES_USER&lt;/code&gt; /
+  &lt;code&gt;DISABLED_FEATURES_AUDITOR&lt;/code&gt;. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/user-guide/#refine-the-search-results"&gt;Refine the search results&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Search API: &lt;code&gt;facets=true&lt;/code&gt; on the first page returns the counts in
+  &lt;code&gt;facets&lt;/code&gt;; &lt;code&gt;sender_domain&lt;/code&gt;, &lt;code&gt;rcpt_domain&lt;/code&gt; (auditors only, &lt;code&gt;403&lt;/code&gt; for
+  others), &lt;code&gt;attachment_kind&lt;/code&gt; and &lt;code&gt;year&lt;/code&gt; filter the results. &lt;code&gt;403&lt;/code&gt; when the
+  &lt;code&gt;facets&lt;/code&gt; feature is turned off.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;reindex -facets&lt;/code&gt; fills the facet attributes of the emails archived
+  before 2.4.2 from the database, without reading the emails. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/reindex/#search-facets"&gt;Search facets&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;pilerexport writes a manifest and checksums with every export, so a
+  customer who leaves, an auditor or a court gets a copy they can check
+  without Piler: &lt;code&gt;manifest.tsv&lt;/code&gt; lists each email with its Message-ID, dates,
+  retention date, legal hold status, sender, envelope sender, all the
+  recipients piler archived it for (Bcc included, which the EML doesn't
+  have; separated by a space, as an address can contain a comma but never
+  a space), size and SHA-256; &lt;code&gt;SHA256SUMS&lt;/code&gt; checks the whole export with
+  &lt;code&gt;sha256sum -c&lt;/code&gt;, and pilerexport prints its SHA-256 to pass on to the
+  recipient. See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/export-emails/#manifest-and-checksums"&gt;Manifest and checksums&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;pilerexport &lt;code&gt;-from-date&lt;/code&gt; and &lt;code&gt;-to-date&lt;/code&gt;: export the emails archived on
+  these days, alone or with &lt;code&gt;-email&lt;/code&gt; or an id range. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/export-emails/#selecting-the-emails"&gt;Selecting the emails&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;pilerexport &lt;code&gt;-timestamps&lt;/code&gt;: adds the RFC 3161 timestamps of the archive
+  covering the exported emails, with the digests they were computed of, to
+  verify with &lt;code&gt;openssl ts -verify&lt;/code&gt;. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/export-emails/#rfc-3161-timestamps"&gt;RFC 3161 timestamps&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;piler-ui, the scanner and the Slack collector need Manticore 29.9.0 or
+  newer, the version piler is tested with; before, 25.0.0.&lt;/li&gt;
+&lt;li&gt;The purge of a user's emails (&lt;code&gt;POST /api/v1/admin/user/purge-emails&lt;/code&gt;)
+  returns &lt;code&gt;index_left&lt;/code&gt;: the number of the removed emails whose search index
+  entry could not be deleted or updated (an upper bound). Run the purge
+  again to retry them.&lt;/li&gt;
+&lt;li&gt;pilerexport: &lt;code&gt;-start&lt;/code&gt; and &lt;code&gt;-stop&lt;/code&gt; given with &lt;code&gt;-email&lt;/code&gt; now narrow the
+  export to that id range; before, they were ignored.&lt;/li&gt;
+&lt;li&gt;pilerexport refuses a &lt;code&gt;-dir&lt;/code&gt; that is not empty: the batch directories and
+  reports of an earlier run would stand next to the new export. Use a new
+  directory for each run, see
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/export-emails/#files-it-writes"&gt;Files it writes&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The migrations change only the database they run in. Migrations 032 to
+  037 and 040 also changed the tenant databases when run on &lt;code&gt;piler&lt;/code&gt;: run
+  every migration on &lt;code&gt;piler&lt;/code&gt; and on the database of every tenant, see
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations"&gt;Run the migrations&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;metadata.vcode&lt;/code&gt; is no longer written: it was a hash of the metadata row
+  that nothing checked, and anyone who can change the row can recompute it.
+  An email's integrity proof is its digest and the TSA timestamps over the
+  digests. The column stays so that a rollback to 2.4.1 keeps archiving,
+  and is dropped in a later release.&lt;/li&gt;
+&lt;li&gt;Migration 041 drops the tables of piler 1.x that piler 2.x doesn't use
+  (&lt;code&gt;audit&lt;/code&gt;, &lt;code&gt;accounting&lt;/code&gt;, &lt;code&gt;sph_index&lt;/code&gt;, &lt;code&gt;slack&lt;/code&gt;, &lt;code&gt;legal_hold_backup_184&lt;/code&gt;,
+  &lt;code&gt;sph_counter&lt;/code&gt;, and &lt;code&gt;customer_settings&lt;/code&gt; once copied to &lt;code&gt;tenant_settings&lt;/code&gt;)
+  when they are empty, and the unused &lt;code&gt;teams_attachment_dedup&lt;/code&gt;. A table with
+  rows is kept and listed.&lt;/li&gt;
+&lt;li&gt;GDPR erasure runs in the background (API change):
+  &lt;code&gt;POST /api/v1/admin/gdpr/requests/:request_id/execute&lt;/code&gt; answers &lt;code&gt;202&lt;/code&gt; with
+  the request, which is &lt;code&gt;executing&lt;/code&gt; until it's &lt;code&gt;completed&lt;/code&gt;, or back to
+  &lt;code&gt;approved&lt;/code&gt; with the new &lt;code&gt;execution_error&lt;/code&gt; field. Poll
+  &lt;code&gt;GET /api/v1/admin/gdpr/requests/:request_id&lt;/code&gt; for the outcome. Before, the
+  call waited for the erasure, and a restart or a timeout cut off left the
+  request &lt;code&gt;executing&lt;/code&gt; for good; in a multi-node setup, the master's 45s
+  timeout could start a second erasure of the same request on a worker. An
+  execution cut off (not alive for 5 minutes, &lt;code&gt;execution_stale&lt;/code&gt;) is resumed
+  by executing the request again: the page shows a &lt;strong&gt;Resume execution&lt;/strong&gt;
+  button, and the audit trail an &lt;code&gt;execution_resumed&lt;/code&gt; entry. An execution
+  that makes no progress for 10 minutes stops and fails. A request being
+  executed can't be rejected (&lt;code&gt;409&lt;/code&gt;). See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/gdpr-right-to-erasure/#executing-the-deletion"&gt;Executing the deletion&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;A legal hold wins over a removal: a removal request, its approval and a
+  GDPR erasure refuse an email under an active legal hold (its sender or a
+  recipient, their domain or group, is a custodian). The data officer sees
+  why an approval was refused, and the email stays visible to the auditors
+  and in eDiscovery. A user's removal request skips the held emails. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/fiber-ui-config-options/#removed-emails-and-legal-holds"&gt;Removed emails and legal holds&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;GDPR erasure checks the legal holds again when it's executed, on the
+  master and on every node. If a worker fails or an email is kept for a
+  hold, the execution fails and the request goes back to approved, to be
+  executed again. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/gdpr-right-to-erasure/#executing-the-deletion"&gt;Executing the deletion&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;GDPR erasure deletes the data subject's statistics kept per address: the
+  storage page's Top users and Top domains, the analytics top senders and
+  recipients, and their dashboard totals. Before, their address stayed
+  listed with its storage, also after the purge. The analytics leave the
+  removed emails out before the purge too.&lt;/li&gt;
+&lt;li&gt;GDPR erasure deletes the data subject's address from the metadata of the
+  erased emails (their recipient entries, the sender and the envelope
+  sender if it's them): the
+  purge kept it in the record of each purged email. Emails removed or
+  purged before the request have it deleted too, and are counted in the new
+  &lt;code&gt;removed_before_count&lt;/code&gt;, not in &lt;code&gt;deleted_count&lt;/code&gt;. The &lt;code&gt;deleted_count&lt;/code&gt; of a
+  request executed in parts (a legal hold, a failure) counts each email
+  once, the earlier executions included. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/gdpr-right-to-erasure/#executing-the-deletion"&gt;Executing the deletion&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The purge of a user's emails (&lt;code&gt;POST /api/v1/admin/user/purge-emails&lt;/code&gt;)
+  keeps the emails held through another party, e.g. the domain of an
+  external sender, and the user's recipient entries of them. The last batch
+  (&lt;code&gt;has_more&lt;/code&gt; false) returns their number in the new &lt;code&gt;held_kept&lt;/code&gt; field.&lt;/li&gt;
+&lt;li&gt;The purge keeps the Message-ID of a removed email, so a later copy of it
+  is not archived again as a new email. &lt;code&gt;purge -restore-id&lt;/code&gt; refuses a
+  removed email.&lt;/li&gt;
+&lt;li&gt;A tenant's domain must be a fully qualified name: it needs a dot and a
+  top-level domain of letters, without a trailing dot. Saving a tenant whose
+  domain doesn't meet this (for example &lt;code&gt;corp&lt;/code&gt;) answers &lt;code&gt;400&lt;/code&gt; until the
+  domain is corrected.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Fixed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;The purge of a user's emails left the user's address in the search index
+  entries of the emails other internal recipients keep, and ignored a
+  failed delete of a removed email's index entry. The counts of the search
+  facets, which are not checked in the database like the results, would
+  have shown such emails. Now the entry is updated before the user's
+  recipient entries are deleted, and a failed delete is retried by running
+  the purge again.&lt;/li&gt;
+&lt;li&gt;pilerexport left out the emails past their retention that an active legal
+  hold keeps, so an evidence export of a case missed them. They are exported
+  now, marked &lt;code&gt;legal_hold = yes&lt;/code&gt; in the manifest; a removed email is still
+  left out. See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/export-emails/#selecting-the-emails"&gt;Selecting the emails&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The data officer page showed nothing when an approval was refused, and
+  &lt;code&gt;[object Object]&lt;/code&gt; when a rejection was refused.&lt;/li&gt;
+&lt;li&gt;Smart Insights' PII detections found in an attachment didn't say which
+  attachment.&lt;/li&gt;
+&lt;li&gt;Docker healthchecks: the piler-ee image checks that the piler daemon runs
+  (with a 3-minute start period for the database waits of the entrypoint),
+  and the piler-ui image calls &lt;code&gt;/livez&lt;/code&gt; on &lt;code&gt;LISTEN_ADDR&lt;/code&gt; (default &lt;code&gt;:3000&lt;/code&gt;):
+  the old check of the UI passed while the server didn't answer. &lt;code&gt;/livez&lt;/code&gt;
+  checks no database and writes no log line; &lt;code&gt;/healthz&lt;/code&gt; stays for
+  monitoring. A &lt;code&gt;LISTEN_ADDR&lt;/code&gt; set only in &lt;code&gt;.env&lt;/code&gt; needs a healthcheck
+  override in compose.&lt;/li&gt;
+&lt;li&gt;GDPR erasure answers: an execution refused for a legal hold on a worker
+  failed with "execute the request again"; now its error says to release
+  the hold first. The assessment's &lt;code&gt;total_emails&lt;/code&gt; counted an email twice when the
+  data subject both sent and received it, and listed a hold once per
+  worker.&lt;/li&gt;
+&lt;li&gt;GDPR erasure on a multi-node master: a legal hold placed on the master
+  didn't stop the assessment or the execution until the workers synced it
+  (every minute by cron). Two executions of the same request at the same
+  time could both run; the second now answers 409. The same master check
+  applies to the purge of a user's emails, which answers 500 (not 409) for
+  a database error on a single node.&lt;/li&gt;
+&lt;li&gt;GDPR erasure ignored a legal hold on a group the data subject is a
+  member of: the assessment and the execution now block it, as the other
+  removals do. A failed legal hold query read as "no hold"; now it fails
+  the assessment and the execution.&lt;/li&gt;
+&lt;li&gt;The body preview of a search result (&lt;code&gt;/api/v1/message/bodytip/:id&lt;/code&gt;)
+  answered 200 "internal error" for an email the user may not see (no
+  access, removed) or a purged one; now 404, as the message view.&lt;/li&gt;
+&lt;li&gt;Multi-node removal requests: when a request failed partway and the
+  master couldn't delete what it had recorded, the workers' copies were
+  withdrawn all the same, and the data officer's approval of the
+  remaining requests failed. The workers now keep the ones the master
+  keeps.&lt;/li&gt;
+&lt;li&gt;The purge of a user's emails on a multi-node master answered 409 for any
+  worker failure; now 409 only for a legal hold, 500 otherwise, as on a
+  single node.&lt;/li&gt;
+&lt;li&gt;A domain or a tenant domain starting with a digit, such as
+  &lt;code&gt;100percentfoundation.co.za&lt;/code&gt;, was refused with &lt;code&gt;400&lt;/code&gt;, and so was a domain
+  with a one-letter label (&lt;code&gt;a.example.com&lt;/code&gt;).&lt;/li&gt;
+&lt;li&gt;On an installation upgraded from 1.x: the IMAP import jobs failed
+  (&lt;code&gt;Unknown column 'tenant'&lt;/code&gt;), migration 037 failed on the 1.x saved
+  searches (&lt;code&gt;Unknown column 'is_favorite'&lt;/code&gt;), the purge had no index on
+  &lt;code&gt;metadata.retained&lt;/code&gt;, and the default compliance rules of Smart Insights
+  were missing. Migration 037 keeps one of a saved search stored twice by
+  the same address and cuts a search longer than 512 characters; 041 fixes
+  the rest.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Security&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;A removed email (approved by the data officer, a GDPR erasure, the purge
+  of a user's emails) could still be opened by its id, e.g. by an auditor,
+  or exported in eDiscovery until the purge removed it, and for good with
+  the purge off. Now it's shown to nobody, an auditor neither, from the
+  moment of its removal: in the search, the message view, threads, copies,
+  tags, downloads and eDiscovery.&lt;/li&gt;
+&lt;li&gt;Smart Insights' high-risk security and compliance lists showed the
+  sender, recipients and subject of removed and purged emails, and its PII
+  detections the text around each finding.&lt;/li&gt;
+&lt;li&gt;The storage page's largest messages showed the subject, sender and first
+  recipient of removed and purged emails, and its largest attachments their
+  names.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>[Security] piler-ee 2.4.1</title>
       <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#241-2026-12-04</link>
       <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#241-2026-12-04</guid>
