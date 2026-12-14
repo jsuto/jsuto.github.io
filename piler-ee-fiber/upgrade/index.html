@@ -291,6 +291,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#audit-log-numbers-243" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audit log numbers (2.4.3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#manticore-2990-or-newer-242" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -582,6 +593,28 @@ output, the <code>✗</code> lines of 038 and 041 too. Otherwise run the migrati
 <code>contrib/installer/upgrade-from-1.8.4.sh</code> (<code>upgrade.sh</code> before 2.3.1) is
 the upgrade of a 1.8.4 install, run once, see
 <a href="../upgrade-from-1.x/">Upgrading from 1.x</a>.</p>
+<h3 id="audit-log-numbers-243">Audit log numbers (2.4.3)<a class="headerlink" href="#audit-log-numbers-243" title="Permanent link">#</a></h3>
+<p>From 2.4.3 every audit entry gets a number per tenant, for the
+<a href="../siem/#tamper-evident-audit-log-243">tamper-evident audit log</a>. It needs:</p>
+<ul>
+<li>Migration 043 on the piler database and every tenant database, see
+  <a href="#run-the-migrations">Run the migrations</a>. It adds the <code>audit_seq</code>
+  counter table.</li>
+<li>The <code>seq</code> column in the audit table of every tenant. On a native install,
+  run the script of the <a href="#search-facets-columns-242">search facets columns</a>
+  (<code>--no-index</code> on the master of a multinode setup):</li>
+</ul>
+<p><code>/usr/libexec/piler/add-missing-columns.sh 0 --all</code></p>
+<p>With Docker there's nothing to do: the container runs it at every start.
+* MariaDB: on MySQL the entries are written without numbers.</p>
+<p>piler-ui starts without either: the entries are written without numbers
+then, with a warning in its log.</p>
+<p>With the SIEM export on, the events not sent are spooled in
+<code>/var/piler/siem-spool</code> (<code>SIEM_SPOOL_DIR</code>). The packages create the
+directory. With Docker, add a volume on it shared by the piler-ee and the
+piler-ui containers, and <code>stop_grace_period: 30s</code> to piler-ui, like the
+docker-compose files of <a href="https://github.com/jsuto/piler-examples">piler-examples</a>
+(<code>examples/v2</code>). See <a href="../siem/#docker">SIEM support</a>.</p>
 <h3 id="manticore-2990-or-newer-242">Manticore 29.9.0 or newer (2.4.2)<a class="headerlink" href="#manticore-2990-or-newer-242" title="Permanent link">#</a></h3>
 <p>From 2.4.2 piler needs <strong>Manticore 29.9.0 or newer</strong>, on every node that
 runs piler-ui, the scanner or the Slack collector: the version piler is

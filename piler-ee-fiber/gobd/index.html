@@ -900,6 +900,7 @@
 <ul>
 <li>Audit logs are stored separately from email content, and can't be changed or deleted in the web UI or the API</li>
 <li>Logs can be forwarded to an external <strong>SIEM</strong> (Splunk, Sumo Logic, Syslog), see <a href="../siem/">SIEM integration</a>: a copy outside Piler that local administrators can't change</li>
+<li>From 2.4.3 every audit entry has a <strong>number</strong> per tenant, in the archive and in the SIEM. A missing number shows a deleted entry: piler-ui checks the archive every hour and sends the result to the SIEM, and a SIEM rule finds a gap in its own copy, see <a href="../siem/#tamper-evident-audit-log-243">Tamper-evident audit log</a>. For tamper evidence, the SIEM must be administered by someone other than the Piler administrators</li>
 </ul>
 <hr />
 <h3 id="retention-in-the-received-format">Retention in the received format<a class="headerlink" href="#retention-in-the-received-format" title="Permanent link">#</a></h3>

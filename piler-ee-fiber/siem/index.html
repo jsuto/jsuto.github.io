@@ -300,6 +300,111 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tamper-evident-audit-log-243" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tamper-evident audit log (2.4.3)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tamper-evident audit log (2.4.3)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-hourly-check-and-the-heartbeat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The hourly check and the heartbeat
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-siem-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The SIEM rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#refused-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refused events
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#after-a-restore-of-mariadb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        After a restore of MariaDB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-spool-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The spool directory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -319,10 +424,16 @@
 
 <h1 id="siem-support">SIEM support<a class="headerlink" href="#siem-support" title="Permanent link">#</a></h1>
 <p>This documentation applies to Piler enterprise edition 2.1.0</p>
-<p>Revision #1</p>
-<p>Publication date: 2025-DEC-23</p>
+<p>Revision #2</p>
+<p>Publication date: 2026-DEC-14</p>
 <p>Piler supports exporting audit logs to external SIEM systems (Splunk, Elastic, Graylog, etc.) for centralized security monitoring and compliance.</p>
-<p>Add the appropriate configuration to /var/piler/.env file</p>
+<p>Add the appropriate configuration to /var/piler/.env file. piler-ui sends
+the audit events, and so does <code>pilerimport -add-recipients</code>: set the
+variables for both (in Docker, the <code>.env</code> files of the piler-ui and the
+piler containers).</p>
+<p>From 2.4.3 every audit entry has a number, and the SIEM receives every
+entry, even after an outage: the SIEM can then prove that no entry was
+deleted, see <a href="#tamper-evident-audit-log-243">Tamper-evident audit log</a>.</p>
 <h2 id="syslog">Syslog<a class="headerlink" href="#syslog" title="Permanent link">#</a></h2>
 <pre><code>SIEM_EXPORT_ENABLED=true
 SIEM_SYSLOG_HOST=syslog.example.com
@@ -345,6 +456,285 @@ SIEM_EXPORT_FORMAT=sumo
 SIEM_HTTP_URL=https://collectors.de.sumologic.com/receiver/v1/http/&lt;your key&gt;
 SIEM_HTTP_SOURCE_CATEGORY=siem/piler/audit
 </code></pre>
+<h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SIEM_EXPORT_ENABLED</code></td>
+<td><code>false</code></td>
+<td>Send the audit events to the SIEM</td>
+</tr>
+<tr>
+<td><code>SIEM_OUTPUT</code></td>
+<td><code>syslog</code></td>
+<td><code>syslog</code> or <code>http</code></td>
+</tr>
+<tr>
+<td><code>SIEM_EXPORT_FORMAT</code></td>
+<td><code>json</code></td>
+<td><code>json</code>, <code>syslog</code>, <code>splunk</code> (Splunk HEC) or <code>sumo</code></td>
+</tr>
+<tr>
+<td><code>SIEM_SYSLOG_HOST</code>, <code>SIEM_SYSLOG_PORT</code></td>
+<td><code>514</code></td>
+<td>The syslog server</td>
+</tr>
+<tr>
+<td><code>SIEM_SYSLOG_PROTOCOL</code></td>
+<td><code>tcp</code></td>
+<td><code>tcp</code>, <code>udp</code> or <code>tls</code></td>
+</tr>
+<tr>
+<td><code>SIEM_SYSLOG_FACILITY</code></td>
+<td><code>16</code></td>
+<td>0 to 23; 16 is local0</td>
+</tr>
+<tr>
+<td><code>SIEM_SYSLOG_TLS_CERT</code>, <code>SIEM_SYSLOG_TLS_SKIP_VERIFY</code></td>
+<td></td>
+<td>The CA certificate for <code>tls</code>, or skip the check</td>
+</tr>
+<tr>
+<td><code>SIEM_HTTP_URL</code></td>
+<td></td>
+<td>The URL for <code>http</code></td>
+</tr>
+<tr>
+<td><code>SIEM_HTTP_TOKEN</code>, <code>SIEM_HTTP_TOKEN_HEADER</code></td>
+<td><code>Splunk</code></td>
+<td>The token: <code>Splunk</code> and <code>Bearer</code> send <code>Authorization: Splunk &lt;token&gt;</code> or <code>Bearer &lt;token&gt;</code>, any other value is the name of the header that carries the token</td>
+</tr>
+<tr>
+<td><code>SIEM_HTTP_SOURCE_CATEGORY</code></td>
+<td></td>
+<td>Sumo Logic source category</td>
+</tr>
+<tr>
+<td><code>SIEM_HTTP_TLS_SKIP_VERIFY</code></td>
+<td><code>false</code></td>
+<td>Don't check the certificate of the HTTP endpoint</td>
+</tr>
+<tr>
+<td><code>SIEM_EXPORT_ACTIONS</code></td>
+<td>all</td>
+<td>Comma-separated actions to send, e.g. <code>login,view,download</code></td>
+</tr>
+<tr>
+<td><code>SIEM_BUFFER_SIZE</code></td>
+<td><code>10000</code></td>
+<td>Events not sent kept in memory, without a spool (<code>SIEM_SPOOL_DIR=none</code>, or a directory that can't be used)</td>
+</tr>
+<tr>
+<td><code>SIEM_RETRY_INTERVAL</code></td>
+<td><code>30s</code></td>
+<td>How often an event not sent is tried again</td>
+</tr>
+<tr>
+<td><code>SIEM_RETRY_MAX_ATTEMPTS</code></td>
+<td><code>5</code></td>
+<td>With the spool: attempts for an event the SIEM refuses, see <a href="#refused-events">Refused events</a>; without it: for any event</td>
+</tr>
+<tr>
+<td><code>SIEM_SPOOL_DIR</code></td>
+<td><code>/var/piler/siem-spool</code></td>
+<td>The disk spool (2.4.3+); <code>none</code>: memory only, events are lost when the buffer is full or piler-ui stops</td>
+</tr>
+<tr>
+<td><code>SIEM_SPOOL_MAX_MB</code></td>
+<td><code>256</code></td>
+<td>The limit of the spool file of each process, in MB; when it's full, new events are dropped (<code>piler_siem_events_dropped</code>) (2.4.3+)</td>
+</tr>
+<tr>
+<td><code>SIEM_HEARTBEAT_INTERVAL</code></td>
+<td><code>1h</code></td>
+<td>The audit check and the heartbeat (2.4.3+); at least <code>1m</code>, <code>0</code>: none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tamper-evident-audit-log-243">Tamper-evident audit log (2.4.3)<a class="headerlink" href="#tamper-evident-audit-log-243" title="Permanent link">#</a></h2>
+<p>The audit log in Manticore can be changed by anyone with access to the
+Manticore server. A copy in a SIEM that someone else administers can't: if
+the numbers of the entries have no gap there, no entry was deleted, also
+not in the archive.</p>
+<p><strong>The numbers.</strong> Every audit entry of a tenant gets the next number of the
+tenant's counter (the <code>audit_seq</code> table in its database): <code>seq</code> in the
+event, in the audit table, on the audit page (<code>#4711</code> after the time) and in
+its CSV, TSV and JSON exports. Each tenant has its own numbers, starting
+from 1. Entries written before 2.4.3 have none.</p>
+<p><strong>What the numbers need:</strong></p>
+<ul>
+<li>MariaDB: on MySQL the entries are written without numbers.</li>
+<li>Migration 043 and the <code>seq</code> column of the audit tables, see
+  <a href="../upgrade/#audit-log-numbers-243">Audit log numbers</a>.</li>
+<li>An entry is never lost for its number: if the counter fails or doesn't
+  answer in 5 seconds, the entry is written without one, with a warning in
+  the log of piler-ui at most every 10 minutes, and counted in
+  <code>piler_audit_events_unnumbered</code>.</li>
+</ul>
+<p><strong>Events don't get lost.</strong> An event the SIEM doesn't take goes to a file in
+<code>SIEM_SPOOL_DIR</code> and is sent again, in order, every <code>SIEM_RETRY_INTERVAL</code>,
+also after a restart of piler-ui. Each process has its own file, up to
+<code>SIEM_SPOOL_MAX_MB</code>; a new process sends the files of the ones that ended.
+With Docker, keep the spool on a volume shared by the piler and piler-ui
+containers, see <a href="#docker">Docker</a>. Events can arrive late and out of
+order: sort them by <code>seq</code>.</p>
+<h3 id="the-hourly-check-and-the-heartbeat">The hourly check and the heartbeat<a class="headerlink" href="#the-hourly-check-and-the-heartbeat" title="Permanent link">#</a></h3>
+<p>Every <code>SIEM_HEARTBEAT_INTERVAL</code> piler-ui on the master compares each
+tenant's counter with the numbered entries in Manticore. A missing entry is
+logged, and counted in <code>piler_audit_entries_missing{tenant}</code>. Then it sends
+an <code>audit_heartbeat</code> event per tenant to the SIEM, also when
+<code>SIEM_EXPORT_ACTIONS</code> leaves it out. Its <code>details</code>:</p>
+<pre><code class="language-json">{&quot;last_seq&quot;: 1532, &quot;missing_in_archive&quot;: 0, &quot;exported_actions&quot;: [&quot;login&quot;, &quot;view&quot;]}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>last_seq</code></td>
+<td>The tenant's counter: the number of the last entry</td>
+</tr>
+<tr>
+<td><code>missing_in_archive</code></td>
+<td>Numbers without an entry in the archive; <code>-1</code>: the check failed, see <code>error</code></td>
+</tr>
+<tr>
+<td><code>exported_actions</code></td>
+<td><code>SIEM_EXPORT_ACTIONS</code>: the numbers of the other actions are missing in the SIEM by design</td>
+</tr>
+<tr>
+<td><code>check_from</code></td>
+<td>Only after a <a href="#after-a-restore-of-mariadb">restore of MariaDB</a>: the check counts from this number</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>Why the check failed</td>
+</tr>
+</tbody>
+</table>
+<p>The heartbeat itself has no <code>seq</code>.</p>
+<h3 id="the-siem-rule">The SIEM rule<a class="headerlink" href="#the-siem-rule" title="Permanent link">#</a></h3>
+<p>Alert in the SIEM, per tenant (<code>tenant_id</code>):</p>
+<ol>
+<li>On every number from 1 (or <code>check_from</code>) to the <code>last_seq</code> of the
+   <strong>previous</strong> heartbeat that has no event. Not the latest heartbeat: after
+   an outage a process's spool arrives up to <code>SIEM_RETRY_INTERVAL</code> after
+   the heartbeat that counts its events.</li>
+<li>On a heartbeat with <code>missing_in_archive</code> other than 0.</li>
+<li>When no heartbeat arrives for two intervals: the check, the export or
+   piler-ui stopped.</li>
+</ol>
+<p>With <code>SIEM_EXPORT_ACTIONS</code> set, only the gaps of the numbers of those
+actions can't be told apart from deletions: send all actions for the rule.</p>
+<p>A gap can also be an entry that was never written: piler-ui logs it as an
+error, and <code>piler_audit_write_failures</code> counts it. After a timeout of the
+counter MariaDB may have reserved numbers that no entry got: the log of
+piler-ui shows the timeout.</p>
+<h3 id="refused-events">Refused events<a class="headerlink" href="#refused-events" title="Permanent link">#</a></h3>
+<p>An HTTP 400, 413 or 422 is a refusal: the SIEM won't take the event however
+often it's sent. After <code>SIEM_RETRY_MAX_ATTEMPTS</code> the event is moved to
+<code>refused-&lt;process&gt;.jsonl</code> in the spool directory, and sending goes on.
+Check these files, and forward their events to the SIEM by hand: they're
+gaps in the SIEM otherwise. If three events in a row are refused, the SIEM
+or its token is broken rather than the events: the export gives up at most
+one event per 10 minutes then, and <code>piler_siem_refusals_stalled</code> is 1.</p>
+<h3 id="after-a-restore-of-mariadb">After a restore of MariaDB<a class="headerlink" href="#after-a-restore-of-mariadb" title="Permanent link">#</a></h3>
+<p>A MariaDB restored from a backup older than Manticore has a counter below
+the highest number in the audit table: numbers would be handed out twice,
+and a number used twice hides a deleted entry. The check of the tenant
+fails then (<code>piler_audit_check_failed</code> is 1, the heartbeat has
+<code>missing_in_archive: -1</code>), and its error in the log of piler-ui gives the
+statement that fixes it, with <code>H</code> the highest number in the audit table:</p>
+<pre><code class="language-sql">INSERT INTO `&lt;tenant&gt;`.audit_seq (id, seq, check_from) VALUES (1, H, H + 1)
+    ON DUPLICATE KEY UPDATE check_from = GREATEST(seq, H) + 1, seq = GREATEST(seq, H);
+</code></pre>
+<p>The counter goes on after <code>H</code>, and the check counts from <code>H + 1</code>: the
+numbers before it, with the ones used twice, are left out of the check, on
+the record (<code>check_from</code> in every heartbeat). If entries were written since
+the error, the next check fails again with a higher <code>H</code>: run the new
+statement.</p>
+<h3 id="docker">Docker<a class="headerlink" href="#docker" title="Permanent link">#</a></h3>
+<p>The piler-ee container (pilerimport) and the piler-ui container write the
+spool: give both the same volume on <code>/var/piler/siem-spool</code>, and piler-ui
+30 seconds to stop, so it writes its unsent events before it's killed
+(<code>stop_grace_period: 30s</code>). The docker-compose files in
+<a href="https://github.com/jsuto/piler-examples">piler-examples</a> (<code>examples/v2</code>)
+have both. Without the volume, the spool is lost when a container is
+recreated.</p>
+<h3 id="the-spool-directory">The spool directory<a class="headerlink" href="#the-spool-directory" title="Permanent link">#</a></h3>
+<p>piler-ui and the setuid tools (pilerimport) share the directory through
+the group <code>piler</code>: the directory is 2770 and the files 0660. The packages
+and the Docker images set it up. A compromised piler process could change
+the events waiting in the spool during a SIEM outage; a deleted one still
+shows as a gap in the SIEM.</p>
+<h3 id="metrics">Metrics<a class="headerlink" href="#metrics" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Alert when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>piler_audit_entries_missing{tenant}</code></td>
+<td>above 0: entries missing in the archive</td>
+</tr>
+<tr>
+<td><code>piler_audit_check_failed{tenant}</code></td>
+<td>1: the check of the tenant failed, see the log of piler-ui</td>
+</tr>
+<tr>
+<td><code>piler_audit_check_last_success_timestamp_seconds</code></td>
+<td>older than two intervals</td>
+</tr>
+<tr>
+<td><code>piler_audit_last_seq{tenant}</code></td>
+<td>the tenant's counter, for dashboards</td>
+</tr>
+<tr>
+<td><code>piler_audit_events_dropped</code>, <code>piler_audit_write_failures</code></td>
+<td>rising: entries lost before they were written</td>
+</tr>
+<tr>
+<td><code>piler_audit_events_unnumbered</code></td>
+<td>rising: entries written without a number</td>
+</tr>
+<tr>
+<td><code>piler_siem_events_dropped</code></td>
+<td>rising: events lost (spool off or full)</td>
+</tr>
+<tr>
+<td><code>piler_siem_events_pending</code></td>
+<td>stays above 0: the SIEM doesn't take the events</td>
+</tr>
+<tr>
+<td><code>piler_siem_refusals_stalled</code></td>
+<td>1: see <a href="#refused-events">Refused events</a></td>
+</tr>
+<tr>
+<td><code>piler_siem_spool_files_unreadable</code></td>
+<td>above 0: a spool file no process can open, check its owner and mode</td>
+</tr>
+<tr>
+<td><code>piler_siem_events_sent</code></td>
+<td>for dashboards</td>
+</tr>
+</tbody>
+</table>
+<p>The counters are per process since its start, summed over the processes of
+piler-ui.</p>
 
 
 
