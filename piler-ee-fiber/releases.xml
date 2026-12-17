@@ -6,6 +6,27 @@
     <description>Releases of piler-ee, piler-smtp and the Scanner</description>
     <atom:link href="https://docs.mailpiler.com/piler-ee-fiber/releases.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>piler-smtp 1.1.12</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1112-2026-12-17</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1112-2026-12-17</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;h3&gt;Fixed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;The whole certificate chain is sent on STARTTLS.&lt;/strong&gt; piler-smtp read only
+  the first certificate of &lt;code&gt;pemfile&lt;/code&gt;, so it sent the server certificate
+  without the intermediate certificates. Mail servers that verify the
+  certificate (e.g. an Exchange Online connector with certificate
+  validation, Postfix with &lt;code&gt;smtp_tls_security_level=verify&lt;/code&gt;, MTA-STS) failed
+  with "unable to get local issuer certificate". Now the intermediates in
+  &lt;code&gt;pemfile&lt;/code&gt; are sent too: put the private key, the server certificate and
+  then the intermediates in it (e.g. the key and &lt;code&gt;fullchain.pem&lt;/code&gt; of Let's
+  Encrypt). Existing &lt;code&gt;pemfile&lt;/code&gt;s keep working.&lt;/li&gt;
+&lt;li&gt;piler-smtp doesn't start if the private key in &lt;code&gt;pemfile&lt;/code&gt; doesn't match the
+  certificate, it logs the reason. Before, it could start and fail every
+  STARTTLS.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>[Security] piler-ee 2.4.2</title>
       <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#242-2026-12-13</link>
       <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#242-2026-12-13</guid>
