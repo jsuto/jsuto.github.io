@@ -6,6 +6,145 @@
     <description>Releases of piler-ee, piler-smtp and the Scanner</description>
     <atom:link href="https://docs.mailpiler.com/piler-ee-fiber/releases.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>[Security] piler-ee 2.3.4</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#234-2026-12-18</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#234-2026-12-18</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;p&gt;Scanner 1.3.6, see the &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/"&gt;Scanner changelog&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; run migration 038 before starting piler-ui, see
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations"&gt;Run the migrations&lt;/a&gt;. It makes &lt;code&gt;tenant_id&lt;/code&gt;
+unique in &lt;code&gt;tenant_settings&lt;/code&gt;. If it prints the tenant ids that have more
+than one row, remove the extra rows and run it again.&lt;/p&gt;
+&lt;h3&gt;Security&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;A personal API token with the full scope could add a user, or set the
+  password and role of a local user, through the admin API, and then sign
+  in as that user without their TOTP. A token can't do these any more; the
+  admin UI still does. If a full-scope admin token was used before 2.3.4,
+  check the audit log: remove the users it added and reset the passwords it
+  set. See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/security/#personal-api-tokens"&gt;Security&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;A personal API token could also set a tenant admin's password
+  (&lt;code&gt;admin_password&lt;/code&gt; of &lt;code&gt;tenant/update&lt;/code&gt;), change a tenant's login, role or
+  server settings in &lt;code&gt;settings_json&lt;/code&gt; on &lt;code&gt;tenant/add&lt;/code&gt; and &lt;code&gt;tenant/update&lt;/code&gt;,
+  and add or change an LDAP server: a login server of the token's holder
+  would let them sign in as any user of the tenant. A token gets 403 for
+  these now, with the refused &lt;code&gt;keys&lt;/code&gt; for &lt;code&gt;settings_json&lt;/code&gt;; the admin UI
+  still makes the changes. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/rest-api/#personal-api-tokens"&gt;REST API&lt;/a&gt; for the keys a token may set.&lt;/li&gt;
+&lt;li&gt;OpenTelemetry 1.47.0: fixes the bypass of the attribute length limit
+  with U+FFFD characters in opentelemetry-go.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;tenant/add&lt;/code&gt; can be called again for an existing tenant: the same tenant
+  with the same settings is &lt;code&gt;200&lt;/code&gt; with &lt;code&gt;"exists": true&lt;/code&gt; and changes nothing,
+  a tenant with other settings or a clash with another tenant's domain,
+  GUI URL or archive address is 409 instead of 500. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/rest-api/#adding-tenants-from-a-script"&gt;Adding tenants from a script&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;create-tenant.sh&lt;/code&gt; can be run again for any tenant: it keeps an existing
+  database and index, creates only the missing Manticore tables, drops a
+  database it couldn't finish so the next run starts over, and a killed
+  run no longer blocks the next ones. A tenant id with &lt;code&gt;_&lt;/code&gt; is no longer
+  taken for an existing database with a similar name.&lt;/li&gt;
+&lt;li&gt;The message view shows a long message's first part with a neutral note
+  instead of the red "Truncated message!" box, a link to show the whole
+  message (up to 2,000,000 characters), and an explanation behind the info
+  icon. The download link is offered when it's too long for that. The
+  note is in the audit and data officer views too.
+  &lt;code&gt;MAX_CONTENT_LENGTH_TO_DISPLAY&lt;/code&gt; defaults to 250000 instead of 30000: it
+  counts the HTML markup, so most HTML newsletters were shortened.&lt;/li&gt;
+&lt;li&gt;A remote image the message view doesn't load shows as a light grey box of
+  the image's size, not a red icon, and a note says that images from
+  external websites are blocked, only on the messages that have one.&lt;/li&gt;
+&lt;li&gt;Search results show a thread badge when the user may see another email of
+  the thread, without a count: the search no longer counts every email of a
+  long thread, which took seconds for a page with a long thread. On a
+  multi-node setup the master asks every worker, so the badge shows there
+  too.&lt;/li&gt;
+&lt;li&gt;IMAP import: imapfetch logs with the &lt;code&gt;LOG_LEVEL&lt;/code&gt; and &lt;code&gt;LOG_FORMAT&lt;/code&gt; of the
+  other daemons (JSON by default), together with the output of pilerimport.
+  &lt;code&gt;import.sh&lt;/code&gt; logs to the container log in Docker.&lt;/li&gt;
+&lt;li&gt;IMAP import jobs never remove messages from the IMAP server: &lt;code&gt;-remove&lt;/code&gt; is
+  refused for a job (&lt;code&gt;-j&lt;/code&gt;, &lt;code&gt;-i&lt;/code&gt;). A job needs &lt;code&gt;IMAP_FAILED_DIR&lt;/code&gt;, which
+  &lt;code&gt;import.sh&lt;/code&gt; sets, and so does a plain run with &lt;code&gt;-remove&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;import.sh -requeue &amp;lt;job id&amp;gt;&lt;/code&gt; queues a partial, failed or needs review
+  IMAP import job again, &lt;code&gt;-now&lt;/code&gt; starts a run at once. Once a day
+  &lt;code&gt;import.sh&lt;/code&gt; logs a warning with that command for each job that needs
+  attention. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/import-emails/#running-a-job-again"&gt;Running a job again&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Fixed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;On phones and tablets, auditors have an icon in the top bar for the
+  audit page, and on the audit page one back to the archive: the links
+  were in the toolbar that's hidden on small screens. The action icons of
+  the search page stay in one line on phones.&lt;/li&gt;
+&lt;li&gt;IMAP import: a message was flagged for deletion on the IMAP server before
+  pilerimport took it, so with &lt;code&gt;-remove&lt;/code&gt; a message that failed to import was
+  removed from the source with no copy in the archive. It's flagged only
+  after the import now, and only the flagged messages are expunged (&lt;code&gt;UID
+  EXPUNGE&lt;/code&gt;), not the user's own deleted ones; without UIDPLUS, only when
+  they are the only deleted messages of the folder.&lt;/li&gt;
+&lt;li&gt;IMAP import: the messages pilerimport couldn't import were deleted with
+  the job directory, or overwritten by a later run. They are kept in the
+  failed directory (&lt;code&gt;/var/piler/imap/failed/&lt;/code&gt; with &lt;code&gt;import.sh&lt;/code&gt;), retried
+  when the job is run again, and their folder stays partial until they are
+  imported, see
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/import-emails/#running-a-job-again"&gt;Running a job again&lt;/a&gt;. A failed batch logs pilerimport's reason, not only &lt;code&gt;exit status
+  1&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;IMAP import: the import marked every imported message read on the
+  server. It fetches them without changing their flags now.&lt;/li&gt;
+&lt;li&gt;IMAP import: a job killed while it ran stayed started and its messages
+  were never archived. &lt;code&gt;import.sh&lt;/code&gt; queues it again on its next run. A
+  failed job no longer stops the jobs after it.&lt;/li&gt;
+&lt;li&gt;IMAP import: a job counted a message as fetched before pilerimport took
+  it, counted a failed one twice, and a resumed job could skip messages or
+  fetch the whole folder again. A message is counted when it's archived.&lt;/li&gt;
+&lt;li&gt;IMAP import: a message pilerimport dropped as a duplicate (e.g. the same
+  list post delivered twice) was counted as imported. It's counted as a
+  duplicate now, so a job's counts match the archive.&lt;/li&gt;
+&lt;li&gt;IMAP import: with more than one import node, two nodes could start the
+  same job at once. Each run claims a job before it starts it now.&lt;/li&gt;
+&lt;li&gt;IMAP import: a job whose imapfetch died during the run (e.g. the OOM
+  killer) stayed running with nothing reporting it. It's marked failed now,
+  with the &lt;code&gt;-requeue&lt;/code&gt; command in the log.&lt;/li&gt;
+&lt;li&gt;A slash or a bracket in the free text of a search (&lt;code&gt;user/pass&lt;/code&gt;,
+  &lt;code&gt;(invoice)&lt;/code&gt;, &lt;code&gt;~draft&lt;/code&gt;) made the search fail with an error. They separate
+  words now, as in the index.&lt;/li&gt;
+&lt;li&gt;On a single tenant license, a tenant added through the API was still
+  provisioned: &lt;code&gt;tenant/add&lt;/code&gt; didn't check the license, and &lt;code&gt;create-tenant.sh&lt;/code&gt;
+  never read it. &lt;code&gt;tenant/add&lt;/code&gt; is 403 now, and the script leaves the tenant
+  waiting.&lt;/li&gt;
+&lt;li&gt;With redaction on, a redacted word or phrase that the view's length limit
+  cut in two showed its first part at the end of a long message. The view
+  now redacts before it cuts.&lt;/li&gt;
+&lt;li&gt;The passkey login always opened the search page, so an admin didn't land
+  on the admin pages as with the password login.&lt;/li&gt;
+&lt;li&gt;An EAM login didn't get the user's local groups and their addresses, as
+  the LDAP, Azure and Google logins do.&lt;/li&gt;
+&lt;li&gt;The message preview of the data officer's removal requests was wider than
+  the drawer on narrow screens, and a long URL in a plain text email made
+  the preview scroll sideways on a phone.&lt;/li&gt;
+&lt;li&gt;The deb and rpm packages install &lt;code&gt;reindex&lt;/code&gt; setuid piler, like pilerimport,
+  pilerexport and purge.&lt;/li&gt;
+&lt;li&gt;Adding a domain starting with a digit, such as
+  &lt;code&gt;100percentfoundation.co.za&lt;/code&gt;, or with a one-letter label (&lt;code&gt;a.example.com&lt;/code&gt;)
+  was refused with &lt;code&gt;400&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>[Security] Scanner 1.3.6</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/#136-2026-12-18</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/#136-2026-12-18</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;p&gt;Released with piler 2.3.4.&lt;/p&gt;
+&lt;h3&gt;Security&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;OpenTelemetry 1.47.0: fixes the bypass of the attribute length limit
+  with U+FFFD characters in opentelemetry-go.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>piler-smtp 1.1.12</title>
       <link>https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1112-2026-12-17</link>
       <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1112-2026-12-17</guid>

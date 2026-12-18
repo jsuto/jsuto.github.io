@@ -268,6 +268,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#136-2026-12-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3.6 - 2026-12-18
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.3.6 - 2026-12-18">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#142-2026-12-13" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -392,7 +420,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security" class="md-nav__link">
+  <a href="#security_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -431,7 +459,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_1" class="md-nav__link">
+  <a href="#security_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -602,6 +630,13 @@
 search, PII detection, categorization), starting from 1.2.0. The Scanner
 is versioned and released independently of the main application, see the
 <a href="../changelog/">Piler Enterprise changelog</a>.</p>
+<h2 id="136-2026-12-18">1.3.6 - 2026-12-18<a class="headerlink" href="#136-2026-12-18" title="Permanent link">#</a></h2>
+<p>Released with piler 2.3.4.</p>
+<h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
+<ul>
+<li>OpenTelemetry 1.47.0: fixes the bypass of the attribute length limit
+  with U+FFFD characters in opentelemetry-go.</li>
+</ul>
 <h2 id="142-2026-12-13">1.4.2 - 2026-12-13<a class="headerlink" href="#142-2026-12-13" title="Permanent link">#</a></h2>
 <p>Released with piler 2.4.2.</p>
 <p><strong>Upgrade step:</strong> the scanner needs Manticore 29.9.0 or newer, like piler
@@ -640,7 +675,7 @@ read-only, or <code>s3</code>, see <a href="../upgrade/#retrieverd-removed-240">
 <p><strong>Upgrade step:</strong> the scanner needs Manticore 25.0.0 or newer, like piler
 2.3.2, see
 <a href="../upgrade/#manticore-2500-or-newer-232">Manticore 25.0.0 or newer</a>.</p>
-<h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
+<h3 id="security_1">Security<a class="headerlink" href="#security_1" title="Permanent link">#</a></h3>
 <ul>
 <li>The participants of an email were escaped by hand in the query that
   saves its semantic search data: a crafted address could change the
@@ -652,7 +687,7 @@ read-only, or <code>s3</code>, see <a href="../upgrade/#retrieverd-removed-240">
   25.0.0.</li>
 </ul>
 <h2 id="133-2026-11-07">1.3.3 - 2026-11-07<a class="headerlink" href="#133-2026-11-07" title="Permanent link">#</a></h2>
-<h3 id="security_1">Security<a class="headerlink" href="#security_1" title="Permanent link">#</a></h3>
+<h3 id="security_2">Security<a class="headerlink" href="#security_2" title="Permanent link">#</a></h3>
 <ul>
 <li>Some deeply nested emails made the scanner use excessive memory and CPU.
   Multipart containers nested deeper than

@@ -1,6 +1,9 @@
 # The upgrade notes of the piler-ee releases, the newest first.
 # From https://docs.mailpiler.com/piler-ee-fiber/changelog/, read by piler-upgrade.sh.
 
+## 2.3.4 - 2026-12-18
+Upgrade step: run migration 038 before starting piler-ui, see Run the migrations (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations). It makes `tenant_id` unique in `tenant_settings`. If it prints the tenant ids that have more than one row, remove the extra rows and run it again.
+
 ## 2.4.2 - 2026-12-13
 Upgrade step: run migrations 040, 041 and 042 before starting piler-ui, on the piler database and the database of every tenant, see Run the migrations (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations): from 2.4.2 a migration changes only the database it runs in. 040 adds the execution columns to `gdpr_requests` and the `gdpr_worker_executions` table. 041 gives a database upgraded from 1.x the schema of a new installation: it keeps a 1.x table with rows and lists it with `✗`, and on a large `metadata` table it takes a while to rebuild two indexes, once. 042 adds the facet filters, an id and a new unique key to the saved searches (`search`). In a multi-node setup, upgrade the master and every worker to 2.4.2 together: a GDPR erasure fails between a 2.4.2 master and an older worker, and the other way round.
 Upgrade step: piler needs Manticore 29.9.0 or newer (was 25.0.0): upgrade Manticore first, see Manticore 29.9.0 or newer (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#manticore-2990-or-newer-242).
