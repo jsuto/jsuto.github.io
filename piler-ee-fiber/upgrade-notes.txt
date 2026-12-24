@@ -1,6 +1,11 @@
 # The upgrade notes of the piler-ee releases, the newest first.
 # From https://docs.mailpiler.com/piler-ee-fiber/changelog/, read by piler-upgrade.sh.
 
+## 2.4.3 - 2026-12-24
+Upgrade step: run migration 043 on the piler database and every tenant database, and on a native install `/usr/libexec/piler/add-missing-columns.sh 0 --all` (`--no-index` on the master of a multinode setup), see Audit log numbers (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#audit-log-numbers-243). piler-ui starts without them, the audit entries are written without numbers then.
+Upgrade step: delete the web sessions in Redis once, after piler-ui 2.4.3 is started. Everyone has to sign in again. See Web sessions (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#web-sessions-243).
+Upgrade step: run migration 045 on the piler database and every tenant database, see Run the migrations (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations). It adds an index on the `uid` column of the `email` table, for the user page of the admin. piler works without it, slower with many users.
+
 ## 2.3.4 - 2026-12-18
 Upgrade step: run migration 038 before starting piler-ui, see Run the migrations (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations). It makes `tenant_id` unique in `tenant_settings`. If it prints the tenant ids that have more than one row, remove the extra rows and run it again.
 

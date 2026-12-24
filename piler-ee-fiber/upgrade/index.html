@@ -302,6 +302,72 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#saml-login-243" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SAML login (2.4.3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#eam-login-243" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EAM login (2.4.3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#web-sessions-243" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web sessions (2.4.3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#setuid-tools-and-manticore-243" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setuid tools and Manticore (2.4.3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ldap-imap-and-pop3-server-certificates-243" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LDAP, IMAP and POP3 server certificates (2.4.3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#refresh-tokens-243" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refresh tokens (2.4.3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#manticore-2990-or-newer-242" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -615,6 +681,126 @@ directory. With Docker, add a volume on it shared by the piler-ee and the
 piler-ui containers, and <code>stop_grace_period: 30s</code> to piler-ui, like the
 docker-compose files of <a href="https://github.com/jsuto/piler-examples">piler-examples</a>
 (<code>examples/v2</code>). See <a href="../siem/#docker">SIEM support</a>.</p>
+<h3 id="saml-login-243">SAML login (2.4.3)<a class="headerlink" href="#saml-login-243" title="Permanent link">#</a></h3>
+<p>Only if you use SAML (<code>SAML_METADATA_URL</code> is set). piler-ui 2.4.3 checks
+the SAML answer, and takes it only for a login that started at piler:</p>
+<ul>
+<li>With one tenant, set <code>SAML_HOST</code> to the host name the identity provider
+  knows piler by (e.g. <code>archive.example.com</code>): without it SAML is off.</li>
+<li>
+<p><code>SAML_METADATA_URL</code> must be an https URL.</p>
+</li>
+<li>
+<p>The login starts at <code>https://&lt;host&gt;/auth/saml</code>. A login started at the
+  identity provider (an app tile in the user's portal) is refused: set the
+  tile's URL to <code>https://&lt;host&gt;/auth/saml</code>.</p>
+</li>
+<li>The identity provider must sign the answer or the assertion.</li>
+<li>In the identity provider: the entity ID (audience) is
+  <code>&lt;host&gt;/auth/saml/metadata</code> as before, the reply (ACS) URL
+  <code>https://&lt;host&gt;/auth/saml/acs</code>. <code>https://&lt;host&gt;/auth/saml/metadata</code>
+  gives the SP metadata.</li>
+<li>piler reads the user's email from the <code>email</code> attribute, and the groups
+  from <code>groups</code>; it asks for no NameID format.</li>
+<li>piler needs https (behind a proxy too); plain http works only on
+  <code>localhost</code>.</li>
+</ul>
+<p>Without <code>SAML_METADATA_URL</code>, <code>SAML_CERT_FILE</code> and <code>SAML_KEY_FILE</code> the SAML
+pages answer 404.</p>
+<h3 id="eam-login-243">EAM login (2.4.3)<a class="headerlink" href="#eam-login-243" title="Permanent link">#</a></h3>
+<p>Only if you use the EAM login (<code>JWT_ED25519_PUBLIC_KEYS_DIR</code> is set).
+piler-ui 2.4.3 accepts an EAM token only for its own host name, once, and
+only posted from the EAM's page:</p>
+<ul>
+<li>Upgrade the EAM to 0.2.0 (<code>sutoj/piler-eam:0.2.0</code>) together with piler:
+  its tokens name the piler URL they were made for (<code>aud</code>) and have a
+  single-use id (<code>jti</code>). piler 2.4.3 refuses an older EAM's tokens; an
+  older piler accepts the new tokens.</li>
+<li>Set <code>EAM_ORIGINS</code> to the EAM's address, e.g.
+  <code>EAM_ORIGINS=https://eam.example.com</code>.</li>
+<li>With one tenant, set <code>EAM_HOST</code> to the host name of the piler URL the EAM
+  posts to (the user's <code>piler_url</code> or the EAM's <code>DEFAULT_PILER_URL</code>), e.g.
+  <code>archive.example.com</code>: without it the EAM login is off. With several
+  tenants it's ignored: each tenant's host name is used, so the user's
+  <code>piler_url</code> must be their tenant's host name.</li>
+<li>piler must be https when the EAM is, and piler instances that trust the
+  same EAM key need different host names (the port doesn't count).</li>
+<li>At the identity provider, <code>piler_url</code> and <code>role_id</code> must be attributes
+  only admins can change (in Keycloak: not editable in the user's account
+  console): the EAM signs what the provider sends.</li>
+</ul>
+<h3 id="web-sessions-243">Web sessions (2.4.3)<a class="headerlink" href="#web-sessions-243" title="Permanent link">#</a></h3>
+<p>2.4.3 gives every login a new session ID (session fixation, CWE-384). A
+session signed in before the upgrade may still be one with a planted ID:
+delete the sessions in Redis once, after piler-ui 2.4.3 is started.
+Everyone has to sign in again.</p>
+<p>With Docker (the <code>cache</code> service of piler-examples):</p>
+<pre><code>docker compose exec cache sh -c \
+   &quot;valkey-cli --scan --pattern 'session:*' | xargs -r valkey-cli del&quot;
+</code></pre>
+<p>On a native install, on the Redis of <code>REDIS_ADDR</code>:</p>
+<pre><code>redis-cli --scan --pattern 'session:*' | xargs -r redis-cli del
+</code></pre>
+<p>With a Redis password (<code>REDIS_PASSWORD</code> in <code>/var/piler/.env</code>), give it to
+both commands with <code>export REDISCLI_AUTH=...</code> first. On rpm installs the
+commands are <code>valkey-cli</code>.</p>
+<h3 id="setuid-tools-and-manticore-243">Setuid tools and Manticore (2.4.3)<a class="headerlink" href="#setuid-tools-and-manticore-243" title="Permanent link">#</a></h3>
+<p>deb and rpm installs only.</p>
+<p><code>pilerimport</code>, <code>purge</code> and <code>reindex</code> are setuid piler with mode 6750 now:
+root, the piler user and the members of the piler group run them. Another
+user gets "permission denied". Run them as root or with <code>sudo -u piler</code>.
+Run setuid by a member of the piler group, <code>pilerimport</code> refuses <code>-remove</code>
+and <code>purge</code> refuses <code>-restore-id</code>: run those as piler.</p>
+<p>The package doesn't replace an existing <code>/etc/piler/manticore.conf</code>. Make
+its <code>listen</code> lines use the loopback address:</p>
+<pre><code>listen = 127.0.0.1:9306:mysql
+listen = 127.0.0.1:9307:mysql_readonly
+listen = 127.0.0.1:9308:http
+</code></pre>
+<p>A multi-node setup adds the private address the other nodes use, e.g.
+<code>listen = 10.0.0.12:9312</code> on a worker and
+<code>listen = 10.0.0.11:9307:mysql_readonly</code> on the master, and firewalls
+these ports to the piler nodes. Then restart Manticore.</p>
+<h3 id="ldap-imap-and-pop3-server-certificates-243">LDAP, IMAP and POP3 server certificates (2.4.3)<a class="headerlink" href="#ldap-imap-and-pop3-server-certificates-243" title="Permanent link">#</a></h3>
+<p>From 2.4.3 piler verifies the TLS certificate of the LDAP, IMAP and POP3
+servers: the LDAP login and its test button, the IMAP and POP3 logins,
+the restore over IMAP, the connection test of the import page and the IMAP
+import jobs. The certificate has to be signed by a CA the system trusts
+and name the host of <code>LDAP_HOST</code>, <code>IMAP_SERVER</code> or <code>POP3_SERVER</code> (connect
+by the name in the certificate, not by IP address). TLS 1.2 is the
+minimum for all of them.</p>
+<p>For a server with a certificate of your own CA, or a self-signed one,
+give that CA (or the certificate itself) in PEM:</p>
+<pre><code>LDAP_TLS_CA_FILE=/etc/piler/ldap-ca.pem
+IMAP_TLS_CA_FILE=/etc/piler/imap-ca.pem
+POP3_TLS_CA_FILE=/etc/piler/pop3-ca.pem
+</code></pre>
+<p>To turn the check off (for testing only: anyone on the network path can
+then read the passwords), set <code>LDAP_TLS_SKIP_VERIFY=true</code>,
+<code>IMAP_TLS_SKIP_VERIFY=true</code> or <code>POP3_TLS_SKIP_VERIFY=true</code>.</p>
+<p>Set them in the <code>.env</code> of piler-ui. The IMAP import jobs read
+<code>IMAP_TLS_CA_FILE</code> and <code>IMAP_TLS_SKIP_VERIFY</code> from <code>/var/piler/.env</code>, not
+from piler-ui's <code>.env</code> nor a tenant's settings: set them there too. The
+"Test connection" button of the import page uses piler-ui's <code>.env</code>, the
+same values. In Docker, mount the CA file into the container that reads
+it.</p>
+<p>Multi-tenant: every tenant's LDAP server is checked against
+<code>LDAP_TLS_CA_FILE</code> of piler-ui. Put the CAs of all the tenants' servers in
+one PEM file, or set <code>LDAP_TLS_CA_FILE</code> or <code>LDAP_TLS_SKIP_VERIFY</code> in a
+tenant's settings.</p>
+<p>An IMAP import job of type <code>imap</code> (without SSL) now uses STARTTLS; a server
+that doesn't offer it is refused. Use the type <code>imaps</code>, or a server with
+STARTTLS.</p>
+<p>With <code>LDAP_USE_TLS=false</code> or <code>POP3_USE_TLS=false</code> the passwords still go
+out unencrypted: keep TLS on.</p>
+<h3 id="refresh-tokens-243">Refresh tokens (2.4.3)<a class="headerlink" href="#refresh-tokens-243" title="Permanent link">#</a></h3>
+<p>From 2.4.3 and 2.3.5 <code>/auth/refresh</code> checks that the user is still the
+same: a refresh token is refused (401) once the user is removed, or their
+password, role or address changed, or they enabled two-factor
+authentication. The refresh tokens issued before the upgrade can't be
+checked and are refused too: a script or API client that uses
+<code>/auth/refresh</code> gets 401 once and has to log in again with
+<code>POST /auth/login</code>. Personal API tokens aren't affected.</p>
 <h3 id="manticore-2990-or-newer-242">Manticore 29.9.0 or newer (2.4.2)<a class="headerlink" href="#manticore-2990-or-newer-242" title="Permanent link">#</a></h3>
 <p>From 2.4.2 piler needs <strong>Manticore 29.9.0 or newer</strong>, on every node that
 runs piler-ui, the scanner or the Slack collector: the version piler is

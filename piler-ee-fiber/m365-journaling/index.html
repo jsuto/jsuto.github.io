@@ -390,6 +390,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-journal-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The journal report
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The journal report">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#journal-reports-from-other-senders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Journal reports from other senders
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#multi-tenant-setup-for-msps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -639,6 +667,40 @@ New-TransportRule -Name &quot;Piler Email Archiving Inbound&quot; `
 <ol>
 <li>Log in to the Piler web UI and search for the test email. It should appear in the archive.</li>
 </ol>
+<h2 id="the-journal-report">The journal report<a class="headerlink" href="#the-journal-report" title="Permanent link">#</a></h2>
+<p>A journal email carries the archived email and Exchange's report on it,
+with every recipient, the Bcc ones too. Users see the archived email
+without the report; auditors read the report on the message view and in
+the download. The report's recipient lines aren't in the search index
+(since 2.4.3): a user can't find an email by a Bcc recipient the report
+names, and the auditors don't search them either. The text of the
+archived email and of its attachments is indexed.</p>
+<h3 id="journal-reports-from-other-senders">Journal reports from other senders<a class="headerlink" href="#journal-reports-from-other-senders" title="Permanent link">#</a></h3>
+<p>Piler knows a journal email by its headers (<code>X-MS-Journal-Report</code>), and
+any sender can write them. An email that only claims to be a journal
+email changes nobody's access: who sees it depends on its sender and
+recipients, as for any email, and the stored email is kept as it came.
+What the sender can do with it:</p>
+<ul>
+<li>Users see the email attached to it, not the email itself; auditors see
+  both.</li>
+<li>An address in a <code>To:</code>, <code>Cc:</code> or <code>Bcc:</code> line of the email's text, and a
+  short name before it, isn't in the search index and the retention and
+  exclusion rules don't see it. The rest of the text is indexed.</li>
+<li>If the attached email is missing or broken, users can't view or
+  download the email; auditors can.</li>
+</ul>
+<p>To keep such emails out, let only your Exchange deliver to piler:</p>
+<ul>
+<li>List only the sending addresses of your mail flow in
+  <a href="https://github.com/jsuto/piler-smtp#smtp-access-control" target="_blank"><code>/etc/piler/smtp.acl</code></a>:
+  your Exchange servers' addresses, or Exchange Online's outbound ranges
+  for Microsoft 365. Every Microsoft 365 tenant sends from these ranges,
+  so with Exchange Online also do the next point.</li>
+<li>Use a journal address for the journal rule only, and don't publish it.
+  An MX relay in front of piler (see <a href="#multi-node-deployment">Multi-node deployment</a>)
+  can accept mail to that address only.</li>
+</ul>
 <h2 id="multi-tenant-setup-for-msps">Multi-tenant setup (for MSPs)<a class="headerlink" href="#multi-tenant-setup-for-msps" title="Permanent link">#</a></h2>
 <p>If you manage multiple M365 tenants with a multi-tenant Piler deployment, each tenant needs its own journal rule pointing to a tenant-specific address.
 The tenant-specific address is <tenant id>@archive.example.com.</p>

@@ -290,6 +290,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#internal-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Internal services
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#local-users-debrpm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local users (deb/rpm)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#starttls-support" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -374,27 +396,97 @@
 
 <h1 id="securing-the-archive">Securing the archive<a class="headerlink" href="#securing-the-archive" title="Permanent link">#</a></h1>
 <p>This documentation applies to Piler enterprise edition 2.0.0</p>
-<p>Revision #2</p>
-<p>Publication date: 2026-NOV-12</p>
+<p>Revision #3</p>
+<p>Publication date: 2026-DEC-20</p>
 <h3 id="single-node-layout">Single node layout<a class="headerlink" href="#single-node-layout" title="Permanent link">#</a></h3>
 <p>The piler node should be accessed on port 443 from the Internet. Port 25 should be limited to your mail servers, also see the SMTP ACL feature below.</p>
 <h3 id="multiple-nodes-layout">Multiple nodes layout<a class="headerlink" href="#multiple-nodes-layout" title="Permanent link">#</a></h3>
-<p>UI node ports accessibility:</p>
-<ul>
-<li>tcp/443: from the Internet</li>
-<li>tcp/3306: from the worker nodes</li>
-</ul>
-<p>The worker nodes ports accessibility:</p>
-<ul>
-<li>tcp/25: only the MX server</li>
-<li>tcp/80,443: only the UI node</li>
-<li>tcp/9312: only the UI node</li>
-</ul>
+<p>The nodes talk to each other on a private network (a VLAN, a cloud private
+network, or WireGuard between the hosts). This traffic isn't encrypted,
+and Manticore doesn't authenticate at all, so these ports must never be
+reachable from the Internet. The ports of the multi-node setup of
+piler-examples (<code>v2/multinode-multitenant</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>On</th>
+<th>From</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tcp/443</td>
+<td>master (UI node)</td>
+<td>users</td>
+<td>web UI, REST API</td>
+</tr>
+<tr>
+<td>tcp/25</td>
+<td>workers</td>
+<td>the MX server, your mail servers</td>
+<td>piler-smtp</td>
+</tr>
+<tr>
+<td>tcp/3000</td>
+<td>workers</td>
+<td>master</td>
+<td>the worker's piler-ui: search results, messages</td>
+</tr>
+<tr>
+<td>tcp/9312</td>
+<td>workers</td>
+<td>master</td>
+<td>the worker's Manticore, for the distributed tables</td>
+</tr>
+<tr>
+<td>tcp/3306</td>
+<td>master</td>
+<td>workers</td>
+<td>MariaDB</td>
+</tr>
+<tr>
+<td>tcp/9307</td>
+<td>master</td>
+<td>workers</td>
+<td>Manticore read-only</td>
+</tr>
+</tbody>
+</table>
 <p>MX server ports accessibility:</p>
 <ul>
 <li>tcp/25: only from your mail servers</li>
 </ul>
-<p>It's also possible to use an internal network where the worker nodes' ports and the UI node mysql port are available.</p>
+<h3 id="internal-services">Internal services<a class="headerlink" href="#internal-services" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Manticore</strong> has no authentication: anyone who reaches its ports reads
+  and changes the index of every tenant. Keep 9306, 9307, 9308 and 9312
+  on the loopback address or the private network, and firewall them to
+  the piler nodes. The <code>manticore.conf</code> of the deb and rpm packages
+  listens on <code>127.0.0.1</code> since 2.4.3; a worker adds its private address
+  for 9312, a master for 9307.</li>
+<li><strong>Redis/Valkey</strong> holds the web sessions: whoever writes to it can sign in
+  as any user. Keep it on the loopback address or the internal Docker
+  network. Set a password (<code>requirepass</code>, or an ACL user) and give it to
+  piler with <code>REDIS_PASSWORD</code> (and <code>REDIS_USERNAME</code>) in the <code>.env</code> of
+  piler-ui, and in the environment of the piler daemon and s3uploader. A
+  Redis on another node needs TLS too: <code>REDIS_USE_TLS=true</code>, with
+  <code>REDIS_TLS_CA_CERT</code> for a certificate of your own CA or a self-signed
+  one (the certificate has to name the host in <code>REDIS_ADDR</code>). On the same
+  host, a password is enough. <code>install.sh</code> sets a random one on a new
+  installation since 2.4.3 (<code>requirepass</code> in <code>/etc/redis/redis.conf</code> or
+  <code>/etc/valkey/valkey.conf</code>, and <code>REDIS_PASSWORD</code> in <code>/var/piler/.env</code>); an
+  existing installation keeps its Redis without a password until you set
+  one.</li>
+<li><strong>MariaDB</strong> to another node: set <code>MYSQL_USE_TLS</code> (and
+  <code>MYSQL_TLS_CA_CERT</code>) so the connection is encrypted.</li>
+<li><strong>Tika</strong> has no authentication: loopback or the internal network only.</li>
+</ul>
+<h3 id="local-users-debrpm">Local users (deb/rpm)<a class="headerlink" href="#local-users-debrpm" title="Permanent link">#</a></h3>
+<p><code>pilerimport</code>, <code>purge</code> and <code>reindex</code> are setuid piler, mode 6750: only
+root, the piler user and the members of the piler group run them. Add
+only administrators to the piler group: a member acts as piler.</p>
 <h3 id="starttls-support">STARTTLS support<a class="headerlink" href="#starttls-support" title="Permanent link">#</a></h3>
 <p>By default the installer creates a key and a self-signed certificate (/etc/piler/piler.pem) to support STARTTLS providing encrypted message transfer between the smtp client and the Piler smtp server. You are free to fix piler.pem to use your signed CA.</p>
 <h3 id="smtp-acl-lists">SMTP ACL lists<a class="headerlink" href="#smtp-acl-lists" title="Permanent link">#</a></h3>

@@ -351,6 +351,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#limiting-the-logins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limiting the logins
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#checking" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -474,6 +485,72 @@ gateway of piler-ui's networks:</p>
 <p>Publish piler-ui's port on the loopback only (<code>127.0.0.1:3000:3000</code>), or
 firewall it: a client connecting to the host's port directly comes from the
 same gateway address, and could set any <code>X-Forwarded-For</code>.</p>
+<h2 id="limiting-the-logins">Limiting the logins<a class="headerlink" href="#limiting-the-logins" title="Permanent link">#</a></h2>
+<p>From 2.4.3 piler-ui limits password guessing itself: it counts the failed
+logins in Redis, and refuses further logins (429, the login page says to
+try again later) for 15 minutes after</p>
+<ul>
+<li>10 failures of an account from one client address,</li>
+<li>50 failures from one client address, of any accounts,</li>
+<li>100 failures of an account, from any addresses.</li>
+</ul>
+<p>A successful login clears the count of the account from that address,
+and piler-ui remembers the address for the account for 30 days: from an
+address a user logged in from, only the first limit applies, so others'
+mistyped passwords behind the same NAT address, or an attack on the
+account from many addresses, don't lock the user out of the places they
+log in from. A login no method could decide (every login server down,
+a database error) doesn't count; one refused by the local accounts while
+the LDAP, IMAP or POP3 server is down does. An IPv6 client counts by
+its /64. A forwarded request from a sender not in
+<code>TRUSTED_PROXIES</code> counts by the sender's address. The account is the
+address as stored: <code>Jane.Doe@…</code> and <code>jane.doe@…</code> share a count. The limits apply to the form login (with the LDAP,
+IMAP and POP3 logins behind it) and to <code>POST /auth/login</code>. The TOTP step
+has its own: 5 codes per account in 15 minutes.</p>
+<p>A proxy that doesn't pass the client's address (no <code>X-Forwarded-For</code>),
+or isn't in <code>TRUSTED_PROXIES</code>, gives every client its own address, and
+then 50 mistyped passwords in the whole organisation lock out everyone
+who hasn't logged in through it in the last 30 days, for 15 minutes:
+check the client address as shown below.</p>
+<p>The proxy can drop floods earlier, before they cost piler-ui a password
+check. Keep its limit loose: it counts every login request per address,
+successful ones too, and an office behind one NAT address shares it.</p>
+<p>nginx (the <code>map</code> limits only the posts, not the login page):</p>
+<pre><code class="language-nginx"># in http {}
+map $request_method $piler_login_key {
+    POST    $binary_remote_addr;
+    default &quot;&quot;;
+}
+limit_req_zone $piler_login_key zone=piler_login:10m rate=30r/m;
+
+# in server {}, next to location /
+location ~ ^/(login|totp|auth/login)$ {
+    limit_req zone=piler_login burst=30 nodelay;
+    limit_req_status 429;
+    proxy_pass http://piler-ui:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+</code></pre>
+<p>Traefik (dynamic configuration; the router's longer rule wins over the
+one of the whole host):</p>
+<pre><code class="language-yaml">http:
+  middlewares:
+    piler-login-limit:
+      rateLimit:
+        average: 30
+        period: 1m
+        burst: 30
+  routers:
+    piler-login:
+      rule: &quot;Host(`archive.example.com`) &amp;&amp; Method(`POST`) &amp;&amp; (Path(`/login`) || Path(`/totp`) || Path(`/auth/login`))&quot;
+      middlewares:
+        - piler-login-limit
+      service: piler
+</code></pre>
+<p>If the archive is reached only from known networks (the office, a VPN),
+allow only those at the proxy: then nobody else gets to the login at all.</p>
 <h2 id="checking">Checking<a class="headerlink" href="#checking" title="Permanent link">#</a></h2>
 <p>Send a fake header through the proxy:</p>
 <pre><code class="language-bash">curl -H 'X-Forwarded-For: 1.2.3.4' https://archive.example.com/login

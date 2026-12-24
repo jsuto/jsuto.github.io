@@ -642,6 +642,61 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#redis_username" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REDIS_USERNAME
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#redis_password" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REDIS_PASSWORD
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#redis_use_tls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REDIS_USE_TLS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#redis_tls_ca_cert" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REDIS_TLS_CA_CERT
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#redis_tls_skip_verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REDIS_TLS_SKIP_VERIFY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tenant_rate_limit_per_minute" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1478,6 +1533,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ldap_tls_ca_file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LDAP_TLS_CA_FILE
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ldap_tls_skip_verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LDAP_TLS_SKIP_VERIFY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#enable_imap_auth" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1533,6 +1610,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#imap_tls_ca_file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IMAP_TLS_CA_FILE
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#imap_tls_skip_verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IMAP_TLS_SKIP_VERIFY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#imap_encrypt_key" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1570,6 +1669,28 @@
     <span class="md-ellipsis">
       
         POP3_USE_TLS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pop3_tls_ca_file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POP3_TLS_CA_FILE
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pop3_tls_skip_verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POP3_TLS_SKIP_VERIFY
       
     </span>
   </a>
@@ -2013,6 +2134,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#saml_host" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SAML_HOST
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tsa_public_key_file" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2028,6 +2160,28 @@
     <span class="md-ellipsis">
       
         JWT_ED25519_PUBLIC_KEYS_DIR
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#eam_host" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EAM_HOST
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#eam_origins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EAM_ORIGINS
       
     </span>
   </a>
@@ -3107,7 +3261,9 @@
 <hr />
 <h3 id="mysql_use_tls">MYSQL_USE_TLS<a class="headerlink" href="#mysql_use_tls" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
-<p>Description: Enable TLS for the connection to MySQL/MariaDB.</p>
+<p>Description: Enable TLS for the connection to MySQL/MariaDB. In Docker
+the entrypoint writes it (and <code>MYSQL_TLS_CA_CERT</code>, <code>MYSQL_TLS_SKIP_VERIFY</code>)
+into <code>/etc/piler/.my.cnf</code> too, for the shell tools (since 2.4.3).</p>
 <hr />
 <h3 id="mysql_tls_ca_cert">MYSQL_TLS_CA_CERT<a class="headerlink" href="#mysql_tls_ca_cert" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
@@ -3132,6 +3288,35 @@
 <h3 id="redis_addr">REDIS_ADDR<a class="headerlink" href="#redis_addr" title="Permanent link">#</a></h3>
 <p>Default value: <code>127.0.0.1:6379</code></p>
 <p>Description: Redis server address.</p>
+<hr />
+<h3 id="redis_username">REDIS_USERNAME<a class="headerlink" href="#redis_username" title="Permanent link">#</a></h3>
+<p>Default value: <code>""</code></p>
+<p>Description: The Redis ACL user. Empty: the <code>default</code> user.</p>
+<hr />
+<h3 id="redis_password">REDIS_PASSWORD<a class="headerlink" href="#redis_password" title="Permanent link">#</a></h3>
+<p>Default value: <code>""</code></p>
+<p>Description: The password of the Redis user. The same setting goes to
+piler-ui, the piler daemon and s3uploader, see
+<a href="../security/#internal-services">Internal services</a>.</p>
+<hr />
+<h3 id="redis_use_tls">REDIS_USE_TLS<a class="headerlink" href="#redis_use_tls" title="Permanent link">#</a></h3>
+<p>Default value: <code>false</code></p>
+<p>Description: Connect to Redis over TLS. The certificate of the server is
+verified, and its name has to match the host of <code>REDIS_ADDR</code>. Setting
+<code>REDIS_TLS_CA_CERT</code> or <code>REDIS_TLS_SKIP_VERIFY</code> without it stops piler: the
+password would go out unencrypted. A value that isn't <code>true</code> or <code>false</code>
+stops it too.</p>
+<hr />
+<h3 id="redis_tls_ca_cert">REDIS_TLS_CA_CERT<a class="headerlink" href="#redis_tls_ca_cert" title="Permanent link">#</a></h3>
+<p>Default value: <code>""</code></p>
+<p>Description: Path to a CA certificate file, used to verify a self-signed or
+custom CA when <code>REDIS_USE_TLS</code> is enabled. For a self-signed certificate,
+give the certificate itself.</p>
+<hr />
+<h3 id="redis_tls_skip_verify">REDIS_TLS_SKIP_VERIFY<a class="headerlink" href="#redis_tls_skip_verify" title="Permanent link">#</a></h3>
+<p>Default value: <code>false</code></p>
+<p>Description: Skip verification of the Redis server's TLS certificate. Only
+use for testing.</p>
 <hr />
 <h3 id="tenant_rate_limit_per_minute">TENANT_RATE_LIMIT_PER_MINUTE<a class="headerlink" href="#tenant_rate_limit_per_minute" title="Permanent link">#</a></h3>
 <p>Default value: <code>20000</code></p>
@@ -3452,6 +3637,18 @@ dashboard.</p>
 <p>Default value: <code>true</code></p>
 <p>Description: Use TLS (LDAPS) when connecting to the LDAP server.</p>
 <hr />
+<h3 id="ldap_tls_ca_file">LDAP_TLS_CA_FILE<a class="headerlink" href="#ldap_tls_ca_file" title="Permanent link">#</a></h3>
+<p>Default value: <code>""</code></p>
+<p>Description: Path to a PEM file with the CA certificate (or the
+self-signed certificate) of the LDAP server. Empty: the system CAs. The
+certificate has to name the host of <code>LDAP_HOST</code>. Since 2.4.3.</p>
+<hr />
+<h3 id="ldap_tls_skip_verify">LDAP_TLS_SKIP_VERIFY<a class="headerlink" href="#ldap_tls_skip_verify" title="Permanent link">#</a></h3>
+<p>Default value: <code>false</code></p>
+<p>Description: Don't verify the LDAP server's certificate. Only for
+testing: anyone on the network path can read the passwords sent to it.
+Since 2.4.3; before, the certificate was never verified.</p>
+<hr />
 <h3 id="enable_imap_auth">ENABLE_IMAP_AUTH<a class="headerlink" href="#enable_imap_auth" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
 <p>Description: Enable IMAP authentication.</p>
@@ -3472,6 +3669,19 @@ dashboard.</p>
 <p>Default value: <code>true</code></p>
 <p>Description: Use TLS for IMAP connections.</p>
 <hr />
+<h3 id="imap_tls_ca_file">IMAP_TLS_CA_FILE<a class="headerlink" href="#imap_tls_ca_file" title="Permanent link">#</a></h3>
+<p>Default value: <code>""</code></p>
+<p>Description: Path to a PEM file with the CA certificate (or the
+self-signed certificate) of the IMAP server. Empty: the system CAs. The
+certificate has to name the host of <code>IMAP_SERVER</code>. The IMAP import jobs read it from <code>/var/piler/.env</code>: set it there too. Since 2.4.3.</p>
+<hr />
+<h3 id="imap_tls_skip_verify">IMAP_TLS_SKIP_VERIFY<a class="headerlink" href="#imap_tls_skip_verify" title="Permanent link">#</a></h3>
+<p>Default value: <code>false</code></p>
+<p>Description: Don't verify the IMAP server's certificate. Only for
+testing: anyone on the network path can read the passwords sent to it.
+The IMAP import jobs read it from <code>/var/piler/.env</code>: set it there too.
+Since 2.4.3; before, the certificate was never verified.</p>
+<hr />
 <h3 id="imap_encrypt_key">IMAP_ENCRYPT_KEY<a class="headerlink" href="#imap_encrypt_key" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
 <p>Description: Key used to encrypt/decrypt stored IMAP authentication credentials.</p>
@@ -3487,6 +3697,18 @@ dashboard.</p>
 <h3 id="pop3_use_tls">POP3_USE_TLS<a class="headerlink" href="#pop3_use_tls" title="Permanent link">#</a></h3>
 <p>Default value: <code>true</code></p>
 <p>Description: Use TLS for POP3 connections.</p>
+<hr />
+<h3 id="pop3_tls_ca_file">POP3_TLS_CA_FILE<a class="headerlink" href="#pop3_tls_ca_file" title="Permanent link">#</a></h3>
+<p>Default value: <code>""</code></p>
+<p>Description: Path to a PEM file with the CA certificate (or the
+self-signed certificate) of the POP3 server. Empty: the system CAs. The
+certificate has to name the host of <code>POP3_SERVER</code>. Since 2.4.3.</p>
+<hr />
+<h3 id="pop3_tls_skip_verify">POP3_TLS_SKIP_VERIFY<a class="headerlink" href="#pop3_tls_skip_verify" title="Permanent link">#</a></h3>
+<p>Default value: <code>false</code></p>
+<p>Description: Don't verify the POP3 server's certificate. Only for
+testing: anyone on the network path can read the passwords sent to it.
+Since 2.4.3; before, the certificate was never verified.</p>
 <hr />
 <h3 id="mailcow_host">MAILCOW_HOST<a class="headerlink" href="#mailcow_host" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
@@ -3810,7 +4032,28 @@ rules and the search see them.</p>
 <hr />
 <h3 id="saml_metadata_url">SAML_METADATA_URL<a class="headerlink" href="#saml_metadata_url" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
-<p>Description: Metadata URL for SAML IdP.</p>
+<p>Description: Metadata URL for SAML IdP, an https URL (it holds the
+identity provider's signing certificate; http only in <code>DEV_MODE</code>, and a
+redirect to http is refused). piler-ui keeps the fetched metadata for 5
+minutes: a new signing certificate of the identity provider is used within
+5 minutes, or after a restart of piler-ui. SAML is
+on when this, <code>SAML_CERT_FILE</code> and <code>SAML_KEY_FILE</code> are set, and
+<code>SAML_HOST</code> with one tenant; otherwise the SAML pages (<code>/auth/saml</code>,
+<code>/auth/saml/acs</code>, <code>/auth/saml/metadata</code>) answer 404.</p>
+<p>The login starts at <code>https://&lt;host&gt;/auth/saml</code> (not at the identity
+provider), and the identity provider must sign its answer. In the identity
+provider the entity ID is <code>&lt;host&gt;/auth/saml/metadata</code>, the reply (ACS) URL
+<code>https://&lt;host&gt;/auth/saml/acs</code>. The user's email comes from the <code>email</code>
+attribute, the groups from <code>groups</code>. See
+<a href="../upgrade/#saml-login-243">SAML login</a>.</p>
+<hr />
+<h3 id="saml_host">SAML_HOST<a class="headerlink" href="#saml_host" title="Permanent link">#</a></h3>
+<p>Default value: <code>""</code></p>
+<p>Description: The host name the identity provider knows piler by, e.g.
+<code>archive.example.com</code>: the SAML entity ID is <code>&lt;SAML_HOST&gt;/auth/saml/metadata</code>,
+the reply (ACS) URL <code>https://&lt;SAML_HOST&gt;/auth/saml/acs</code>. Required for SAML
+with one tenant; a SAML request to another host name answers 404. With
+several tenants it's optional: the tenant's host name is used.</p>
 <hr />
 <h3 id="tsa_public_key_file">TSA_PUBLIC_KEY_FILE<a class="headerlink" href="#tsa_public_key_file" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
@@ -3819,6 +4062,21 @@ rules and the search see them.</p>
 <h3 id="jwt_ed25519_public_keys_dir">JWT_ED25519_PUBLIC_KEYS_DIR<a class="headerlink" href="#jwt_ed25519_public_keys_dir" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
 <p>Description: Directory containing ED25519 public keys for validating externally-issued JWT tokens (external JWT authentication).</p>
+<hr />
+<h3 id="eam_host">EAM_HOST<a class="headerlink" href="#eam_host" title="Permanent link">#</a></h3>
+<p>Default value: <code>""</code></p>
+<p>Description: The host name of the piler URL the EAM posts its tokens to,
+e.g. <code>archive.example.com</code> (from 2.4.3 and 2.3.5). A token is accepted only if its
+audience (<code>aud</code>) names this host. Required for the EAM login with one
+tenant: without it <code>/session</code> answers 404. With several tenants it's
+ignored: each tenant's host name is used.</p>
+<hr />
+<h3 id="eam_origins">EAM_ORIGINS<a class="headerlink" href="#eam_origins" title="Permanent link">#</a></h3>
+<p>Default value: <code>""</code></p>
+<p>Description: The EAM's address, e.g. <code>https://eam.example.com</code> (several:
+comma separated; from 2.4.3 and 2.3.5). piler accepts the token post to <code>/session</code>
+only from these pages: another site's post gets 403. Without it no browser
+post is accepted.</p>
 <hr />
 <h3 id="content_security_policy">CONTENT_SECURITY_POLICY<a class="headerlink" href="#content_security_policy" title="Permanent link">#</a></h3>
 <p>Default value:</p>

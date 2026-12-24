@@ -589,6 +589,12 @@ emails of the accounting department.</p>
 </tr>
 </tbody>
 </table>
+<p>The API (<code>/api/v1/admin/retention/rules</code> and <code>.../exclusions</code>) has three
+more fields, not in the form: <code>attachment_name</code>, <code>attachment_type</code> (the
+MIME type) and <code>attachment_size</code> with <code>attachment_size_op</code>. One attachment
+of the email has to match. Since 2.4.3 the attachments of an email
+embedded in it count too: forwarded inline, a bounce's returned email, an
+Exchange journal's journaled email.</p>
 <ul>
 <li><strong>All the filled fields must match.</strong> An empty field matches every
   email.</li>

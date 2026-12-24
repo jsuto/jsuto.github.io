@@ -6,6 +6,422 @@
     <description>Releases of piler-ee, piler-smtp and the Scanner with security fixes</description>
     <atom:link href="https://docs.mailpiler.com/piler-ee-fiber/security.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>[Security] piler-ee 2.4.3</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#243-2026-12-24</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#243-2026-12-24</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; run migration 043 on the piler database and every tenant
+database, and on a native install
+&lt;code&gt;/usr/libexec/piler/add-missing-columns.sh 0 --all&lt;/code&gt; (&lt;code&gt;--no-index&lt;/code&gt; on the
+master of a multinode setup), see
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#audit-log-numbers-243"&gt;Audit log numbers&lt;/a&gt;. piler-ui starts
+without them, the audit entries are written without numbers then.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (Docker):&lt;/strong&gt; add the SIEM spool volume on
+&lt;code&gt;/var/piler/siem-spool&lt;/code&gt;, shared by the piler-ee and piler-ui containers,
+and &lt;code&gt;stop_grace_period: 30s&lt;/code&gt; to piler-ui, like the docker-compose files of
+piler-examples.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; delete the web sessions in Redis once, after piler-ui
+2.4.3 is started. Everyone has to sign in again. See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#web-sessions-243"&gt;Web sessions&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (SAML):&lt;/strong&gt; set &lt;code&gt;SAML_HOST&lt;/code&gt; (with one tenant), and
+&lt;code&gt;SAML_METADATA_URL&lt;/code&gt; must be https. The SAML login has to start at piler
+(&lt;code&gt;https://&amp;lt;host&amp;gt;/auth/saml&lt;/code&gt;), and the identity provider has to sign its
+answer. A login started at the identity provider (an app tile) is refused:
+point the tile to &lt;code&gt;/auth/saml&lt;/code&gt;. See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#saml-login-243"&gt;SAML login&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (EAM):&lt;/strong&gt; upgrade the EAM to 0.2.0 with piler, set
+&lt;code&gt;EAM_ORIGINS&lt;/code&gt; (and &lt;code&gt;EAM_HOST&lt;/code&gt; with one tenant). See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#eam-login-243"&gt;EAM login&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (deb/rpm):&lt;/strong&gt; &lt;code&gt;pilerimport&lt;/code&gt;, &lt;code&gt;purge&lt;/code&gt; and &lt;code&gt;reindex&lt;/code&gt; run only
+for root, the piler user and the piler group now. Run them as root or with
+&lt;code&gt;sudo -u piler&lt;/code&gt;. Make the existing &lt;code&gt;/etc/piler/manticore.conf&lt;/code&gt; listen on
+&lt;code&gt;127.0.0.1&lt;/code&gt; (and the private address a multi-node setup needs). See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#setuid-tools-and-manticore-243"&gt;Setuid tools and Manticore&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (Teams):&lt;/strong&gt; run migration 044 on every tenant database, and
+grant the Teams app the Graph permission &lt;code&gt;ChannelMember.Read.All&lt;/code&gt; (admin
+consent): without it the messages of the private and shared channels
+are archived for the auditors only. The
+messages of a private or shared Teams channel, and of a private Slack
+conversation stored without its members, archived before 2.4.3, are seen
+by the auditors only. Migration 044 makes every Teams channel private
+once (the earlier collectors stored a shared channel as standard): until
+the next run of the Teams collector the users don't see the standard
+channels, and a channel the collector no longer finds stays auditor-only.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (LDAP, IMAP, POP3):&lt;/strong&gt; piler now verifies the certificate
+of the LDAP, IMAP and POP3 servers, and that it names the host of
+&lt;code&gt;LDAP_HOST&lt;/code&gt;, &lt;code&gt;IMAP_SERVER&lt;/code&gt; or &lt;code&gt;POP3_SERVER&lt;/code&gt;. A server with a self-signed
+certificate or one of a private CA (common with Active Directory) is
+refused after the upgrade: the logins, the restore over IMAP and the IMAP
+import jobs fail. Give its CA with &lt;code&gt;LDAP_TLS_CA_FILE&lt;/code&gt;, &lt;code&gt;IMAP_TLS_CA_FILE&lt;/code&gt;
+or &lt;code&gt;POP3_TLS_CA_FILE&lt;/code&gt;, or turn the check off with &lt;code&gt;*_TLS_SKIP_VERIFY=true&lt;/code&gt;.
+The IMAP import jobs read the IMAP settings from &lt;code&gt;/var/piler/.env&lt;/code&gt;. An
+import job of type &lt;code&gt;imap&lt;/code&gt; uses STARTTLS now. See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#ldap-imap-and-pop3-server-certificates-243"&gt;Server certificates&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (exclusion rules):&lt;/strong&gt; a rule on an attachment's name, type
+or size matches the attachments of an email forwarded inline (or bounced,
+or journaled) too, see below. Check that such exclusion rules don't
+exclude emails you keep.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (data officers):&lt;/strong&gt; exporting emails needs the export
+permission now, which a data officer doesn't have by its role: give a data
+officer who exports a profile with it. See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/permissions/"&gt;Permission profiles&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (API clients):&lt;/strong&gt; refresh tokens issued before 2.4.3 are
+refused: a script that calls &lt;code&gt;/auth/refresh&lt;/code&gt; has to log in again
+(&lt;code&gt;POST /auth/login&lt;/code&gt;) once. See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#refresh-tokens-243"&gt;Refresh tokens&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; run migration 045 on the piler database and every tenant
+database, see &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#run-the-migrations"&gt;Run the migrations&lt;/a&gt;. It adds
+an index on the &lt;code&gt;uid&lt;/code&gt; column of the &lt;code&gt;email&lt;/code&gt; table, for the user page of the
+admin. piler works without it, slower with many users.&lt;/p&gt;
+&lt;h3&gt;Security&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Security fix in the SAML login, details on 12 January 2027. Without
+  SAML set up the SAML pages answer 404.&lt;/li&gt;
+&lt;li&gt;SAML: a &lt;code&gt;groups&lt;/code&gt; attribute with a single value was ignored, only a user
+  in two or more groups got their groups. Now every value counts: a user
+  whose identity provider sends exactly one group gets that group's role
+  (&lt;code&gt;ADMIN_GROUP&lt;/code&gt;, &lt;code&gt;AUDITOR_GROUP&lt;/code&gt;, ...) and mailboxes at their next login.
+  Check which users the identity provider puts in the role groups.&lt;/li&gt;
+&lt;li&gt;Session fixation (CWE-384): piler-ui kept the session ID the browser
+  had before the login, so an ID planted in a user's browser became a
+  signed-in session after their login. Every login now gets a new session
+  ID and the old one is deleted: local, LDAP, IMAP, POP3, Azure, Google,
+  OAuth2, SAML2, external JWT and passkey logins, and the TOTP step.
+  piler-ui also no longer accepts a session ID it didn't issue. The
+  session ID is no longer replaced every 30 minutes.&lt;/li&gt;
+&lt;li&gt;Cross-site request forgery: the CSRF check of the web UI also took the
+  &lt;code&gt;csrf_token&lt;/code&gt; cookie as the token, which the browser sends by itself, so a
+  page on a sibling subdomain (another tenant's host name, for example)
+  could submit a form that changed a signed-in user's settings. A
+  state-changing request with a web session now needs the &lt;code&gt;X-Csrf-Token&lt;/code&gt;
+  header. Scripts that use an API token aren't affected.&lt;/li&gt;
+&lt;li&gt;Another site could sign a visitor in to the attacker's piler account:
+  by posting the login form with the attacker's credentials, or by sending
+  the visitor to the Google, Azure or OAuth2 login's return address with a
+  code of the attacker's account. It could also log a user out with a link
+  to &lt;code&gt;/logout&lt;/code&gt;. The login, TOTP and passkey login now refuse a request that
+  a browser marks as coming from another site, and the OAuth2 logins check
+  their &lt;code&gt;state&lt;/code&gt;. A logout link on another site (a portal's, for example)
+  now opens a page where the user confirms the logout.&lt;/li&gt;
+&lt;li&gt;Security fix in the EAM login, details on 12 January 2027. Needs EAM
+  0.2.0.&lt;/li&gt;
+&lt;li&gt;Refresh tokens weren't revoked: the refresh token of a token login
+  (&lt;code&gt;POST /auth/login&lt;/code&gt;, valid for 7 days) got new access tokens from
+  &lt;code&gt;/auth/refresh&lt;/code&gt; with the role and mailboxes of the login, also after the
+  user was removed, their password, role or address changed, or they
+  enabled two-factor authentication. &lt;code&gt;/auth/refresh&lt;/code&gt; now reads the user
+  again: in these cases it answers 401 and deletes the refresh session,
+  otherwise the new access token has the user's current role and
+  mailboxes.&lt;/li&gt;
+&lt;li&gt;Password guessing wasn't limited: the logins took about 150 passwords
+  a second from one client, and Turnstile was checked only by the login
+  form, not by &lt;code&gt;POST /auth/login&lt;/code&gt;. piler-ui now counts the failed logins
+  in Redis and refuses further logins for 15 minutes (429) after 10
+  failures of an account from one address, 50 from one address, or 100
+  of an account from anywhere. A successful login clears the count of the
+  account from that address, and from an address the user logged in from
+  in the last 30 days only the first limit applies: others' failures
+  don't lock users out of the places they log in from. A login no login
+  method could decide (every login server down) doesn't count.
+  Check that the reverse proxy passes the
+  client's address and is in &lt;code&gt;TRUSTED_PROXIES&lt;/code&gt;: otherwise every client
+  has the proxy's address and shares its limit. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/reverse-proxy/#limiting-the-logins"&gt;Limiting the logins&lt;/a&gt;, also for
+  optional nginx and Traefik limits.&lt;/li&gt;
+&lt;li&gt;LDAP login: the typed username went unescaped into the LDAP search
+  filters. A user could write a username that still found their own entry
+  but made the search of their extra addresses return every group: they
+  logged in with their own password and could read the mail of every
+  distribution list. The username is now escaped, and the session's
+  address is the one in the directory.&lt;/li&gt;
+&lt;li&gt;Stored cross-site scripting through the branding: the tenant logo and
+  favicon were served with the type the upload named, so an HTML page or
+  a script uploaded as the logo ran on piler's host name for everyone who
+  opened the login page, and the footer links took &lt;code&gt;javascript:&lt;/code&gt; URLs.
+  piler-ui now takes the type of an uploaded logo or favicon from its
+  content and accepts only PNG, JPEG, GIF, WebP, ICO and SVG images; it
+  serves them with that type, &lt;code&gt;nosniff&lt;/code&gt; and a sandbox CSP. A logo or
+  favicon URL must be https, the support, terms and privacy links http or
+  https. A stored logo or favicon that isn't such an image, or a URL that
+  isn't https, shows the default image: upload the image again or set an
+  https URL. Saving the branding page doesn't check the values it already
+  had.&lt;/li&gt;
+&lt;li&gt;Teams and Slack archive: a user could read the Teams chats they aren't
+  in. The thread view (&lt;code&gt;/api/v1/teams/thread/{id}&lt;/code&gt;) checked no access, and
+  the chat view put the chat id of the URL into the Manticore query
+  unescaped and checked the members of one message only. Every access
+  check of the Teams and Slack messages matched the user's address as a
+  substring of the participant list, so &lt;code&gt;e@example.com&lt;/code&gt; counted as a
+  participant of &lt;code&gt;jane@example.com&lt;/code&gt;'s chats and private channels. The
+  thread is now checked like the search, the chat id must look like a
+  Teams chat id, and the participants are compared as whole addresses,
+  with all the user's addresses.&lt;/li&gt;
+&lt;li&gt;Teams and Slack archive: the messages of a private or shared Teams
+  channel were stored as public, open to every user of the tenant, and so
+  were the messages of a private Slack channel, DM or group DM whose
+  members the collector couldn't read. The Teams collector now stores the
+  members of a private or shared channel as its participants. A private
+  channel, chat or conversation whose members can't be read is archived
+  for the auditors only (an error in the collector's log). Only a standard
+  Teams channel and a public Slack channel are open to every user. The channel and user filters of
+  the Teams and Slack search list a private channel, and the people of a
+  chat, only to its members.&lt;/li&gt;
+&lt;li&gt;An auditor limited to some categories (a &lt;code&gt;category_user&lt;/code&gt; row) could open,
+  download and export any message by its id, as only the search applied
+  the categories. The access check of the messages applies them too.&lt;/li&gt;
+&lt;li&gt;A tenant admin could read the anomalies (folder names, messages) of
+  another tenant's import job by its id, through the job's errors page.&lt;/li&gt;
+&lt;li&gt;The email category counts of the whole tenant
+  (&lt;code&gt;/api/v1/insights/categories/stats&lt;/code&gt;, on the admin dashboard) are for
+  the admins and the auditors only, not for every user.&lt;/li&gt;
+&lt;li&gt;eDiscovery: the Bates prefix of an export wasn't checked, so an auditor
+  could write the export outside the tenant's directory, and deleting that
+  export removed the directory it was in, other tenants' exports too. The
+  prefix must now be 1-32 letters, digits, underscores or hyphens, and
+  deleting an export removes only its own directory.&lt;/li&gt;
+&lt;li&gt;The search highlight of the message preview turned HTML-escaped text of
+  an email back into HTML, after the sanitizer. The matches are now built
+  as text.&lt;/li&gt;
+&lt;li&gt;The preview of a Teams or Slack attachment is shown inline only if the
+  file really is a JPEG, PNG, GIF, WebP or BMP image, never SVG or HTML,
+  whatever its name or stored type. Every other attachment is a download.&lt;/li&gt;
+&lt;li&gt;The advanced search fields (subject, body, from, to, attachment type)
+  are cleaned like the search box, so search syntax in them can't change
+  the access filter. A quote in a date or a label no longer makes a search
+  fail.&lt;/li&gt;
+&lt;li&gt;The GDPR erasure certificate escapes the requester's name and the
+  addresses, and is shown with its styling again.&lt;/li&gt;
+&lt;li&gt;The Teams and Slack collectors keep every part of an attachment's
+  storage path inside the attachment directory, and don't write through a
+  symbolic link.&lt;/li&gt;
+&lt;li&gt;An export is downloaded or removed only if it's the user's export in
+  this tenant. A user with the same address in another tenant can't reach
+  it.&lt;/li&gt;
+&lt;li&gt;The attachment download's file name can't add parameters to its
+  &lt;code&gt;Content-Disposition&lt;/code&gt; header, and a name with spaces downloads with its
+  spaces.&lt;/li&gt;
+&lt;li&gt;Go 1.27.5 and newer golang.org/x/net, golang.org/x/crypto, brotli,
+  crewjam/saml and goxmldsig, which fix denial-of-service bugs in the
+  HTTP, multipart and JSON handling and a SAML &lt;code&gt;NameID&lt;/code&gt; check.&lt;/li&gt;
+&lt;li&gt;deb/rpm: &lt;code&gt;pilerimport&lt;/code&gt;, &lt;code&gt;purge&lt;/code&gt; and &lt;code&gt;reindex&lt;/code&gt; are setuid piler, and any
+  local user could run them. &lt;code&gt;reindex&lt;/code&gt; took its settings from the
+  caller's environment, so a local user could send the decrypted archive
+  to their own server. They run only for root, piler and the piler group
+  now (mode 6750). Run setuid, &lt;code&gt;reindex&lt;/code&gt; reads its settings from
+  &lt;code&gt;/var/piler/.env&lt;/code&gt; only, &lt;code&gt;pilerimport&lt;/code&gt; refuses &lt;code&gt;-remove&lt;/code&gt; and &lt;code&gt;purge&lt;/code&gt;
+  refuses &lt;code&gt;-restore-id&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;rpm: the install script no longer changes owners and modes by path in
+  &lt;code&gt;/var/piler&lt;/code&gt;, which the piler user owns. A link planted there could
+  have given piler root at the next upgrade. The installer and the backup
+  restore don't follow links in piler's directories either.&lt;/li&gt;
+&lt;li&gt;The piler daemon reads a queued email and its envelope file only if it's
+  a regular file, not through a symbolic link, and a FIFO doesn't block a
+  worker. Such a file is removed, not moved to the error directory.&lt;/li&gt;
+&lt;li&gt;The Manticore configuration of the deb and rpm packages listens on
+  &lt;code&gt;127.0.0.1&lt;/code&gt;. It listened on every interface, and Manticore has no
+  authentication.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;pilerimport -mbox&lt;/code&gt; stops at a read error (a line over 10 MB) instead of
+  looping on it.&lt;/li&gt;
+&lt;li&gt;MCP: one request to &lt;code&gt;/mcp&lt;/code&gt; could carry thousands of tool calls (a
+  JSON-RPC batch of an older protocol version), which ran at once and were
+  counted by the rate limit as one request. Their audit entries could
+  overflow piler-ui's audit queue, so the node's audit entries of that
+  moment were lost, also those of the reads in the same request. &lt;code&gt;/mcp&lt;/code&gt;
+  now refuses a batch (400) and an encoded request body (415). MCP
+  clients send one request at a time and aren't affected.&lt;/li&gt;
+&lt;li&gt;The text of an attachment is read from Tika up to 16 MB: a small
+  document that expands to a huge text no longer fills the memory of the
+  piler daemon or of piler-ui (MCP's attachment text). The start of the
+  text is indexed as before.&lt;/li&gt;
+&lt;li&gt;piler-ui no longer sends internal error texts to the client. A failed
+  request (500 or 502) used to return the database, Manticore, Redis or
+  network error as it was, with internal addresses, ports and table names.
+  &lt;code&gt;/api/v1/llm/ping&lt;/code&gt; and &lt;code&gt;/api/v1/llm/models&lt;/code&gt; did it for any user, and MCP
+  did it for an auditor's read while Redis was down. The client now gets
+  &lt;code&gt;internal server error, reference &amp;lt;ref&amp;gt;&lt;/code&gt;. The error itself is logged by
+  piler-ui under that reference: search the log for it. Texts written for
+  the user stay, such as "approve it again" or "retry shortly".&lt;/li&gt;
+&lt;li&gt;The pages of the Outlook add-in no longer show the piler version in the
+  links of their files: anyone could read the exact version of an
+  installation without signing in.&lt;/li&gt;
+&lt;li&gt;LDAP, IMAP and POP3 server certificates weren't verified, and there was
+  no setting to turn the check on: anyone on the network path could read
+  the LDAP bind password, the password of every user signing in, and the
+  mailbox passwords of the IMAP import jobs. An import job of type &lt;code&gt;imap&lt;/code&gt;
+  logged in without encryption, though its connection test used STARTTLS.
+  piler now verifies the certificate and the host name, with the system
+  CAs or the new &lt;code&gt;*_TLS_CA_FILE&lt;/code&gt; settings, and an &lt;code&gt;imap&lt;/code&gt; job uses STARTTLS.&lt;/li&gt;
+&lt;li&gt;The IMAP login, the import page's connection test, the restore over IMAP
+  and the POP3 login required TLS 1.3, the import jobs TLS 1.2: a TLS
+  1.2-only server (Exchange 2016/2019) failed the test while its job
+  worked. TLS 1.2 is the minimum for all of them.&lt;/li&gt;
+&lt;li&gt;An auditor limited to some categories got all of them when the lookup
+  of the categories failed (a database error), and a long list of
+  categories was cut, so its last id could be another category. Every id
+  is read now, and a failed lookup refuses the login.&lt;/li&gt;
+&lt;li&gt;The message window of the Outlook add-in showed the email's HTML with
+  the sender's styles, forms and meta tags (no scripts ran): an email could
+  fake the window's content. The HTML is cleaned as in the search view.&lt;/li&gt;
+&lt;li&gt;Docker: the shell tools (&lt;code&gt;sync_tables_from_master.sh&lt;/code&gt;, &lt;code&gt;import.sh&lt;/code&gt;,
+  &lt;code&gt;create-tenant.sh&lt;/code&gt;, ...) ignored &lt;code&gt;MYSQL_USE_TLS&lt;/code&gt;, &lt;code&gt;MYSQL_TLS_CA_CERT&lt;/code&gt; and
+  &lt;code&gt;MYSQL_TLS_SKIP_VERIFY&lt;/code&gt;; the entrypoint writes them into &lt;code&gt;.my.cnf&lt;/code&gt; now.
+  It no longer writes &lt;code&gt;.my.cnf&lt;/code&gt; and &lt;code&gt;.my.cnf-root&lt;/code&gt; through a link planted
+  in &lt;code&gt;/etc/piler&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;The timestamp (TSA) check no longer runs through a shell. Skeletons and
+  attachments are written to the store through a new temporary file and a
+  rename, and piler-deliver and the exports create their files without
+  following a link.&lt;/li&gt;
+&lt;li&gt;The Smart Insights scanner refuses a &lt;code&gt;-tenant&lt;/code&gt; that isn't a tenant id.&lt;/li&gt;
+&lt;li&gt;An Exchange journal email was indexed with its journal report, the Bcc
+  recipients included: a user who got the email found it by a word of a
+  Bcc address that only the report names, while every view showed the
+  email without the report. The report's recipient lines are left out of
+  the index now, and the journaled email's own text, which wasn't
+  searchable, is indexed. Archived journal emails keep the old index text
+  until &lt;code&gt;reindex&lt;/code&gt; (see &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/reindex/"&gt;Reindex&lt;/a&gt;). The auditors read the
+  report on the message view, see
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/m365-journaling/#the-journal-report"&gt;The journal report&lt;/a&gt;. An HTML
+  report, or the HTML part of one, is filtered the same way. An email
+  that only claims to be a journal email (any sender can write the
+  header) keeps its text in the index: only the addresses of its
+  &lt;code&gt;To:&lt;/code&gt;, &lt;code&gt;Cc:&lt;/code&gt; and &lt;code&gt;Bcc:&lt;/code&gt; lines, and a short name before them, are left
+  out. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/m365-journaling/#journal-reports-from-other-senders"&gt;Journal reports from other senders&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The export permission of a profile was never checked: a restricted
+  auditor, who can't open a message without a profile, still exported the
+  whole archive of the tenant from the search, and a profile without the
+  export permission didn't stop a user or an auditor either. The export of
+  the search results (ZIP, MBOX, e-invoices), every eDiscovery route
+  (create, list, download, cancel, delete) and the Teams and Slack CSV
+  exports now need it (403). The Teams and Slack search, threads and
+  conversations need the view permission, their attachments the download
+  permission, as emails do. A failed lookup of the profile refuses the
+  login; it used to give the role's permissions.&lt;/li&gt;
+&lt;li&gt;The Traefik front end of the Docker setup (piler-examples, v2
+  single-node and multinode &lt;code&gt;traefik-dynamic.yaml&lt;/code&gt;) offers TLS 1.2 and 1.3
+  only, in TLS 1.2 without the old CBC ciphers, and sends HSTS (one year).
+  On a single node &lt;code&gt;git pull&lt;/code&gt; piler-examples (Traefik reloads the file); on
+  the multinode master add the &lt;code&gt;hsts&lt;/code&gt; middleware, its line in each of your
+  routers, and the &lt;code&gt;tls&lt;/code&gt; block to your &lt;code&gt;traefik-dynamic.yaml&lt;/code&gt;. The native installer's self-signed setup had a Traefik
+  config that didn't load: it now works, with TLS 1.3 only like the Let's
+  Encrypt one.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Added&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;piler can connect to a Redis with a password and TLS: &lt;code&gt;REDIS_PASSWORD&lt;/code&gt;,
+  &lt;code&gt;REDIS_USERNAME&lt;/code&gt;, &lt;code&gt;REDIS_USE_TLS&lt;/code&gt;, &lt;code&gt;REDIS_TLS_CA_CERT&lt;/code&gt; and
+  &lt;code&gt;REDIS_TLS_SKIP_VERIFY&lt;/code&gt;, for piler-ui, the piler daemon and s3uploader.
+  A Redis on another node needs them, see
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/security/#internal-services"&gt;Internal services&lt;/a&gt;. Nothing changes
+  without them. &lt;code&gt;install.sh&lt;/code&gt; gives the Redis of a new installation a
+  random password and keeps it on the loopback address.&lt;/li&gt;
+&lt;li&gt;Tamper-evident audit log through the SIEM. Every audit entry gets a
+  number per tenant (&lt;code&gt;seq&lt;/code&gt;), in the audit table, on the audit page, in its
+  exports and in the SIEM event: a missing number is a deleted or lost
+  entry. MariaDB only. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/siem/#tamper-evident-audit-log-243"&gt;Tamper-evident audit log&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;piler-ui on the master checks every hour that no numbered entry is
+  missing in the archive, and sends an &lt;code&gt;audit_heartbeat&lt;/code&gt; event per tenant
+  to the SIEM with the last number and the result. &lt;code&gt;SIEM_HEARTBEAT_INTERVAL&lt;/code&gt;
+  sets the interval (default &lt;code&gt;1h&lt;/code&gt;, at least &lt;code&gt;1m&lt;/code&gt;, &lt;code&gt;0&lt;/code&gt;: none). See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/siem/#the-siem-rule"&gt;The SIEM rule&lt;/a&gt; for the gap rule in the SIEM.&lt;/li&gt;
+&lt;li&gt;The SIEM export no longer loses events in an outage or at a restart:
+  the events not sent go to a spool file per process in &lt;code&gt;SIEM_SPOOL_DIR&lt;/code&gt;
+  (default &lt;code&gt;/var/piler/siem-spool&lt;/code&gt;, up to &lt;code&gt;SIEM_SPOOL_MAX_MB&lt;/code&gt;, default 256)
+  and are sent in order when the SIEM is back. Events the SIEM refuses
+  (HTTP 400, 413, 422) are moved to &lt;code&gt;refused-*.jsonl&lt;/code&gt; there after
+  &lt;code&gt;SIEM_RETRY_MAX_ATTEMPTS&lt;/code&gt;: check them. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/siem/#refused-events"&gt;Refused events&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Metrics: &lt;code&gt;piler_audit_entries_missing&lt;/code&gt;, &lt;code&gt;piler_audit_check_failed&lt;/code&gt;,
+  &lt;code&gt;piler_audit_last_seq&lt;/code&gt;, &lt;code&gt;piler_audit_check_last_success_timestamp_seconds&lt;/code&gt;,
+  &lt;code&gt;piler_audit_events_dropped&lt;/code&gt;, &lt;code&gt;piler_audit_write_failures&lt;/code&gt;,
+  &lt;code&gt;piler_audit_events_unnumbered&lt;/code&gt;, &lt;code&gt;piler_siem_events_sent&lt;/code&gt;,
+  &lt;code&gt;piler_siem_events_dropped&lt;/code&gt;, &lt;code&gt;piler_siem_events_pending&lt;/code&gt;,
+  &lt;code&gt;piler_siem_refusals_stalled&lt;/code&gt;, &lt;code&gt;piler_siem_spool_files_unreadable&lt;/code&gt;. The
+  alert rules are in &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/siem/#metrics"&gt;Metrics&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;After a restore of MariaDB from an older backup, the audit check fails
+  and its error gives the statement that sets the counter and the start of
+  the check (&lt;code&gt;check_from&lt;/code&gt;). See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/siem/#after-a-restore-of-mariadb"&gt;After a restore of MariaDB&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;The exclusion and retention rules on an attachment's name, type or size
+  match the attachments of an email forwarded inline, a bounce's returned
+  email and a journaled email too: a PDF forwarded inline got the default
+  retention, not that of a rule for PDFs. An exclusion rule may now
+  exclude more emails. See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/retention/#retention-rules"&gt;Retention rules&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;An email forwarded inline (without a file name), a bounce's returned
+  email and an Exchange journal's journaled email are indexed, with their
+  attachments' text: they were skipped, so their text was in no search and
+  the body rules didn't see it. An email attached by name (&lt;code&gt;.eml&lt;/code&gt;) is read
+  too. Archived emails get it with &lt;code&gt;reindex&lt;/code&gt; (see &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/reindex/"&gt;Reindex&lt;/a&gt;).
+  Their parts count towards &lt;code&gt;MIME_MAX_PARTS&lt;/code&gt; and &lt;code&gt;MIME_MAX_DEPTH&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;piler-ui writes its queued audit entries and spools its SIEM events when
+  it stops: every prefork process now stops in order instead of being
+  killed. Open requests get 3 seconds to finish.&lt;/li&gt;
+&lt;li&gt;ML phishing detection (scanner 1.4.3): the model scores 26 features
+  computed by the scanner itself, without the SPF, DKIM and DMARC results
+  (any sender writes &lt;code&gt;Authentication-Results&lt;/code&gt;). &lt;code&gt;ML_PHISHING_THRESHOLD&lt;/code&gt;
+  defaults to 0.9 (was 0.5, which flagged 3.6% of legitimate mail), and
+  the installer writes &lt;code&gt;ML_PHISHING_ENABLED=false&lt;/code&gt;, the default; an
+  existing env file keeps its value. A custom model has to be trained
+  again, see the &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/"&gt;Scanner changelog&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Saved searches: a search saved in 2.4.2 in its old form is rewritten
+  when the list loads, merged into its copy if both exist. A saved filter
+  this version doesn't know (an attachment kind, a year out of range) is
+  left out when the search loads, instead of a 400 every time, and named
+  in the &lt;code&gt;dropped_facets&lt;/code&gt; field of the answer; the drawer shows it. The
+  semantic search toggle is no longer part of a saved search.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Fixed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;The admin's DLP violations list didn't load (500): its query read a
+  column the table doesn't have. A wrong &lt;code&gt;limit&lt;/code&gt;, &lt;code&gt;offset&lt;/code&gt; or &lt;code&gt;severity&lt;/code&gt;
+  answers 400 now.&lt;/li&gt;
+&lt;li&gt;A missing group, user or retention rule answered 500 instead of 404. A
+  user who isn't in a Slack conversation or thread got 500 instead of 403
+  when opening it. A request with a body that can't be read (search, tags,
+  notes, audit search, download, removal, restore) got 500 instead of 400.&lt;/li&gt;
+&lt;li&gt;The admin couldn't open the page of a user without an email address
+  (500).&lt;/li&gt;
+&lt;li&gt;The token login (&lt;code&gt;POST /auth/login&lt;/code&gt;) answered a body it couldn't read
+  with 500, now with 400.&lt;/li&gt;
+&lt;li&gt;Google, Azure and OAuth2 login: a code the provider wouldn't redeem
+  (expired after about a minute, or already used) answered 500 and was
+  logged as a server error. Such a login, one cancelled at the provider
+  and a callback without a code now go back to the login page, and so
+  does a login the provider refused for its setup (consent missing, MFA
+  required by policy, a wrong client secret): that one is logged as an
+  error with the provider's reason. The provider down is 502.&lt;/li&gt;
+&lt;li&gt;Slack conversations: a page of messages hidden from the user ended the
+  paging, pages could repeat messages, and the message count included the
+  hidden ones. The pages and the count are of the messages the user may
+  see now. Scrolling past the 1000th message failed, and a thread showed
+  its first 20 messages only.&lt;/li&gt;
+&lt;li&gt;A branding change showed on some page loads only, for up to 24 hours:
+  every piler-ui process kept the branding for 24 hours. It's kept for 30
+  seconds now.&lt;/li&gt;
+&lt;li&gt;piler embedded in a frame of another site (a different domain, not a
+  subdomain of the same one) couldn't save anything: the browser didn't
+  store the &lt;code&gt;csrf_token&lt;/code&gt; cookie there, and the requests got 403. The cookie
+  now has the same &lt;code&gt;SameSite=None&lt;/code&gt; setting as the session cookie.&lt;/li&gt;
+&lt;li&gt;On phones and tablets, auditors have an icon in the top bar for the
+  audit page, and on the audit page one back to the archive: the links
+  were in the toolbar that's hidden on small screens. The action icons of
+  the search page stay in one line on phones.&lt;/li&gt;
+&lt;li&gt;RFC 3161 timestamps: &lt;code&gt;sign&lt;/code&gt; failed in the piler-ee image, which has no
+  &lt;code&gt;openssl&lt;/code&gt;, and exited 0, so no email got a timestamp. The request and
+  the check of the reply are done in Go now. The check is as strict as
+  &lt;code&gt;openssl ts -verify&lt;/code&gt;: the TSA certificate's chain to
+  &lt;code&gt;TSA_PUBLIC_KEY_FILE&lt;/code&gt; is checked at the time of the timestamp (a TSA
+  certificate expired since doesn't void old timestamps), there is no
+  revocation check, and a chain with SHA-1 signed certificates is
+  refused. &lt;code&gt;sign&lt;/code&gt; exits 1 on a failure.&lt;/li&gt;
+&lt;li&gt;A retention or exclusion rule with the same conditions as another one
+  answered 500, now 409 with a message.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>[Security] piler-ee 2.3.4</title>
       <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#234-2026-12-18</link>
       <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#234-2026-12-18</guid>

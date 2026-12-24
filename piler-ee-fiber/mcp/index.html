@@ -510,6 +510,9 @@ by <code>tool</code> and <code>result</code> (<code>ok</code> or <code>error</co
   text at <code>MCP_MAX_ATTACHMENT_CHARS</code>; the rest comes with the next call.</li>
 <li>Only the first 1000 hits of a search can be paged: narrow it with the
   dates, or sort oldest.</li>
+<li>One JSON-RPC request per HTTP request: a batch (an array of requests,
+  dropped from MCP in protocol version 2025-06-18) is refused with 400, a
+  compressed request body (<code>Content-Encoding</code>) with 415.</li>
 </ul>
 
 
