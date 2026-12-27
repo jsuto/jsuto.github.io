@@ -268,6 +268,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#1113-2026-12-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1.13 - 2026-12-27
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.1.13 - 2026-12-27">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1112-2026-12-17" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -336,7 +375,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -358,7 +397,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#security" class="md-nav__link">
+  <a href="#security_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -397,7 +436,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_1" class="md-nav__link">
+  <a href="#security_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -464,7 +503,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_2" class="md-nav__link">
+  <a href="#security_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -570,7 +609,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#security_3" class="md-nav__link">
+  <a href="#security_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -676,6 +715,23 @@ independently of the main application, see the
 <a href="../changelog/">Piler Enterprise changelog</a>.</p>
 <p>Packages (deb, rpm) and Docker images (<code>sutoj/piler-smtp</code>) are on the
 <a href="https://github.com/jsuto/piler-smtp/releases">releases page</a>.</p>
+<h2 id="1113-2026-12-27">1.1.13 - 2026-12-27<a class="headerlink" href="#1113-2026-12-27" title="Permanent link">#</a></h2>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
+<ul>
+<li><code>/etc/piler/license.pub</code> is not needed any more. The file and the <code>-k</code>
+  option are ignored, so existing installations, compose files and command
+  lines keep working. The Docker image starts without the file too.</li>
+<li>A license without an expiry date is refused at startup. Before, piler-smtp
+  started with it, but refused every connection as expired.</li>
+</ul>
+<h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>The public keys of the license are built in.</strong> piler-smtp read the key
+  from <code>/etc/piler/license.pub</code>, where anyone who could write the file could
+  put a key of their own. Now a current and a standby key are built in, and a
+  license signed with either is accepted, so the signing key can be replaced
+  without a new file on every host.</li>
+</ul>
 <h2 id="1112-2026-12-17">1.1.12 - 2026-12-17<a class="headerlink" href="#1112-2026-12-17" title="Permanent link">#</a></h2>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>
@@ -710,7 +766,7 @@ independently of the main application, see the
   can read.</li>
 </ul>
 <h2 id="1110-2026-11-17">1.1.10 - 2026-11-17<a class="headerlink" href="#1110-2026-11-17" title="Permanent link">#</a></h2>
-<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">#</a></h3>
 <ul>
 <li><strong><code>smtp_access_list</code> is on by default.</strong> The default <code>piler.conf</code> and the
   Docker image set <code>smtp_access_list=1</code>: only the clients listed in
@@ -751,7 +807,7 @@ independently of the main application, see the
   closed. A client that didn't get <code>250</code> for its last email retries it.</li>
 <li>The tenant probes (<code>Invalid tenant</code>) are logged with the client address.</li>
 </ul>
-<h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
+<h3 id="security_1">Security<a class="headerlink" href="#security_1" title="Permanent link">#</a></h3>
 <ul>
 <li>The memory limit <code>max_smtp_memory</code> also covers the DATA buffer and the
   session's read buffer, not only BDAT. A client can't use up the memory of
@@ -780,7 +836,7 @@ independently of the main application, see the
   leaves its tenant on the transaction.</li>
 </ul>
 <h2 id="119-2026-11-07">1.1.9 - 2026-11-07<a class="headerlink" href="#119-2026-11-07" title="Permanent link">#</a></h2>
-<h3 id="security_1">Security<a class="headerlink" href="#security_1" title="Permanent link">#</a></h3>
+<h3 id="security_2">Security<a class="headerlink" href="#security_2" title="Permanent link">#</a></h3>
 <ul>
 <li>A client that stops in the middle of the TLS handshake no longer blocks
   the other connections. <code>smtp_greet_timeout</code> limits how long the handshake
@@ -829,7 +885,7 @@ independently of the main application, see the
   connections from everywhere, although every connection was refused.</li>
 </ul>
 <h2 id="117-2026-10-18">1.1.7 - 2026-10-18<a class="headerlink" href="#117-2026-10-18" title="Permanent link">#</a></h2>
-<h3 id="security_2">Security<a class="headerlink" href="#security_2" title="Permanent link">#</a></h3>
+<h3 id="security_3">Security<a class="headerlink" href="#security_3" title="Permanent link">#</a></h3>
 <ul>
 <li>Improved verification of the licensed hostname.</li>
 </ul>
@@ -865,7 +921,7 @@ independently of the main application, see the
   <a href="../envelope-recipients/">Envelope recipients</a>. Needs Piler Enterprise
   2.2.4 or later.</li>
 </ul>
-<h3 id="security_3">Security<a class="headerlink" href="#security_3" title="Permanent link">#</a></h3>
+<h3 id="security_4">Security<a class="headerlink" href="#security_4" title="Permanent link">#</a></h3>
 <ul>
 <li>Hardened the SMTP input handling: limits on lines without a line ending,
   correct handling of BDAT chunks (with <code>enable_chunking=1</code>), bare LF line

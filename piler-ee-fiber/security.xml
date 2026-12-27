@@ -6,6 +6,28 @@
     <description>Releases of piler-ee, piler-smtp and the Scanner with security fixes</description>
     <atom:link href="https://docs.mailpiler.com/piler-ee-fiber/security.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>[Security] piler-smtp 1.1.13</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1113-2026-12-27</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1113-2026-12-27</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;h3&gt;Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;/etc/piler/license.pub&lt;/code&gt; is not needed any more. The file and the &lt;code&gt;-k&lt;/code&gt;
+  option are ignored, so existing installations, compose files and command
+  lines keep working. The Docker image starts without the file too.&lt;/li&gt;
+&lt;li&gt;A license without an expiry date is refused at startup. Before, piler-smtp
+  started with it, but refused every connection as expired.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Security&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;The public keys of the license are built in.&lt;/strong&gt; piler-smtp read the key
+  from &lt;code&gt;/etc/piler/license.pub&lt;/code&gt;, where anyone who could write the file could
+  put a key of their own. Now a current and a standby key are built in, and a
+  license signed with either is accepted, so the signing key can be replaced
+  without a new file on every host.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>[Security] piler-ee 2.4.3</title>
       <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#243-2026-12-24</link>
       <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#243-2026-12-24</guid>
