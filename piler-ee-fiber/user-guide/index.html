@@ -439,6 +439,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#preview-attachments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preview attachments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#restore-messages" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -724,6 +735,33 @@ to download the message as a PDF file.</p>
 <p>It's also possible to download the search results from the current page as a zip file. To do so, select some or all messages
 in the upper search results window, then click on the download icon.</p>
 <p><img alt="" src="../images/download-messages.png" /></p>
+<h2 id="preview-attachments">Preview attachments<a class="headerlink" href="#preview-attachments" title="Permanent link">#</a></h2>
+<p>From 2.4.4 a PDF, image (PNG, JPEG, GIF, WebP, BMP) or plain text
+attachment can be opened in the browser: click the eye icon next to its
+name in the message pane. A PDF is shown page by page, with buttons to
+turn the pages and to zoom.</p>
+<p>With the Office preview set up (<code>GOTENBERG_OFFICE_ADDR</code>, see
+<a href="../fiber-ui-config-options/#gotenberg_office_addr">Office documents</a>),
+Word, Excel, PowerPoint and OpenDocument attachments (docx, xlsx, pptx,
+odt, ods, odp) are converted to a PDF on the
+server and shown the same way. The first preview of a large document may
+take some seconds; the converted PDF is kept for a while, the next
+preview is quick.</p>
+<p>The preview is there for whoever may download the attachment: it needs
+the download permission of your role or profile, and the download
+feature (<code>download</code> in <code>DISABLED_FEATURES_USER</code> or
+<code>DISABLED_FEATURES_AUDITOR</code> turns the preview off too).
+<code>attachment_preview</code> turns only the preview off, see the
+<a href="../fiber-ui-config-options/#disabled_features_user">keys</a>.</p>
+<p>Not previewed: other kinds of attachments (SVG and HTML files, attached
+emails, Office documents without the Office preview, macro-enabled
+documents such as docm, the legacy binary formats doc, xls and ppt, RTF,
+documents with an embedded document (altChunk) or a part in UTF-16),
+attachments larger than
+<code>ATTACHMENT_PREVIEW_MAX_SIZE</code> (25 MiB), and Office documents larger than
+<code>ATTACHMENT_PREVIEW_OFFICE_MAX_SIZE</code> (20 MiB). The kind is decided by the
+content of the file, not by its name. Every preview is in the audit log
+(action <code>attachment_preview</code>).</p>
 <h2 id="restore-messages">Restore messages<a class="headerlink" href="#restore-messages" title="Permanent link">#</a></h2>
 <p>You may restore a single message by clicking the message, and then on the restore button or link in the preview pane.
 The message is restored to your mailbox.</p>

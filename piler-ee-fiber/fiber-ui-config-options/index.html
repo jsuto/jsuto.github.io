@@ -1742,6 +1742,83 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#attachment_preview_max_size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ATTACHMENT_PREVIEW_MAX_SIZE
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gotenberg_office_addr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GOTENBERG_OFFICE_ADDR
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attachment_preview_office_max_size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ATTACHMENT_PREVIEW_OFFICE_MAX_SIZE
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attachment_preview_concurrency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ATTACHMENT_PREVIEW_CONCURRENCY
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attachment_preview_cache_size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ATTACHMENT_PREVIEW_CACHE_SIZE
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attachment_preview_cache_max_object_size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ATTACHMENT_PREVIEW_CACHE_MAX_OBJECT_SIZE
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attachment_preview_cache_ttl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ATTACHMENT_PREVIEW_CACHE_TTL
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#enable_export" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3733,6 +3810,140 @@ Gotenberg from reaching your internal services: start it with
 or put it on a network of its own with piler-ui.</p>
 <p>Example: GOTENBERG_ADDR=http://gotenberg:3000/forms/chromium/convert/html</p>
 <hr />
+<h3 id="attachment_preview_max_size">ATTACHMENT_PREVIEW_MAX_SIZE<a class="headerlink" href="#attachment_preview_max_size" title="Permanent link">#</a></h3>
+<p>Default value: <code>26214400</code> (25 MiB)</p>
+<p>Description: The largest attachment, in bytes, the <a href="../user-guide/#preview-attachments">attachment
+preview</a> shows (from 2.4.4). A larger
+one is only listed (and downloaded, if the role may download).</p>
+<p>Example: ATTACHMENT_PREVIEW_MAX_SIZE=10485760</p>
+<hr />
+<h3 id="gotenberg_office_addr">GOTENBERG_OFFICE_ADDR<a class="headerlink" href="#gotenberg_office_addr" title="Permanent link">#</a></h3>
+<p>Default value: <code>""</code> (off)</p>
+<p>Description: The Office preview (from 2.4.4): Gotenberg's LibreOffice
+route, which converts an Office attachment (docx, xlsx, pptx, odt, ods,
+odp; not the legacy doc, xls and ppt, not RTF) to a PDF for the <a href="../user-guide/#preview-attachments">attachment
+preview</a>. The name's extension must
+match the content of the file; Gotenberg gets it as <code>document.&lt;ext&gt;</code>,
+never with the sender's name. Not converted: RTF, and an Office document
+that holds another document as an altChunk (LibreOffice follows the local
+file links of an RTF or HTML chunk). LibreOffice picks its import filter by
+the content, not the name, so the decompressed content of every document
+(embedded packages too) is checked: an altChunk or a DTD anywhere refuses
+it, and so does a document that can't be checked (a part in UTF-16 or
+UTF-32, duplicate entries, more than 128 MiB decompressed). Gotenberg gets
+a zip rebuilt from the checked entries, not the attachment itself, with
+every XML part declared UTF-8 (Office and LibreOffice write UTF-8); RTF and
+HTML parts inside a document are refused too. An Office file has its own
+size limit, <code>ATTACHMENT_PREVIEW_OFFICE_MAX_SIZE</code>, which may be larger than
+<code>ATTACHMENT_PREVIEW_MAX_SIZE</code>. The legacy
+binary formats (doc, xls, ppt) can't be checked so, and aren't converted.
+The user sees that there is no preview of the attachment, and can still
+download it; the log tells the reason.</p>
+<p>LibreOffice parses untrusted files and may follow links in them (a
+linked image, an OLE link, also to a local file of its container; with
+Gotenberg 8.40 the linked sheets and cell ranges of ods, the external
+references of xlsx and embedded document packages weren't followed, OLE2
+objects embedded in docx or odt weren't tested): run a
+Gotenberg of its own for it, not the one of <code>GOTENBERG_ADDR</code>, without
+volumes or secrets (its file system holds only the image's files, its
+environment no password or key), with LibreOffice's outbound fetches denied
+(<code>--libreoffice-deny-private-ips --libreoffice-deny-public-ips</code>, Gotenberg
+8.40 or later), on a Docker network without egress (<code>internal: true</code>)
+that only piler-ui reaches. piler-ui logs a warning when both settings
+point to the same Gotenberg. For example:</p>
+<pre><code class="language-yaml">services:
+  gotenberg-office:
+    image: gotenberg/gotenberg:8.40.0
+    command:
+      - gotenberg
+      - --chromium-disable-routes=true
+      - --libreoffice-deny-private-ips
+      - --libreoffice-deny-public-ips
+      - --api-timeout=35s
+    cap_drop: [ALL]
+    networks: [office]
+  piler-ui:
+    networks: [default, office]
+networks:
+  office:
+    internal: true
+</code></pre>
+<p>It's a global setting (not of a tenant). In a multinode setup set it on
+the master (the UI offers the Office preview) and on every worker (they
+convert their own emails).</p>
+<p>Example: GOTENBERG_OFFICE_ADDR=http://gotenberg-office:3000/forms/libreoffice/convert</p>
+<hr />
+<h3 id="attachment_preview_office_max_size">ATTACHMENT_PREVIEW_OFFICE_MAX_SIZE<a class="headerlink" href="#attachment_preview_office_max_size" title="Permanent link">#</a></h3>
+<p>Default value: <code>20971520</code> (20 MiB)</p>
+<p>Description: The largest Office attachment, in bytes, converted for the
+preview (from 2.4.4).</p>
+<hr />
+<h3 id="attachment_preview_concurrency">ATTACHMENT_PREVIEW_CONCURRENCY<a class="headerlink" href="#attachment_preview_concurrency" title="Permanent link">#</a></h3>
+<p>Default value: <code>2</code></p>
+<p>Description: The Office conversions running at a time on a node, all the
+piler-ui processes of it (from 2.4.4). A preview asked for while every
+slot is in use is answered with 503, and the UI asks to try again. The
+slots are counted in Redis.</p>
+<hr />
+<h3 id="attachment_preview_cache_size">ATTACHMENT_PREVIEW_CACHE_SIZE<a class="headerlink" href="#attachment_preview_cache_size" title="Permanent link">#</a></h3>
+<p>Default value: <code>67108864</code> (64 MiB)</p>
+<p>Description: The converted PDFs of the Office preview are cached in Redis
+(from 2.4.4): at most this many bytes in all, the least recently used
+goes first. <code>0</code> turns the cache off (every preview converts again).</p>
+<p><strong>Raise Redis's <code>maxmemory</code> by this much</strong> when you turn on the Office
+preview. Redis evicts any key when it's full (<code>allkeys-lru</code> in the
+piler-examples compose files), the web sessions too: a full Redis signs
+users out. For example, the piler-examples compose files run Valkey with
+<code>--maxmemory 128mb</code>: make it <code>192mb</code> for the default cache.</p>
+<p>The cache is shared by every piler-ui process of a node, and by the nodes
+that use the same Redis. A PDF is encrypted (AES-GCM, with a key derived
+from <code>piler.key</code>) before it goes to Redis, so a Redis dump (RDB, AOF)
+holds no readable attachment, and the key names don't tell which
+attachment is cached. A failed conversion is remembered for 10 minutes.</p>
+<p>The cache is per tenant: an entry belongs to one tenant and to one
+attachment content (its digest and file type). The same file in two
+tenants is converted and cached twice. Within a tenant, every user who
+may download the attachment gets the cached PDF, even when the file is
+in a different email; the access check comes before the cache.</p>
+<p>To look at the cache, use <code>redis-cli</code> (or <code>docker exec &lt;redis container&gt;
+valkey-cli</code>, plus <code>--user</code>, <code>-a</code> and <code>--tls</code> if your Redis needs them).
+The keys are:</p>
+<ul>
+<li><code>piler:attachment_preview:index</code>: a sorted set with one member per entry</li>
+<li><code>piler:attachment_preview:sizes</code>: a hash of the bytes each entry takes</li>
+<li><code>piler:attachment_preview:pdf:&lt;member&gt;</code>: one entry</li>
+</ul>
+<pre><code class="language-bash"># every entry and its size in bytes
+redis-cli HGETALL piler:attachment_preview:sizes
+
+# the size in all, which is checked against ATTACHMENT_PREVIEW_CACHE_SIZE
+redis-cli EVAL &quot;local s=0 for _,v in ipairs(redis.call('HVALS',KEYS[1])) do s=s+tonumber(v) end return s&quot; 1 piler:attachment_preview:sizes
+
+# the entries by last use, in Unix milliseconds (a failed conversion's score is set so that
+# it expires 10 minutes after the failure)
+redis-cli ZRANGE piler:attachment_preview:index 0 -1 WITHSCORES
+
+# what one entry takes in Redis with the overhead, and its TTL in seconds (reset at every preview)
+redis-cli MEMORY USAGE piler:attachment_preview:pdf:&lt;member&gt;
+redis-cli TTL piler:attachment_preview:pdf:&lt;member&gt;
+</code></pre>
+<p>A failed conversion is stored as a single byte (<code>F</code>), so its size is 1. To
+empty the cache, delete the keys that start with <code>piler:attachment_preview:</code>
+except <code>office_slots</code>. For example:
+<code>redis-cli --scan --pattern 'piler:attachment_preview:pdf:*' | xargs redis-cli DEL</code>,
+then <code>redis-cli DEL piler:attachment_preview:index piler:attachment_preview:sizes</code>.</p>
+<hr />
+<h3 id="attachment_preview_cache_max_object_size">ATTACHMENT_PREVIEW_CACHE_MAX_OBJECT_SIZE<a class="headerlink" href="#attachment_preview_cache_max_object_size" title="Permanent link">#</a></h3>
+<p>Default value: <code>10485760</code> (10 MiB)</p>
+<p>Description: The largest converted PDF kept in the cache, in bytes (from
+2.4.4). A larger one is converted again at every preview: a large value
+holds up Redis while it's sent.</p>
+<hr />
+<h3 id="attachment_preview_cache_ttl">ATTACHMENT_PREVIEW_CACHE_TTL<a class="headerlink" href="#attachment_preview_cache_ttl" title="Permanent link">#</a></h3>
+<p>Default value: <code>1h</code></p>
+<p>Description: How long a converted PDF stays in the cache after its last
+preview (from 2.4.4), e.g. <code>30m</code>, <code>4h</code>.</p>
+<hr />
 <h3 id="enable_export">ENABLE_EXPORT<a class="headerlink" href="#enable_export" title="Permanent link">#</a></h3>
 <p>Default value: <code>true</code></p>
 <p>Description: Enable export functionality for messages.</p>
@@ -3853,7 +4064,7 @@ or put it on a network of its own with piler-ui.</p>
 </tr>
 <tr>
 <td><code>download</code></td>
-<td>Download emails and attachments. The preview still shows the images of an email, other attachments are only listed by name</td>
+<td>Download emails and attachments, also the <a href="../user-guide/#preview-attachments">attachment preview</a> (from 2.4.4). The preview of an email still shows its images, other attachments are only listed by name</td>
 </tr>
 <tr>
 <td><code>headers</code></td>
@@ -3942,6 +4153,10 @@ or put it on a network of its own with piler-ui.</p>
 <tr>
 <td><code>facets</code></td>
 <td>The Refine panel of the search results (from 2.4.2): the counts by sender domain, recipient domain, attachment kind and year, and their filters, see <a href="../user-guide/#refine-the-search-results">Refine the search results</a>. The recipient domains are the auditors' only</td>
+</tr>
+<tr>
+<td><code>attachment_preview</code></td>
+<td>The preview of the PDF, image and text attachments in the browser (from 2.4.4), see <a href="../user-guide/#preview-attachments">Preview attachments</a>. <code>download</code> turns it off too</td>
 </tr>
 </tbody>
 </table>
