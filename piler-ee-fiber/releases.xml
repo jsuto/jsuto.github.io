@@ -6,6 +6,48 @@
     <description>Releases of piler-ee, piler-smtp and the Scanner</description>
     <atom:link href="https://docs.mailpiler.com/piler-ee-fiber/releases.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>piler-ee 2.4.4</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#244-2026-12-28</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#244-2026-12-28</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;p&gt;Scanner 1.4.4, see the &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/"&gt;Scanner changelog&lt;/a&gt;. No
+migrations.&lt;/p&gt;
+&lt;h3&gt;Added&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Attachment preview: a PDF, image or plain text attachment opens in the
+  browser (the eye icon next to its name; PDF pages with zoom), see
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/user-guide/#preview-attachments"&gt;Preview attachments&lt;/a&gt;. It needs what
+  the download needs (the download permission bit and the &lt;code&gt;download&lt;/code&gt;
+  feature); the new key &lt;code&gt;attachment_preview&lt;/code&gt; turns it off on its own.
+  The kind comes from the content of the file; the answer can't run in piler's origin (served as a download,
+  &lt;code&gt;nosniff&lt;/code&gt;, a sandbox CSP), the browser draws it (PDF.js, without links,
+  forms or scripts). &lt;code&gt;ATTACHMENT_PREVIEW_MAX_SIZE&lt;/code&gt; (25 MiB) is the
+  largest attachment it shows. Multi-node: the master proxies the preview
+  to the worker of the email. New audit action &lt;code&gt;attachment_preview&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Office preview: Word, Excel, PowerPoint and OpenDocument attachments
+  are converted to a PDF by Gotenberg's LibreOffice route
+  (&lt;code&gt;GOTENBERG_OFFICE_ADDR&lt;/code&gt;, off by default; a Gotenberg of its own with
+  LibreOffice's outbound fetches denied, on a network without egress, see
+  the setting) and previewed. The extension must match the
+  content; RTF, the legacy doc, xls and ppt, and documents with an
+  embedded altChunk document aren't converted. &lt;code&gt;ATTACHMENT_PREVIEW_OFFICE_MAX_SIZE&lt;/code&gt; (20 MiB),
+  &lt;code&gt;ATTACHMENT_PREVIEW_CONCURRENCY&lt;/code&gt; (2 per node, more: 503),
+  &lt;code&gt;ATTACHMENT_PREVIEW_CACHE_SIZE&lt;/code&gt; (64 MiB in Redis, encrypted; raise
+  Redis's &lt;code&gt;maxmemory&lt;/code&gt; by as much), &lt;code&gt;ATTACHMENT_PREVIEW_CACHE_MAX_OBJECT_SIZE&lt;/code&gt;
+  (10 MiB), &lt;code&gt;ATTACHMENT_PREVIEW_CACHE_TTL&lt;/code&gt; (1h). New
+  metrics &lt;code&gt;piler_attachment_preview_office_conversions&lt;/code&gt;, &lt;code&gt;_failures&lt;/code&gt;,
+  &lt;code&gt;_cache_hits&lt;/code&gt;, &lt;code&gt;_busy&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Improved license handling. A license without an expiry date is refused;
+  the licenses we issue all have one. With an invalid or expired
+  license piler-ui logs the error and stops, without a stack trace.&lt;/li&gt;
+&lt;li&gt;The web framework of piler-ui is Fiber v3 (3.8.0). The settings and the
+  URLs are the same.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>[Security] piler-ee 2.3.5</title>
       <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#235-2026-12-28</link>
       <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#235-2026-12-28</guid>
@@ -102,6 +144,19 @@ officer who exports a profile with it. See
 &lt;ul&gt;
 &lt;li&gt;Improved license handling. A license without an expiry date is refused;
   the licenses we issue all have one.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>Scanner 1.4.4</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/#144-2026-12-28</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/#144-2026-12-28</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;p&gt;Released with piler 2.4.4.&lt;/p&gt;
+&lt;h3&gt;Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Improved license handling. A license without an expiry date is refused;
+  the licenses we issue all have one. With an invalid or expired license
+  the scanner logs the error and stops, without a stack trace.&lt;/li&gt;
 &lt;/ul&gt;</description>
     </item>
     <item>

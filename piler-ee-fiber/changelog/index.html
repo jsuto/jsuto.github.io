@@ -268,15 +268,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#244-unreleased" class="md-nav__link">
+  <a href="#244-2026-12-28" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.4.4 - unreleased
+        2.4.4 - 2026-12-28
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="2.4.4 - unreleased">
+    <nav class="md-nav" aria-label="2.4.4 - 2026-12-28">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1428,7 +1428,9 @@ the <a href="../changelog-scanner/">Scanner changelog</a>.</p>
 release of piler-ee, piler-smtp and the Scanner) or
 <a href="https://docs.mailpiler.com/piler-ee-fiber/security.xml">security.xml</a> (only
 the releases with security fixes, which have a Security section).</p>
-<h2 id="244-unreleased">2.4.4 - unreleased<a class="headerlink" href="#244-unreleased" title="Permanent link">#</a></h2>
+<h2 id="244-2026-12-28">2.4.4 - 2026-12-28<a class="headerlink" href="#244-2026-12-28" title="Permanent link">#</a></h2>
+<p>Scanner 1.4.4, see the <a href="../changelog-scanner/">Scanner changelog</a>. No
+migrations.</p>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">#</a></h3>
 <ul>
 <li>Attachment preview: a PDF, image or plain text attachment opens in the
@@ -1458,7 +1460,10 @@ the releases with security fixes, which have a Security section).</p>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
 <li>Improved license handling. A license without an expiry date is refused;
-  the licenses we issue all have one.</li>
+  the licenses we issue all have one. With an invalid or expired
+  license piler-ui logs the error and stops, without a stack trace.</li>
+<li>The web framework of piler-ui is Fiber v3 (3.8.0). The settings and the
+  URLs are the same.</li>
 </ul>
 <h2 id="235-2026-12-28">2.3.5 - 2026-12-28<a class="headerlink" href="#235-2026-12-28" title="Permanent link">#</a></h2>
 <p>Docker images only, like 2.3.4. Scanner 1.3.7, see the

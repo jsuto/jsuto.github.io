@@ -1,6 +1,8 @@
 # The upgrade notes of the piler-ee releases, the newest first.
 # From https://docs.mailpiler.com/piler-ee-fiber/changelog/, read by piler-upgrade.sh.
 
+## 2.4.4 - 2026-12-28
+
 ## 2.3.5 - 2026-12-28
 Upgrade step: delete the web sessions in Redis once, after piler-ui 2.3.5 is started. Everyone has to sign in again. See Web sessions (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#web-sessions-243).
 
