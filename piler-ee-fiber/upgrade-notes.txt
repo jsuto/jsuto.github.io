@@ -1,6 +1,9 @@
 # The upgrade notes of the piler-ee releases, the newest first.
 # From https://docs.mailpiler.com/piler-ee-fiber/changelog/, read by piler-upgrade.sh.
 
+## 2.3.5 - 2026-12-28
+Upgrade step: delete the web sessions in Redis once, after piler-ui 2.3.5 is started. Everyone has to sign in again. See Web sessions (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#web-sessions-243).
+
 ## 2.4.3 - 2026-12-24
 Upgrade step: run migration 043 on the piler database and every tenant database, and on a native install `/usr/libexec/piler/add-missing-columns.sh 0 --all` (`--no-index` on the master of a multinode setup), see Audit log numbers (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#audit-log-numbers-243). piler-ui starts without them, the audit entries are written without numbers then.
 Upgrade step: delete the web sessions in Redis once, after piler-ui 2.4.3 is started. Everyone has to sign in again. See Web sessions (https://docs.mailpiler.com/piler-ee-fiber/upgrade/#web-sessions-243).

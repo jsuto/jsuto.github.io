@@ -6,6 +6,123 @@
     <description>Releases of piler-ee, piler-smtp and the Scanner with security fixes</description>
     <atom:link href="https://docs.mailpiler.com/piler-ee-fiber/security.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>[Security] piler-ee 2.3.5</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog/#235-2026-12-28</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog/#235-2026-12-28</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;p&gt;Docker images only, like 2.3.4. Scanner 1.3.7, see the
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/"&gt;Scanner changelog&lt;/a&gt;. The EAM login needs EAM 0.2.0, see
+below.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step:&lt;/strong&gt; delete the web sessions in Redis once, after piler-ui
+2.3.5 is started. Everyone has to sign in again. See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#web-sessions-243"&gt;Web sessions&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (SAML):&lt;/strong&gt; set &lt;code&gt;SAML_HOST&lt;/code&gt; (with one tenant), and
+&lt;code&gt;SAML_METADATA_URL&lt;/code&gt; must be https. The SAML login has to start at piler
+(&lt;code&gt;https://&amp;lt;host&amp;gt;/auth/saml&lt;/code&gt;), and the identity provider has to sign its
+answer. A login started at the identity provider (an app tile) is refused:
+point the tile to &lt;code&gt;/auth/saml&lt;/code&gt;. See &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#saml-login-243"&gt;SAML login&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (EAM):&lt;/strong&gt; upgrade the EAM to 0.2.0 with piler, set
+&lt;code&gt;EAM_ORIGINS&lt;/code&gt; (and &lt;code&gt;EAM_HOST&lt;/code&gt; with one tenant). See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#eam-login-243"&gt;EAM login&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (API clients):&lt;/strong&gt; refresh tokens issued before 2.3.5 are
+refused: a script that calls &lt;code&gt;/auth/refresh&lt;/code&gt; has to log in again
+(&lt;code&gt;POST /auth/login&lt;/code&gt;) once. See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/upgrade/#refresh-tokens-243"&gt;Refresh tokens&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Upgrade step (data officers):&lt;/strong&gt; exporting emails needs the export
+permission now, which a data officer doesn't have by its role: give a data
+officer who exports a profile with it. See
+&lt;a href="https://docs.mailpiler.com/piler-ee-fiber/permissions/"&gt;Permission profiles&lt;/a&gt;.&lt;/p&gt;
+&lt;h3&gt;Security&lt;/h3&gt;
+&lt;p&gt;The security fixes of 2.4.3, see the 2.4.3 section for the details:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;SAML login: security fix, details on 12 January 2027. The SAML
+  metadata is cached for 5 minutes, and the SAML login doesn't redirect to
+  http. A &lt;code&gt;groups&lt;/code&gt; attribute with a single value now counts too: check
+  which users the identity provider puts in the role groups.&lt;/li&gt;
+&lt;li&gt;Session fixation: every login gets a new session ID.&lt;/li&gt;
+&lt;li&gt;Cross-site request forgery: a state-changing request with a web session
+  needs the &lt;code&gt;X-Csrf-Token&lt;/code&gt; header; the login, TOTP and passkey login refuse
+  a request from another site, the OAuth2 logins check their &lt;code&gt;state&lt;/code&gt;, and
+  a logout link on another site opens a page to confirm the logout.&lt;/li&gt;
+&lt;li&gt;EAM login: security fix, details on 12 January 2027. Needs EAM 0.2.0.&lt;/li&gt;
+&lt;li&gt;Refresh tokens are refused once the user is removed, or their password,
+  role or address changed, or they enabled two-factor authentication.&lt;/li&gt;
+&lt;li&gt;LDAP login: the typed username went unescaped into the LDAP search
+  filters, and any LDAP user could read the mail of every distribution
+  list. The username is now escaped, and the session's address is the one
+  in the directory.&lt;/li&gt;
+&lt;li&gt;Stored cross-site scripting through the branding logo, favicon and
+  footer links: only images are accepted and served, URLs must be https
+  (http or https for the footer links).&lt;/li&gt;
+&lt;li&gt;eDiscovery: the Bates prefix of an export wasn't checked, so an auditor
+  could write the export outside the tenant's directory, and deleting that
+  export removed the directory it was in, other tenants' exports too. The
+  prefix must now be 1-32 letters, digits, underscores or hyphens, and
+  deleting an export removes only its own directory.&lt;/li&gt;
+&lt;li&gt;The search highlight of the message preview turned HTML-escaped text of
+  an email back into HTML, after the sanitizer. The matches are now built
+  as text.&lt;/li&gt;
+&lt;li&gt;The piler daemon reads a queued email and its envelope file only if it's
+  a regular file, not through a symbolic link, and a FIFO doesn't block a
+  worker. Such a file is removed, not moved to the error directory.&lt;/li&gt;
+&lt;li&gt;In the piler-ee image &lt;code&gt;pilerimport&lt;/code&gt; and &lt;code&gt;purge&lt;/code&gt; run only for root, piler
+  and the piler group (mode 6750), and &lt;code&gt;pilerexport&lt;/code&gt; is no longer setuid:
+  run it as root or piler, as the cron jobs and &lt;code&gt;docker exec&lt;/code&gt; do. Run
+  setuid, &lt;code&gt;pilerimport&lt;/code&gt; refuses &lt;code&gt;-remove&lt;/code&gt; and &lt;code&gt;purge&lt;/code&gt; refuses
+  &lt;code&gt;-restore-id&lt;/code&gt;. The entrypoint keeps the cron output pipe in a directory
+  of root's.&lt;/li&gt;
+&lt;li&gt;Teams archive: a user could read the Teams chats they aren't in. The
+  chat view put the chat id of the URL into the Manticore query unescaped
+  and checked the members of one message only. The chat id must look like
+  a Teams chat id, every message is checked, and the participants are
+  compared as whole addresses, with all the user's addresses.&lt;/li&gt;
+&lt;li&gt;The export permission of a profile was never checked. The export of the
+  search results, every eDiscovery route and the Teams and Slack CSV
+  exports now need it (403). The Teams and Slack search, threads and
+  conversations need the view permission, their attachments the download
+  permission. A failed lookup of the profile refuses the login.&lt;/li&gt;
+&lt;li&gt;An Exchange journal email was indexed with its journal report, the Bcc
+  recipients included: a user who got the email found it by a word of a
+  Bcc address that only the report names. The report's recipient lines,
+  also of an HTML report, are left out of the index now. Archived journal
+  emails keep the old index text until &lt;code&gt;reindex&lt;/code&gt;. See
+  &lt;a href="https://docs.mailpiler.com/piler-ee-fiber/m365-journaling/#journal-reports-from-other-senders"&gt;Journal reports from other senders&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Go 1.27.5 and newer crewjam/saml, goxmldsig, golang.org/x/net,
+  golang.org/x/crypto and brotli, as in 2.4.3.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Fixed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;A branding change showed on some page loads only, for up to 24 hours. It
+  shows everywhere within 30 seconds now.&lt;/li&gt;
+&lt;li&gt;Timestamping: &lt;code&gt;sign&lt;/code&gt; failed in the piler-ee Docker image, because the image
+  had no openssl. &lt;code&gt;sign&lt;/code&gt; also exits with 1 now if the timestamping fails.&lt;/li&gt;
+&lt;li&gt;Search: a word in upper case with OR in it (STORAGE, REPORT) found nothing.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Improved license handling. A license without an expiry date is refused;
+  the licenses we issue all have one.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
+      <title>[Security] Scanner 1.3.7</title>
+      <link>https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/#137-2026-12-28</link>
+      <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog-scanner/#137-2026-12-28</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>&lt;p&gt;Released with piler 2.3.5.&lt;/p&gt;
+&lt;h3&gt;Security&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Go 1.27.5, as piler 2.3.5.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Fixed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;ML phishing detection: scanner 1.3.6 was built with the phishing model of
+  the 1.4 line, whose features differ, so its scores were wrong and a
+  legitimate email could be reported as phishing. 1.3.7 has the model of
+  the 1.3 line again.&lt;/li&gt;
+&lt;/ul&gt;</description>
+    </item>
+    <item>
       <title>[Security] piler-smtp 1.1.13</title>
       <link>https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1113-2026-12-27</link>
       <guid isPermaLink="true">https://docs.mailpiler.com/piler-ee-fiber/changelog-piler-smtp/#1113-2026-12-27</guid>
