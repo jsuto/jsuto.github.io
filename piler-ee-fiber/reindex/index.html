@@ -290,6 +290,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#email-threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Email threads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#email-categories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Email categories
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-to-run-it" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -351,12 +373,13 @@
 
 
 <h1 id="reindex">Reindex<a class="headerlink" href="#reindex" title="Permanent link">#</a></h1>
+<p><strong>2.4.5 isn't released yet.</strong> This page already describes it, and marks what's different up to 2.4.4. See the <a href="../changelog/#245-unreleased">changelog</a>.</p>
 <p><code>reindex</code> rebuilds the search index entries of a range of emails from the
 stored emails. Use it after restoring the archive without its search index,
 after a restore of an email, or to bring old index entries up to date with
 a newer piler (e.g. the e-invoice mark of 2.3.0, the address search of
 2.4.0).</p>
-<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; [-workers &lt;n&gt;] [-progress] [-missing | -participants | -facets]
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; [-workers &lt;n&gt;] [-progress] [-missing | -participants | -facets | -references | -categories]
 </code></pre>
 <table>
 <thead>
@@ -393,6 +416,14 @@ a newer piler (e.g. the e-invoice mark of 2.3.0, the address search of
 <tr>
 <td><code>-facets</code></td>
 <td>Only fills the search facet attributes of the entries that don't have them (from 2.4.2), see <a href="#search-facets">Search facets</a></td>
+</tr>
+<tr>
+<td><code>-references</code></td>
+<td>Only corrects the threads of the emails (from 2.4.5), see <a href="#email-threads">Email threads</a></td>
+</tr>
+<tr>
+<td><code>-categories</code></td>
+<td>Only corrects the detected categories of the entries (from 2.4.5), see <a href="#email-categories">Email categories</a></td>
 </tr>
 </tbody>
 </table>
@@ -440,8 +471,37 @@ takes a fraction of the time of a reindex, can run while piler is archiving
 and users are searching, and can be interrupted and run again: the filled
 entries are left alone. The removed and purged emails have no entry, and
 get none.</p>
-<p><code>-missing</code>, <code>-participants</code> and <code>-facets</code> can't be combined: run them one
-after the other. A full reindex writes the attributes too.</p>
+<p><code>-missing</code>, <code>-participants</code>, <code>-facets</code>, <code>-references</code> and <code>-categories</code> can't be
+combined: run them one after the other. A full reindex writes the attributes too, but
+it doesn't correct the threads and the categories.</p>
+<h2 id="email-threads">Email threads<a class="headerlink" href="#email-threads" title="Permanent link">#</a></h2>
+<p>Up to 2.4.4 a reply was left out of its <a href="../user-guide/#which-emails-belong-together">thread</a>
+if it had only an <code>In-Reply-To</code> header, or if the ids in its <code>References</code> header
+weren't separated by a space. The new emails are archived with the right thread,
+and <code>-references</code> corrects the ones already archived:</p>
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; -references -progress
+</code></pre>
+<p>It reads the stored emails, but writes the <code>reference</code> column of the database only,
+the index isn't changed. It's optional, it can be interrupted and run again. Once is
+enough, the order in which the emails were archived doesn't matter. In a multi-node setup
+run it on every worker.</p>
+<h2 id="email-categories">Email categories<a class="headerlink" href="#email-categories" title="Permanent link">#</a></h2>
+<p>Up to 2.4.4 the number of a <a href="../email-categories/#custom-categories">custom category</a>
+in the index changed when another one was added, disabled or removed, so an email may have
+the number of another category. <code>-categories</code> corrects the entries by the categories
+stored in the database:</p>
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; -categories -progress
+</code></pre>
+<p>You need it if you have custom categories: the emails scanned before the upgrade aren't
+found by them until then. It doesn't read the emails, and writes only the entries that
+are wrong. It can run while piler is archiving and users are searching, and it can be
+interrupted and run again.</p>
+<p>In a multi-node setup run it on every worker, <strong>after the first hourly sync following the upgrade</strong>
+(check that <code>sync_tables_from_master.sh</code> logged no error). The numbers come from the master with the
+sync, so before it a worker that had custom categories of its own sets wrong numbers. If you
+ran it too early, run it again.</p>
+<p>If an auditor is limited to an old number, then it prints a warning, see
+<a href="../email-categories/#auditors-limited-to-some-categories">Auditors limited to some categories</a>.</p>
 <h2 id="when-to-run-it">When to run it<a class="headerlink" href="#when-to-run-it" title="Permanent link">#</a></h2>
 <p>Run the reindex once the <a href="../changelog-scanner/">Scanner</a> has caught up with
 the emails of the range. The reindex keeps the Smart Insights categories of

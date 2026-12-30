@@ -1,0 +1,1047 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://docs.mailpiler.com/piler-ee-fiber/slack-archiving/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+    
+    
+      
+        <title>Slack archiving - piler enterprise 2.x documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.618322db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#slack-archiving" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-header__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            piler enterprise 2.x documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Slack archiving
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-nav__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    piler enterprise 2.x documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://mailpiler.com/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-the-slack-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating the Slack app
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Creating the Slack app">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#channels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Channels
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#setting-up-the-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setting up the collector
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Setting up the collector">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checking-the-first-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the first run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#late-thread-replies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Late thread replies
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upgrading-to-245" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading to 2.4.5
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#storing-the-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storing the files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#searching-the-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Searching the messages
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Searching the messages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#saved-searches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saved searches
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#who-can-see-the-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who can see the messages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#retention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retention
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Retention">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#legal-hold" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Legal hold
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multi-tenancy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multi-tenancy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="slack-archiving">Slack archiving<a class="headerlink" href="#slack-archiving" title="Permanent link">#</a></h1>
+<p>This documentation applies to Piler enterprise edition releases 2.4+</p>
+<p>Revision #1</p>
+<p>Publication date: 2026-DEC-29</p>
+<p><strong>2.4.5 isn't released yet.</strong> This page already describes it, and marks what's different up to 2.4.4. See the <a href="../changelog/#245-unreleased">changelog</a>.</p>
+<p>Piler can archive the messages of a Slack workspace next to the emails: the
+channels, some of the direct messages, and the shared files.</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">#</a></h2>
+<p>The Slack collector (<code>slack-collector</code>) reads the messages from the Slack Web
+API every 10 minutes, and writes them to the archive. The users search them on
+their own page, <strong>Slack</strong>, separately from the emails.</p>
+<table>
+<thead>
+<tr>
+<th>Archived</th>
+<th>Not archived</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Messages of the public channels</td>
+<td>Archived channels</td>
+</tr>
+<tr>
+<td>Messages of the private channels the app is invited to</td>
+<td>Private channels without the app</td>
+</tr>
+<tr>
+<td>Direct and group messages of the user who authorised the app</td>
+<td>Direct and group messages of the other users</td>
+</tr>
+<tr>
+<td>Thread replies, see the <a href="#limitations">limitations</a></td>
+<td>Canvases, lists, huddles and calls</td>
+</tr>
+<tr>
+<td>Shared files, up to 25 MB by default</td>
+<td>Edits and deletions made after the archiving</td>
+</tr>
+</tbody>
+</table>
+<p>Things to know before you start:</p>
+<ul>
+<li>You need the Slack add-on, ie. the <code>slack</code> feature in your license.</li>
+<li>You need to be allowed to install an app to your Slack workspace.</li>
+<li><strong>Slack doesn't let an app read the direct messages of everyone.</strong> A user
+  token gives access to the conversations of that single user. If you must
+  archive the direct messages of the whole company, this collector isn't enough.</li>
+<li>The collector polls, it isn't a journal: a message posted and deleted
+  between two runs isn't archived.</li>
+<li>Read the <a href="#limitations">limitations</a> before you rely on it for compliance.</li>
+</ul>
+<h2 id="creating-the-slack-app">Creating the Slack app<a class="headerlink" href="#creating-the-slack-app" title="Permanent link">#</a></h2>
+<ol>
+<li>Open <a href="https://api.slack.com/apps">api.slack.com/apps</a>, <strong>Create New App</strong>,
+   <strong>From scratch</strong>. Pick a name, eg. <code>Piler archive</code>, and your workspace.</li>
+<li><strong>OAuth &amp; Permissions</strong>, <strong>Scopes</strong>: add the scopes below.</li>
+<li><strong>Install to Workspace</strong>, and approve it. If you use the user token, then do
+   it as the user whose direct messages are to be archived.</li>
+<li>Copy the <strong>Bot User OAuth Token</strong> (<code>xoxb-...</code>), and the <strong>User OAuth Token</strong>
+   (<code>xoxp-...</code>) if you need it.</li>
+</ol>
+<p>If you change the scopes later, install the app again.</p>
+<p>Create the app in your own workspace, for internal use. Slack has much lower
+request limits for an app that's distributed to other workspaces without being
+in the Slack Marketplace.</p>
+<p>Bot token scopes:</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>team:read</code></td>
+<td>The name of the workspace</td>
+</tr>
+<tr>
+<td><code>channels:read</code>, <code>channels:history</code></td>
+<td>List and read the public channels</td>
+</tr>
+<tr>
+<td><code>channels:join</code></td>
+<td>Join the public channels, the app can read only the channels it's a member of</td>
+</tr>
+<tr>
+<td><code>groups:read</code>, <code>groups:history</code></td>
+<td>List and read the private channels the app is invited to</td>
+</tr>
+<tr>
+<td><code>users:read</code>, <code>users:read.email</code></td>
+<td>The names and the email addresses of the users</td>
+</tr>
+<tr>
+<td><code>files:read</code></td>
+<td>Download the shared files</td>
+</tr>
+</tbody>
+</table>
+<p>User token scopes, only for the direct messages:</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>im:read</code></td>
+<td>List the direct messages</td>
+</tr>
+<tr>
+<td><code>mpim:read</code></td>
+<td>List the group messages</td>
+</tr>
+<tr>
+<td><code>im:history</code>, <code>mpim:history</code></td>
+<td>Read them</td>
+</tr>
+</tbody>
+</table>
+<p>Without <code>users:read.email</code> nobody can be matched with a private channel, so only
+the auditors see those messages.</p>
+<h3 id="channels">Channels<a class="headerlink" href="#channels" title="Permanent link">#</a></h3>
+<p>The app joins every public channel by itself, the members see that it has
+joined. For a private channel somebody has to invite it, from the channel:</p>
+<pre><code>/invite @Piler archive
+</code></pre>
+<h2 id="setting-up-the-collector">Setting up the collector<a class="headerlink" href="#setting-up-the-collector" title="Permanent link">#</a></h2>
+<p>The collector reads the same .env file as piler-ui. The GUI needs only
+<code>SLACK_ENABLED=true</code>, the rest is for the collector:</p>
+<pre><code>SLACK_ENABLED=true
+
+SLACK_BOT_TOKEN=xoxb-xxxxxxxx
+SLACK_USER_TOKEN=xoxp-xxxxxxxx
+</code></pre>
+<p>Up to 2.4.4 set <code>SLACK_PARALLEL_CONVERSATIONS=1</code> and <code>SLACK_PARALLEL_THREADS=1</code>, too. With
+the higher defaults the collector may stop with a <code>concurrent map</code> error.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SLACK_BOT_TOKEN</code></td>
+<td></td>
+<td>The bot token, required</td>
+</tr>
+<tr>
+<td><code>SLACK_USER_TOKEN</code></td>
+<td></td>
+<td>The user token. Without it no direct and group messages are archived</td>
+</tr>
+<tr>
+<td><code>SLACK_SYNC_INTERVAL_MINUTES</code></td>
+<td><code>10</code></td>
+<td>Minutes between two runs</td>
+</tr>
+<tr>
+<td><code>SLACK_ARCHIVE_CHANNELS</code></td>
+<td><code>true</code></td>
+<td>Archive the public and private channels</td>
+</tr>
+<tr>
+<td><code>SLACK_ARCHIVE_DMS</code></td>
+<td><code>true</code></td>
+<td>Archive the direct messages</td>
+</tr>
+<tr>
+<td><code>SLACK_ARCHIVE_GROUP_DMS</code></td>
+<td><code>true</code></td>
+<td>Archive the group messages</td>
+</tr>
+<tr>
+<td><code>SLACK_THREAD_LOOKBACK_DAYS</code></td>
+<td><code>30</code></td>
+<td>Look for late replies in the threads of the last days, 0: off. See <a href="#late-thread-replies">below</a></td>
+</tr>
+<tr>
+<td><code>SLACK_DOWNLOAD_FILES</code></td>
+<td><code>true</code></td>
+<td>Archive the shared files</td>
+</tr>
+<tr>
+<td><code>SLACK_ATTACHMENT_STORAGE</code></td>
+<td><code>file</code></td>
+<td>Where to store the files: <code>file</code> or <code>s3</code></td>
+</tr>
+<tr>
+<td><code>SLACK_ATTACHMENT_PATH</code></td>
+<td><code>/var/piler/slack</code></td>
+<td>The directory of the <code>file</code> storage</td>
+</tr>
+<tr>
+<td><code>SLACK_MAX_ATTACHMENT_SIZE</code></td>
+<td><code>26214400</code></td>
+<td>Skip the larger files, in bytes, 0: no limit</td>
+</tr>
+<tr>
+<td><code>SLACK_SKIP_VIDEO_FILES</code></td>
+<td><code>true</code></td>
+<td>Skip the files listed in <code>SLACK_SKIP_EXTENSIONS</code></td>
+</tr>
+<tr>
+<td><code>SLACK_SKIP_EXTENSIONS</code></td>
+<td><code>.mp4,.mov,.avi,.mkv,.wmv,.flv,.webm</code></td>
+<td>The extensions to skip</td>
+</tr>
+</tbody>
+</table>
+<p>It also needs <code>LICENSE_FILE</code>, <code>MANTICORE_DSN</code>, the encryption key, <code>piler.key</code>,
+and the <code>MYSQL_USER</code>, <code>MYSQL_PASSWORD</code> and <code>MYSQL_HOST</code> settings: the collector
+uses these, not <code>DSN</code>. The other <code>SLACK_*</code> settings are on the <a href="../fiber-ui-config-options/#slack_enabled">configuration
+options</a> page.</p>
+<p>Run a single collector for a workspace.</p>
+<h3 id="docker">Docker<a class="headerlink" href="#docker" title="Permanent link">#</a></h3>
+<p>Use the <code>sutoj/slack</code> image with the same version as piler-ui. Run it as the
+user of piler-ui, otherwise the GUI can't read the files stored locally:</p>
+<pre><code class="language-yaml">  slack:
+    image: sutoj/slack:${PILER_VERSION}
+    user: &quot;2001:1001&quot;
+    restart: unless-stopped
+    networks:
+      - piler
+    volumes:
+      - ./piler.env:/app/.env:ro
+      - ./piler.key:/etc/piler/piler.key:ro
+      - ./license.jwt:/etc/piler/license.jwt:ro
+      - piler_slack:/var/piler/slack
+</code></pre>
+<p>With the local storage mount the same volume to piler-ui, too, and make sure
+that the user 2001 can write it. With S3 you don't need the volume.</p>
+<p>The deb and rpm packages don't have the Slack collector, use the Docker image.</p>
+<h3 id="checking-the-first-run">Checking the first run<a class="headerlink" href="#checking-the-first-run" title="Permanent link">#</a></h3>
+<p>The collector starts with a run, and logs the channels and the number of the
+messages:</p>
+<pre><code>✓ Slack archiving feature is licensed
+✓ Connected to Slack workspace: Acme (T0123456789), app id: 
+✓ Databases connected
+  Found 12 public channels
+  general: 340 new messages
+✓ Sync completed in 41s
+</code></pre>
+<p>The first run reads the whole history that Slack makes available. On the free
+plan Slack hides the older messages, those can't be archived. Slack
+limits the number of requests per minute, so the first run of a large workspace
+may take hours.</p>
+<h3 id="late-thread-replies">Late thread replies<a class="headerlink" href="#late-thread-replies" title="Permanent link">#</a></h3>
+<p>Slack doesn't tell the collector about a new reply in an old thread. So
+at its start, then every 6 hours the collector reads the messages of the last
+<code>SLACK_THREAD_LOOKBACK_DAYS</code> days again, and archives the new replies. It also
+archives the messages of these days that are missing from the archive.</p>
+<p>A reply to an older thread isn't archived. A higher value finds more, but it
+needs more requests, and Slack limits their number.</p>
+<h3 id="upgrading-to-245">Upgrading to 2.4.5<a class="headerlink" href="#upgrading-to-245" title="Permanent link">#</a></h3>
+<p>Stop the collector before you run the migrations, then start the new version. It
+archives the replies and the messages missing from the last 30 days by itself. To
+go back further, start it once with a higher <code>SLACK_THREAD_LOOKBACK_DAYS</code>.</p>
+<p>Migration 047 blocks the download of the files stored under a message of another
+conversation, the files are kept. To see them:</p>
+<pre><code>SELECT * FROM slack_attachment WHERE skipped_reason LIKE 'stored under%';
+</code></pre>
+<h2 id="storing-the-files">Storing the files<a class="headerlink" href="#storing-the-files" title="Permanent link">#</a></h2>
+<p>The files are encrypted with <code>piler.key</code> (AES-256-GCM), both locally and in S3.
+They can't be recovered without the key, so <a href="../large-deployments/backup/">back it
+up</a>.</p>
+<p>For S3 set the following for the collector:</p>
+<pre><code>SLACK_ATTACHMENT_STORAGE=s3
+SLACK_S3_ENDPOINT=s3.example.com
+SLACK_S3_ACCESS_KEY=xxxxx
+SLACK_S3_SECRET_KEY=xxxxx
+SLACK_S3_BUCKET_PREFIX=acme-
+SLACK_S3_REGION=us-east-1
+</code></pre>
+<p>Up to 2.4.4 piler-ui reads the files with the S3 settings of the Teams archive.
+So set these for piler-ui, with the same endpoint and keys, even if you don't use
+Teams. If you archive Teams, too, then both must use the same S3 server and
+key:</p>
+<pre><code>TEAMS_ATTACHMENT_STORAGE=s3
+TEAMS_S3_ENDPOINT=s3.example.com
+TEAMS_S3_ACCESS_KEY=xxxxx
+TEAMS_S3_SECRET_KEY=xxxxx
+TEAMS_S3_REGION=us-east-1
+</code></pre>
+<ul>
+<li>The endpoint is a host name (and port), without <code>https://</code>. For a server
+  without TLS set <code>SLACK_S3_USE_SSL=false</code> (and <code>TEAMS_S3_USE_SSL=false</code>).</li>
+<li>The bucket is the prefix + <code>slack-</code> + the tenant id, eg. <code>acme-slack-piler</code>.
+  Without a prefix you may set a bucket name in <code>SLACK_S3_BUCKET</code>, then all
+  tenants use that bucket.</li>
+<li>The collector creates the bucket if it doesn't exist. If the key may not
+  create buckets, create it in advance. The key needs <code>s3:ListBucket</code>,
+  <code>s3:GetObject</code> and <code>s3:PutObject</code>.</li>
+<li>Use S3 if you have more than one GUI node, since the local files are on
+  one node only.</li>
+</ul>
+<p>A file that's too large, has a skipped extension or fails to download is logged,
+and isn't tried again. Its message is still archived.</p>
+<h2 id="searching-the-messages">Searching the messages<a class="headerlink" href="#searching-the-messages" title="Permanent link">#</a></h2>
+<p>Click on the <strong>Slack</strong> button on the search page. The search field looks for the
+words in the text of the messages: all words must match. Use <code>"quarterly
+report"</code> for a phrase. There are no operators like <code>from:</code>, use the advanced
+search to filter by:</p>
+<ul>
+<li>channel type (public, private, direct, group) and channel</li>
+<li>sender, a name or an email address</li>
+<li>date range</li>
+<li>messages with files</li>
+<li>thread replies only</li>
+</ul>
+<p>The workspace list in the advanced search has no effect on the results. The names
+and the contents of the files aren't searched.</p>
+<p>The results have buttons to see the whole thread or conversation, and to
+download the files. <strong>Export</strong> creates a CSV file of the matching messages.</p>
+<h3 id="saved-searches">Saved searches<a class="headerlink" href="#saved-searches" title="Permanent link">#</a></h3>
+<p>Click on <strong>Save Search</strong>, and enter a name, and optionally a description. The
+<strong>Saved Searches</strong> menu lists your searches, and the ones shared with everybody.
+An auditor may share a search with all users of the tenant. Only its owner can change or remove a
+search, and an auditor a shared one.</p>
+<ul>
+<li>The filters of the advanced search are saved with the search, as operators, eg.
+  <code>from:"Jane Doe" date:2026-01-01..2026-03-31 budget</code>.</li>
+<li>Loading a saved search replaces the search and the filters on the page.</li>
+<li>The pencil icon changes the name, the description and the sharing. To change what
+  the search looks for, save a new one, and remove the old one.</li>
+<li>When a user is removed, their searches are removed, too, except the shared ones.</li>
+</ul>
+<p>Up to 2.4.4 the saved filters of the advanced search were looked for as words, so such
+a search found nothing. The ones saved then work now. Also, the filters on the page
+narrowed a loaded search, and the pencil icon replaced the saved search with the one
+on the page.</p>
+<h2 id="who-can-see-the-messages">Who can see the messages<a class="headerlink" href="#who-can-see-the-messages" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Who can see it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public channel</td>
+<td>Every user of the tenant, not only the members of the channel</td>
+</tr>
+<tr>
+<td>Private channel</td>
+<td>The members of the channel</td>
+</tr>
+<tr>
+<td>Group message</td>
+<td>The participants</td>
+</tr>
+<tr>
+<td>Direct message</td>
+<td>The other party, but not the user who authorised the app</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>An auditor sees every message, unless limited to some
+  <a href="../email-categories/">categories</a>.</li>
+<li>The members are those at the time of the archiving: who joins later doesn't
+  see the earlier messages, and who leaves still sees the ones archived before.</li>
+<li>The members are matched by their email address in Slack and the email
+  addresses of the piler user. If the collector can't read the members, then
+  only the auditors see those messages.</li>
+<li>The <a href="../permissions/">permission profiles</a> apply: view, download and export.</li>
+<li>To hide the Slack archive from a role, add <code>slack</code> to
+  <code>DISABLED_FEATURES_USER</code> or <code>DISABLED_FEATURES_AUDITOR</code>.</li>
+</ul>
+<h2 id="retention">Retention<a class="headerlink" href="#retention" title="Permanent link">#</a></h2>
+<p>The retention is off by default, the messages are kept forever. To turn it on,
+set these for the collector:</p>
+<pre><code>SLACK_RETENTION_ENABLED=true
+SLACK_RETENTION_DAYS=2555
+SLACK_RETENTION_CHECK_INTERVAL=86400s
+</code></pre>
+<p>The purge runs in the collector, 5 minutes after the start, then once a day. It
+hides the messages older than the retention period from the search and from the
+export.</p>
+<ul>
+<li>Up to 2.4.4 it handles 1000 messages in a run at most.</li>
+<li><strong>It doesn't delete the data.</strong> The purged messages are still in the index,
+  and the files aren't deleted either.</li>
+<li>The settings on the <strong>Slack</strong>, <strong>Retention</strong> page override the ones above, the
+  collector reads them before each purge. Up to 2.4.4 the page has no effect.</li>
+</ul>
+<p>The page saves the settings in the <code>settings_json</code> of the tenant, as <code>SLACK_RETENTION_ENABLED</code> and
+<code>SLACK_RETENTION_DAYS</code>. If you edit them by hand, write these keys in upper case.</p>
+<h3 id="legal-hold">Legal hold<a class="headerlink" href="#legal-hold" title="Permanent link">#</a></h3>
+<p>A legal hold on the <strong>Retention</strong> page exempts a message from the purge, until
+its expiry date, or until it's released. It needs the ID of the message: export
+the search to CSV, it's in the first column, <code>Message TS</code>. If you open the file in
+a spreadsheet, import this column as text, otherwise the ID is rounded.</p>
+<p>This is for Slack messages only, it's separate from the legal holds of the
+emails.</p>
+<h2 id="multi-tenancy">Multi-tenancy<a class="headerlink" href="#multi-tenancy" title="Permanent link">#</a></h2>
+<p>A collector archives a single workspace to a single tenant. Run one for each
+tenant, with its own Slack app and .env file:</p>
+<pre><code>TENANT_ID=fictive
+SLACK_BOT_TOKEN=xoxb-xxxxxxxx
+</code></pre>
+<p><code>TENANT_ID</code> is the name of the tenant's database, the default is <code>piler</code>.</p>
+<p>Up to 2.4.4 <strong>don't turn on the retention</strong> for a collector with any other
+<code>TENANT_ID</code>: its purge works on the default <code>piler</code> tenant. From 2.4.5 it works on
+the tenant of the collector.</p>
+<h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">#</a></h2>
+<p>As of 2.4.5:</p>
+<ul>
+<li><strong>Late thread replies</strong>: a reply to a thread older than <code>SLACK_THREAD_LOOKBACK_DAYS</code>
+  isn't archived. Up to 2.4.4 no reply is archived that's posted after the
+  first message of its thread was read.</li>
+<li><strong>Files of direct messages</strong>: the collector downloads them with the bot token,
+  which has no access to the direct messages of a user. So the files may be
+  missing or unusable. Up to 2.4.4 the replies in their threads aren't archived
+  either.</li>
+<li><strong>Edited and deleted messages</strong>: the archive keeps the version it has read
+  first, and a message deleted in Slack stays in the archive.</li>
+<li><strong>External files</strong>: from the release after 2.4.4 only the files stored by Slack are
+  archived. Of a file that's only linked from another service (eg. Google Drive) the
+  name and the link are kept in the database.</li>
+<li><strong>Export</strong>: at most 1000 messages. Split a larger export by date.</li>
+<li><strong>Search</strong>: the access rules, the channel type and the attachment filter are
+  applied to a page of results, so a page may have fewer hits than there are.</li>
+<li>The messages aren't covered by the <a href="../gdpr-right-to-erasure/">GDPR erasure</a>,
+  the eDiscovery export and <a href="../smart-insights/">Smart Insights</a>.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Log or symptom</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Slack archiving is not licensed</code></td>
+<td>The license has no <code>slack</code> feature</td>
+</tr>
+<tr>
+<td><code>SLACK_BOT_TOKEN is required</code></td>
+<td>Set the bot token for the collector</td>
+</tr>
+<tr>
+<td><code>bot token invalid</code></td>
+<td>Wrong or revoked token, install the app again</td>
+</tr>
+<tr>
+<td><code>missing_scope</code></td>
+<td>Add the missing scope, then install the app again</td>
+</tr>
+<tr>
+<td><code>timeout waiting for table slack_users</code></td>
+<td>Wrong <code>TENANT_ID</code>, or the database has no Slack tables</td>
+</tr>
+<tr>
+<td><code>concurrent map</code> error, the collector restarts</td>
+<td>Set <code>SLACK_PARALLEL_CONVERSATIONS=1</code> and <code>SLACK_PARALLEL_THREADS=1</code></td>
+</tr>
+<tr>
+<td><code>rate limited</code></td>
+<td>Normal in the first run, the collector waits and tries again</td>
+</tr>
+<tr>
+<td><code>Failed to get the members of</code></td>
+<td>Check <code>groups:read</code> and <code>mpim:read</code>, only the auditors see those messages</td>
+</tr>
+<tr>
+<td>A private channel is missing</td>
+<td>Invite the app to the channel</td>
+</tr>
+<tr>
+<td><code>insufficient disk space</code></td>
+<td>Less than 1 GB is free, the files aren't stored</td>
+</tr>
+<tr>
+<td>A file can't be opened in the GUI</td>
+<td>Local storage: same volume and user for the collector and piler-ui. S3: see <a href="#storing-the-files">above</a></td>
+</tr>
+<tr>
+<td>No Slack button</td>
+<td><code>SLACK_ENABLED=true</code> is missing from piler-ui, or the feature is disabled for the role</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
+      
+    
+  </body>
+</html>

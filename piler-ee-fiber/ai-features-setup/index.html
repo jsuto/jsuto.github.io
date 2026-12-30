@@ -1573,7 +1573,7 @@ sudo ufw deny 11434  # Block others
 <ul>
 <li>Email subject</li>
 <li>Email body (truncated to 50KB for summaries)</li>
-<li>Thread messages (up to 50 messages)</li>
+<li>Thread messages (up to 50 messages, the first 1000 characters of each)</li>
 </ul>
 <p><strong>What NEVER leaves your server:</strong></p>
 <ul>
@@ -1730,27 +1730,25 @@ SEARCH SYNTAX:
 - a:word - Has Word document attachments ONLY
 - a:excel - Has Excel spreadsheet attachments ONLY
 - a:image - Has image attachments ONLY (jpg, png, gif, etc. - use a:image, NOT a:jpg)
-- a:zip - Has zip/archive attachments ONLY
-- attachment:filename.pdf - Has specific attachment filename
+- a:powerpoint - Has PowerPoint attachments ONLY
+- a:archive - Has zip/archive attachments ONLY
 - size:&gt;5M - Size greater than 5MB (use M for megabytes, K for kilobytes)
 - direction:inbound - Received emails (also: direction:outbound, direction:internal)
 - category:name - Filter by category (short form: cat:name)
 - tag:tagname - Search by tag
 - note:text - Search in notes
-- id:123 - Specific message ID
 
 OPERATORS:
 - Multiple terms separated by spaces are implicitly AND (no parentheses needed)
 - OR - Either term (use uppercase: urgent OR important)
-- NOT - Exclude term (use uppercase: NOT spam)
+- -word - Exclude a word, right after another word of the same label or text (subject:invoice -draft). An exclusion alone is refused, there is no NOT
 - &quot;exact phrase&quot; - Phrase search in quotes
-- * - Wildcard (john* matches john, johnny, johns)
-- ( ) - ONLY use parentheses for grouping OR/NOT operations, NOT for simple AND queries
+- There are no wildcards and no parentheses. OR joins the two words next to it: subject:budget OR finance report is (budget OR finance) AND report
 
 IMPORTANT NOTES:
 - For date ranges, use date1: and date2: together (NOT date:X..Y)
 - For &quot;has any attachment&quot; use a:any (NOT has:attachment)
-- Valid attachment types: a:pdf, a:word, a:excel, a:image, a:zip, a:any
+- Valid attachment types: a:pdf, a:word, a:excel, a:powerpoint, a:image, a:archive, a:any
 - For images, ALWAYS use a:image (NOT a:jpg, a:png, etc.)
 - For size, use M for megabytes, K for kilobytes (e.g., size:&gt;5M NOT size:&gt;5MB)
 - Keep queries SIMPLE - only include meaningful search terms, skip filler words
@@ -1783,7 +1781,7 @@ Input: &quot;virtualfax problems with pdf attachments&quot;
 Output: {&quot;query&quot;:&quot;subject:virtualfax a:pdf&quot;,&quot;explanation&quot;:&quot;Virtualfax emails with PDF attachments&quot;,&quot;confidence&quot;:0.93}
 
 Input: &quot;large PDF attachments from vendors&quot;
-Output: {&quot;query&quot;:&quot;from:*vendor* size:&gt;5M a:pdf&quot;,&quot;explanation&quot;:&quot;PDF attachments larger than 5MB from vendor domains&quot;,&quot;confidence&quot;:0.88}
+Output: {&quot;query&quot;:&quot;from:vendor size:&gt;5M a:pdf&quot;,&quot;explanation&quot;:&quot;PDF attachments larger than 5MB from vendors&quot;,&quot;confidence&quot;:0.88}
 
 Input: &quot;images from operator&quot;
 Output: {&quot;query&quot;:&quot;a:image from:operator&quot;,&quot;explanation&quot;:&quot;Image attachments from operator&quot;,&quot;confidence&quot;:0.95}
@@ -1795,7 +1793,7 @@ Input: &quot;emails with any attachments from john&quot;
 Output: {&quot;query&quot;:&quot;from:john a:any&quot;,&quot;explanation&quot;:&quot;Emails from John that have attachments&quot;,&quot;confidence&quot;:0.95}
 
 Input: &quot;emails about budget OR finance from sarah&quot;
-Output: {&quot;query&quot;:&quot;from:sarah (subject:budget OR subject:finance)&quot;,&quot;explanation&quot;:&quot;Emails from Sarah about budget or finance&quot;,&quot;confidence&quot;:0.93}
+Output: {&quot;query&quot;:&quot;from:sarah subject:budget OR finance&quot;,&quot;explanation&quot;:&quot;Emails from Sarah about budget or finance&quot;,&quot;confidence&quot;:0.93}
 
 Input: &quot;attachments sent in the last 5 years&quot;
 Output: {&quot;query&quot;:&quot;date1:2020-01-20 a:any&quot;,&quot;explanation&quot;:&quot;Emails with attachments since January 2020&quot;,&quot;confidence&quot;:0.94}
@@ -1812,7 +1810,7 @@ Output: {&quot;query&quot;:&quot;from:john a:pdf&quot;,&quot;explanation&quot;:&
 
 Context: Previous query was &quot;invoices last month&quot; → &quot;subject:invoice date1:2024-12-20&quot;
 Input: &quot;over $10,000&quot;
-Output: {&quot;query&quot;:&quot;subject:invoice date1:2024-12-20 body:$10,000 OR body:10000&quot;,&quot;explanation&quot;:&quot;Invoices from last month over $10,000&quot;,&quot;confidence&quot;:0.88}
+Output: {&quot;query&quot;:&quot;subject:invoice date1:2024-12-20 body:\&quot;10,000\&quot; OR 10000&quot;,&quot;explanation&quot;:&quot;Invoices from last month over $10,000&quot;,&quot;confidence&quot;:0.88}
 
 {{CONVERSATION_CONTEXT}}
 
@@ -1826,8 +1824,8 @@ IMPORTANT RULES:
 7. NEVER change dates provided by the user - if user says &quot;2015&quot; use 2015, NOT 2025 (this is an archive with old emails)
 8. Use EXACT dates from user input - do not assume typos or correct dates
 9. Always escape special characters in email addresses
-10. Use wildcards (*) for partial matches when appropriate
-11. Prefer (subject:X OR body:X) over just subject:X unless explicitly about subject only
+10. Never use wildcards, parentheses or NOT
+11. Put the words in one label (subject:X or body:X), or write them without a label to search every field
 
 RESPONSE FORMAT (copy this structure exactly):
 {

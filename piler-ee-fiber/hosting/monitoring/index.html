@@ -301,6 +301,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#piler-ui-mariadb-and-redis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        piler-ui, MariaDB and Redis
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="piler-ui, MariaDB and Redis">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mariadb-replication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MariaDB replication
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-fresh-the-values-are" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How fresh the values are
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#logs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -330,13 +380,15 @@
 
 <h1 id="hosting-monitoring">Hosting: monitoring<a class="headerlink" href="#hosting-monitoring" title="Permanent link">#</a></h1>
 <p>This documentation applies to Piler enterprise edition 2.3.0+</p>
-<p>Revision #5</p>
-<p>Publication date: 2026-DEC-03</p>
+<p>Revision #6</p>
+<p>Publication date: 2026-DEC-29</p>
+<p><strong>2.4.5 isn't released yet.</strong> This page already describes it, and marks what's different up to 2.4.4. See the <a href="../../changelog/#245-unreleased">changelog</a>.</p>
 <p>piler-ui exposes its metrics in the Prometheus text format at <code>/metrics</code>,
 and a health check at <code>/healthz</code> (<code>503</code> when MariaDB, Manticore or Redis is
 down). Any monitoring system that reads Prometheus metrics can use them:
 Prometheus, Grafana Cloud, VictoriaMetrics, Datadog, Zabbix, Checkmk and
 others.</p>
+<p>The <a href="../../health-page/">health page</a> of the admin GUI shows the current state only.</p>
 <p>The <a href="https://github.com/jsuto/piler-examples/tree/master/examples/monitoring">monitoring example</a>
 has the full list of metrics, alert rules with tests, and a Grafana Cloud
 setup with Alloy and a dashboard.</p>
@@ -465,6 +517,142 @@ keep the tenant's last usage collected from every worker, and its age
 grows. The example alerts: a tenant over a quota or over 90% of it for an
 hour, the snapshot or a tenant's usage over an hour old. With several
 masters each serves the same values.</p>
+<h2 id="piler-ui-mariadb-and-redis">piler-ui, MariaDB and Redis<a class="headerlink" href="#piler-ui-mariadb-and-redis" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http_requests_total{method,status}</code>, <code>http_requests_by_status_class{class}</code></td>
+<td>Number of requests (counters)</td>
+</tr>
+<tr>
+<td><code>http_request_duration_seconds{method,status}</code></td>
+<td>Request time (histogram), from 5 ms to 10 s</td>
+</tr>
+<tr>
+<td><code>process_memory_heap_inuse_bytes</code>, <code>process_memory_heap_alloc_bytes</code>, <code>process_memory_heap_sys_bytes</code>, <code>process_memory_stack_inuse_bytes</code></td>
+<td>Memory of piler-ui, all of its processes together</td>
+</tr>
+<tr>
+<td><code>process_goroutines</code>, <code>process_gc_runs_total</code></td>
+<td>Go runtime, all processes together</td>
+</tr>
+<tr>
+<td><code>db_connections_active</code>, <code>db_connections_max</code>, <code>db_connections_max_used</code>, <code>db_connections_utilization_percent</code></td>
+<td>Every connection to the MariaDB server, not only those of piler, <code>max_connections</code>, and the peak since MariaDB started</td>
+</tr>
+<tr>
+<td><code>db_response_time_milliseconds</code></td>
+<td>Time of a <code>SELECT 1</code></td>
+</tr>
+<tr>
+<td><code>db_slow_queries_total</code></td>
+<td>Slow queries since MariaDB started. The limit is MariaDB's <code>long_query_time</code> (10 seconds by default)</td>
+</tr>
+<tr>
+<td><code>db_size_bytes</code></td>
+<td>Size of the databases whose name begins with <code>piler</code>: on a multi-tenant installation it doesn't have the databases of the tenants</td>
+</tr>
+<tr>
+<td><code>db_replication_running</code>, <code>db_replication_lag_seconds</code></td>
+<td>See <a href="#mariadb-replication">below</a></td>
+</tr>
+<tr>
+<td><code>redis_memory_used_bytes</code>, <code>redis_memory_peak_bytes</code></td>
+<td>Memory of Redis. <code>redis_memory_utilization_percent</code> is the used memory compared to the peak, and not to a limit</td>
+</tr>
+<tr>
+<td><code>redis_hit_rate_percent</code>, <code>redis_evicted_keys_total</code>, <code>redis_response_time_milliseconds</code></td>
+<td>An eviction may log users out, because the sessions are in Redis: give more memory to it</td>
+</tr>
+</tbody>
+</table>
+<p>There's no path in the labels of the HTTP metrics, to keep the number of time series low.</p>
+<p>Useful queries:</p>
+<pre><code># Requests per second by status class
+sum by (class) (rate(http_requests_by_status_class[5m]))
+
+# 95% of the requests are faster than this
+histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
+
+# Slow queries in the last hour
+increase(db_slow_queries_total[1h])
+
+# Growth of the store disk in a day, and the days left at the pace of the last week
+delta(disk_used_bytes[1d])
+(disk_size_bytes - disk_used_bytes) / (deriv(disk_used_bytes[7d]) * 86400)
+
+# Memory of piler-ui
+process_memory_heap_inuse_bytes
+</code></pre>
+<p>Up to 2.4.4 some failed requests are counted with the status <code>200</code>, so the error rate is lower
+than the real one.</p>
+<p>If <code>db_connections_utilization_percent</code> is over 80% for a longer time, then
+raise <code>max_connections</code> of MariaDB, see <a href="../../tuning/">tuning</a>. If it's the memory
+of piler-ui that grows for days without more traffic, then contact the support.</p>
+<h3 id="mariadb-replication">MariaDB replication<a class="headerlink" href="#mariadb-replication" title="Permanent link">#</a></h3>
+<p>These two metrics exist only if the MariaDB server that piler-ui connects to <strong>is a replica</strong>.
+piler normally uses the primary, so watch the replica with its own exporter
+(eg. mysqld_exporter).</p>
+<p>If you scrape a piler-ui that uses a replica, then its MariaDB user needs a privilege to read the
+status:</p>
+<pre><code>GRANT SLAVE MONITOR ON *.* TO 'piler'@'%';
+</code></pre>
+<p>Set an alert for <code>db_replication_running == 0</code> first: if the replication has stopped,
+then the lag is 0.</p>
+<h2 id="how-fresh-the-values-are">How fresh the values are<a class="headerlink" href="#how-fresh-the-values-are" title="Permanent link">#</a></h2>
+<p>The processes of piler-ui, the piler daemon and s3uploader keep their metrics in Redis, and
+<code>/metrics</code> adds them up, so it doesn't matter which process answers.</p>
+<table>
+<thead>
+<tr>
+<th>Metrics</th>
+<th>Updated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP requests</td>
+<td>With each request</td>
+</tr>
+<tr>
+<td>Memory of piler-ui, disk</td>
+<td>Every 15 seconds</td>
+</tr>
+<tr>
+<td>MariaDB, Redis</td>
+<td>Every 30 seconds</td>
+</tr>
+<tr>
+<td>Tenants, backups</td>
+<td>Every minute</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A value that isn't updated for 5 minutes disappears. The same goes for the counters: after
+  5 minutes without such a request a counter starts from 0 again. <code>rate()</code> and <code>increase()</code>
+  handle this.</li>
+<li>For 5 minutes after a restart of piler-ui the memory and goroutine metrics (up to 2.4.4 the
+  MariaDB ones, too) may be doubled, because the values of the old processes are still in Redis. Use a <code>for: 10m</code> in the
+  alerts on them.</li>
+<li>Several masters use the same Redis, so each of them serves the sum of all of them. Scrape every
+  master for <code>up</code>, but don't add up their metrics. The disk metrics are of the master that
+  wrote them last.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">#</a></h2>
+<p><code>403</code> or no answer from <code>/metrics</code>: the address of the scraper isn't in <code>ALLOWED_CIDRS</code>,
+see <a href="#what-to-scrape">what to scrape</a>.</p>
+<p><code>/metrics</code> is empty, or some metrics are missing: check what's in Redis, eg.</p>
+<pre><code>docker exec redis redis-cli --scan --pattern 'piler:metrics:*'
+</code></pre>
+<p>If the keys of the daemon are missing, then check that <code>REDIS_ADDR</code> is the same for the piler
+daemon and piler-ui. The missing tenant metrics are in the log of piler-ui.</p>
 <h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">#</a></h2>
 <p>The containers log to stdout in JSON: collect them with your log system
 (the Grafana Cloud example sends them to Loki). piler logs every email

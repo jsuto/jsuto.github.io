@@ -1088,7 +1088,7 @@
 <tr>
 <td>CONVERSATIONID</td>
 <td>Thread/conversation identifier</td>
-<td><code>thread_abc123</code></td>
+<td><code>9f86d081884c7d65...</code></td>
 </tr>
 <tr>
 <td>IMPORTANCE</td>
@@ -1256,8 +1256,9 @@
 <p>Chain of Message-IDs representing the conversation thread.</p>
 <h4 id="conversationid">CONVERSATIONID<a class="headerlink" href="#conversationid" title="Permanent link">#</a></h4>
 <p><strong>Type</strong>: String
-<strong>Format</strong>: Thread identifier</p>
-<p>Internal conversation/thread identifier for grouping related emails.</p>
+<strong>Format</strong>: 64-character hexadecimal</p>
+<p>The same value for every email of a thread: the SHA-256 hash of the first Message-ID in the <code>References:</code> header, or of
+the own Message-ID of an email that has no such header. See <a href="../../user-guide/#which-emails-belong-together">which emails belong together</a>.</p>
 <h3 id="email-metadata">Email Metadata<a class="headerlink" href="#email-metadata" title="Permanent link">#</a></h3>
 <h4 id="importance">IMPORTANCE<a class="headerlink" href="#importance" title="Permanent link">#</a></h4>
 <p><strong>Type</strong>: String

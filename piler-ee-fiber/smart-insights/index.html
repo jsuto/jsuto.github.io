@@ -1,0 +1,1353 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://docs.mailpiler.com/piler-ee-fiber/smart-insights/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+    
+    
+      
+        <title>Smart Insights - piler enterprise 2.x documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.618322db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#smart-insights" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-header__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            piler enterprise 2.x documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Smart Insights
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-nav__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    piler enterprise 2.x documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://mailpiler.com/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enabling-smart-insights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enabling Smart Insights
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Enabling Smart Insights">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#single-tenant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Single tenant
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#multi-tenant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multi-tenant
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#config-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Config options
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pii-detection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PII detection
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PII detection">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#confidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Confidence
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#choosing-the-detectors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing the detectors
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-risk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security risk
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Security risk">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ml-phishing-detection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ML phishing detection
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compliance-risk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compliance risk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dlp-rules-and-alerts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DLP rules and alerts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="DLP rules and alerts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#alerts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alerts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reviewing-the-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reviewing the findings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scanning-the-already-archived-emails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scanning the already archived emails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Performance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#nothing-is-scanned" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nothing is scanned
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#emails-that-cant-be-scanned" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Emails that can't be scanned
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-security-or-the-compliance-tab-is-empty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The security or the compliance tab is empty
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-known-card-number-or-iban-isnt-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A known card number or IBAN isn't found
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#internal-emails-are-reported-as-external" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Internal emails are reported as external
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-alerts-are-received" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No alerts are received
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#removed-emails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removed emails
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="smart-insights">Smart Insights<a class="headerlink" href="#smart-insights" title="Permanent link">#</a></h1>
+<p>This documentation applies to Piler enterprise edition releases 2.4+</p>
+<p>Revision #1</p>
+<p>Publication date: 2026-DEC-29</p>
+<p><strong>2.4.5 isn't released yet.</strong> This page already describes it, and marks what's different up to 2.4.4. See the <a href="../changelog/#245-unreleased">changelog</a>.</p>
+<p>Smart Insights finds the emails in the archive that carry sensitive data
+(card numbers, social security numbers, IBANs, etc.), look like phishing or an
+attempt of fraud, or break a compliance rule.</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">#</a></h2>
+<p>The scanner reads the archived emails one after the other, and runs these
+checks on each of them:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What it does</th>
+<th>Enabled by default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PII detection</td>
+<td>Finds personal and financial data in the subject and in the body</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Security risk</td>
+<td>Gives a score of 0-100 for data leaving the company, phishing and social engineering</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Compliance risk</td>
+<td>Gives a score of 0-100 based on the GDPR, HIPAA, PCI-DSS, SOX, FINRA and custom rules</td>
+<td>no, and every rule is disabled</td>
+</tr>
+<tr>
+<td>DLP rules</td>
+<td>Records a violation, and sends an alert in email</td>
+<td>every rule is disabled</td>
+</tr>
+</tbody>
+</table>
+<p>The scanner also assigns the <a href="../email-categories/">categories</a> of the emails, and creates the
+embeddings of the <a href="../semantic-search/">semantic search</a>.</p>
+<p>Things to know before you start:</p>
+<ul>
+<li>You need the Scanner add-on, ie. the <code>scanner</code> feature in your license.</li>
+<li>Smart Insights works on the <strong>archived</strong> emails. It reports, it doesn't
+  block, quarantine or change any email.</li>
+<li>The detectors look for patterns and keywords. Expect both false positives
+  and missed data: a finding is a hint to review the email, and an email
+  without a finding isn't proven to be clean. See <a href="#limitations">Limitations</a>.</li>
+<li>The keywords are English.</li>
+<li>The emails are processed on your own servers, nothing is sent to an external
+  service. The semantic search is the exception if you use a cloud API for
+  the embeddings.</li>
+</ul>
+<h2 id="enabling-smart-insights">Enabling Smart Insights<a class="headerlink" href="#enabling-smart-insights" title="Permanent link">#</a></h2>
+<h3 id="single-tenant">Single tenant<a class="headerlink" href="#single-tenant" title="Permanent link">#</a></h3>
+<p>The scanner is configured in the .env file. With the packages, it's
+/var/piler/.env, and the service is <code>piler-scanner</code>.</p>
+<pre><code>ENABLED_DETECTORS=ssn,credit_card,passport,iban
+MIN_CONFIDENCE=0.80
+
+SECURITY_RISK_ENABLED=true
+RISK_ALERT_THRESHOLD=60
+
+COMPLIANCE_RISK_ENABLED=true
+COMPLIANCE_ALERT_THRESHOLD=50
+
+SCANNER_THREADS=2
+SCAN_RATE_LIMIT=100
+</code></pre>
+<p>Then restart the scanner:</p>
+<pre><code>systemctl restart piler-scanner
+</code></pre>
+<p>or</p>
+<pre><code>docker compose up -d --force-recreate scanner
+</code></pre>
+<p>The scanner looks for new emails every 30 seconds.</p>
+<h3 id="multi-tenant">Multi-tenant<a class="headerlink" href="#multi-tenant" title="Permanent link">#</a></h3>
+<p>The scanner only processes the tenants having <code>smart_insights_enabled</code> in their
+settings. These settings are per tenant, the scanner doesn't use the values of
+the .env file for them. Edit the JSON settings of the tenant in the tenant
+editor of the admin UI, or run</p>
+<pre><code>UPDATE piler.tenant_settings
+SET settings_json = JSON_SET(COALESCE(settings_json, '{}'),
+    '$.smart_insights_enabled', true,
+    '$.enabled_detectors', 'credit_card,passport,iban',
+    '$.min_confidence', 0.80,
+    '$.scan_rate_limit', 100,
+    '$.security_risk_enabled', true,
+    '$.compliance_risk_enabled', true)
+WHERE tenant_id = 'tenant1';
+</code></pre>
+<p>The switches must be JSON booleans and the numbers JSON numbers: <code>true</code>, not
+<code>"true"</code>. A setting of the wrong type is ignored, and its default applies.</p>
+<p>The scanner reads the settings of the tenants again in every cycle, no restart
+is necessary.</p>
+<p><code>SCANNER_THREADS</code>, <code>ML_PHISHING_THRESHOLD</code> and <code>ML_PHISHING_MODEL_PATH</code> are
+global, set them in the .env file.</p>
+<h3 id="config-options">Config options<a class="headerlink" href="#config-options" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>.env</th>
+<th>settings_json</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-</td>
+<td><code>smart_insights_enabled</code></td>
+<td><code>false</code></td>
+<td>Scan the emails of the tenant (multi-tenant only)</td>
+</tr>
+<tr>
+<td><code>ENABLED_DETECTORS</code></td>
+<td><code>enabled_detectors</code></td>
+<td><code>ssn,credit_card,passport,iban</code></td>
+<td>Comma separated list of the detectors</td>
+</tr>
+<tr>
+<td><code>MIN_CONFIDENCE</code></td>
+<td><code>min_confidence</code></td>
+<td><code>0.80</code></td>
+<td>Drop the detections below this confidence</td>
+</tr>
+<tr>
+<td><code>SECURITY_RISK_ENABLED</code></td>
+<td><code>security_risk_enabled</code></td>
+<td><code>false</code></td>
+<td>Calculate the security risk score</td>
+</tr>
+<tr>
+<td><code>RISK_ALERT_THRESHOLD</code></td>
+<td>see below</td>
+<td><code>60</code></td>
+<td>Store the security risk scores from this value only</td>
+</tr>
+<tr>
+<td><code>COMPLIANCE_RISK_ENABLED</code></td>
+<td><code>compliance_risk_enabled</code></td>
+<td><code>false</code></td>
+<td>Calculate the compliance risk score</td>
+</tr>
+<tr>
+<td><code>COMPLIANCE_ALERT_THRESHOLD</code></td>
+<td>see below</td>
+<td><code>50</code></td>
+<td>Store the compliance risk scores from this value only</td>
+</tr>
+<tr>
+<td><code>ML_PHISHING_ENABLED</code></td>
+<td><code>ml_phishing_enabled</code></td>
+<td><code>false</code></td>
+<td>Use the machine learning model to detect phishing. Needs the security risk score</td>
+</tr>
+<tr>
+<td><code>ML_PHISHING_THRESHOLD</code></td>
+<td>-</td>
+<td><code>0.9</code></td>
+<td>The confidence of the model to flag an email</td>
+</tr>
+<tr>
+<td><code>PERCOLATE_CATEGORIES_ENABLED</code></td>
+<td><code>percolate_categories_enabled</code></td>
+<td><code>false</code></td>
+<td>Apply the <a href="../email-categories/#category-rules">category rules</a> to the emails</td>
+</tr>
+<tr>
+<td><code>SCAN_RATE_LIMIT</code></td>
+<td><code>scan_rate_limit</code></td>
+<td><code>100</code></td>
+<td>The maximum number of emails scanned in a second, 0: no limit</td>
+</tr>
+<tr>
+<td><code>SCANNER_THREADS</code></td>
+<td>-</td>
+<td><code>1</code></td>
+<td>The number of emails processed in parallel, 1-16</td>
+</tr>
+</tbody>
+</table>
+<p>In a multi-tenant deployment the two thresholds are the <em>Compliance Score
+Threshold</em> and the <em>Security Score Threshold</em> sliders on the DLP page of the
+tenant, see <a href="#alerts">Alerts</a>.</p>
+<h2 id="pii-detection">PII detection<a class="headerlink" href="#pii-detection" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Detector</th>
+<th>Finds</th>
+<th>Validation</th>
+<th>Shown as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>credit_card</code></td>
+<td>Visa, Mastercard, American Express, Discover, Diners Club, JCB card numbers</td>
+<td>Luhn checksum</td>
+<td><code>XXXX-XXXX-XXXX-6467</code></td>
+</tr>
+<tr>
+<td><code>ssn</code></td>
+<td>US social security numbers</td>
+<td>the number ranges in use</td>
+<td><code>XXX-XX-6789</code></td>
+</tr>
+<tr>
+<td><code>iban</code></td>
+<td>International bank account numbers written without spaces</td>
+<td>the length used by the country</td>
+<td><code>DE****************3000</code></td>
+</tr>
+<tr>
+<td><code>passport</code></td>
+<td>Passport numbers of 6-9 characters</td>
+<td>needs keywords next to the number</td>
+<td><code>C0*****47</code></td>
+</tr>
+<tr>
+<td><code>phone</code></td>
+<td>Phone numbers</td>
+<td>10-15 digits</td>
+<td><code>XXX-XXX-4567</code></td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>Email addresses</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><code>phone</code> and <code>email</code> are disabled by default, since most emails have a signature
+with both.</p>
+<p>The archive doesn't store the found number again. Smart Insights keeps the
+masked value above, and the text around it (up to 200 characters) with the
+number replaced, eg. <code>[CREDIT_CARD]</code>. The text around it is a piece of the
+email, and may have other personal data in it.</p>
+<p>At most 3 detections of a type are kept for an email.</p>
+<h3 id="confidence">Confidence<a class="headerlink" href="#confidence" title="Permanent link">#</a></h3>
+<p>A match gets a confidence between 0 and 1. It starts from the format of the
+number, then the words near it raise or lower it, eg.</p>
+<ul>
+<li><code>219-09-9999</code> is 0.80 on its own, while <code>219099999</code> needs a word like <em>ssn</em>
+  or <em>social security</em> nearby</li>
+<li>a 9 digit number next to <em>order</em>, <em>invoice</em> or <em>tracking</em> isn't an SSN</li>
+<li>a card number is 0.70, and every word like <em>card</em>, <em>visa</em> or <em>payment</em> adds
+  0.05</li>
+<li>a passport number needs the word <em>passport</em> or <em>travel document</em> nearby, or
+  several weaker ones, eg. <em>visa</em> and <em>nationality</em></li>
+</ul>
+<p><code>MIN_CONFIDENCE</code> is the limit to keep a match. At the default 0.80 a card number
+needs at least two of the words above. Lower it to 0.70 to find the card numbers
+and IBANs without any context, or raise it to 0.90 if you get too many false
+positives.</p>
+<h3 id="choosing-the-detectors">Choosing the detectors<a class="headerlink" href="#choosing-the-detectors" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Technical emails</strong> (logs, source code, build output): leave out <code>ssn</code>,
+  it has many false positives there.</li>
+<li><strong>Outside the US</strong>: leave out <code>ssn</code>, it only knows the US number.</li>
+<li><strong>Healthcare or HR in the US</strong>: keep <code>ssn</code>.</li>
+</ul>
+<p>It's better to run a few accurate detectors than many noisy ones nobody reviews.</p>
+<h2 id="security-risk">Security risk<a class="headerlink" href="#security-risk" title="Permanent link">#</a></h2>
+<p>The score is the sum of the factors found in the email, 100 at most:</p>
+<table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Score</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pii_to_external</code></td>
+<td>30</td>
+<td>PII sent to an external recipient</td>
+</tr>
+<tr>
+<td><code>pii_to_personal_email</code></td>
+<td>5</td>
+<td>the external recipient is at gmail.com, yahoo.com, outlook.com, etc.</td>
+</tr>
+<tr>
+<td><code>credit_card_external</code>, <code>ssn_external</code></td>
+<td>40 each</td>
+<td>a card number or an SSN sent to an external recipient</td>
+</tr>
+<tr>
+<td><code>multiple_pii_types</code></td>
+<td>20</td>
+<td>two or more types of PII</td>
+</tr>
+<tr>
+<td><code>bcc_with_pii</code></td>
+<td>20</td>
+<td>PII in an email with a <code>Bcc:</code> header line</td>
+</tr>
+<tr>
+<td><code>forwarded_pii</code></td>
+<td>15</td>
+<td>PII in a forwarded email</td>
+</tr>
+<tr>
+<td><code>unusual_recipient_count</code></td>
+<td>25</td>
+<td>PII sent to more than 10 recipients</td>
+</tr>
+<tr>
+<td><code>external_domain_burst</code></td>
+<td>20</td>
+<td>PII sent to more than 3 external domains</td>
+</tr>
+<tr>
+<td><code>sensitive_keywords</code></td>
+<td>10</td>
+<td>eg. <em>confidential</em>, <em>trade secret</em></td>
+</tr>
+<tr>
+<td><code>urgency_language</code></td>
+<td>15</td>
+<td>eg. <em>urgent</em>, <em>act now</em></td>
+</tr>
+<tr>
+<td><code>financial_keywords</code></td>
+<td>20</td>
+<td>eg. <em>wire transfer</em>, <em>invoice</em></td>
+</tr>
+<tr>
+<td><code>threatening_language</code></td>
+<td>25</td>
+<td>eg. <em>legal action</em>, <em>account will be closed</em></td>
+</tr>
+<tr>
+<td>phishing rules</td>
+<td>20, 35 or 50</td>
+<td>eg. a link pretending to be a known brand, by the confidence of the match</td>
+</tr>
+<tr>
+<td><code>ml_phishing_detected</code></td>
+<td>20, 35 or 50</td>
+<td>the machine learning model flags the email, by its confidence</td>
+</tr>
+</tbody>
+</table>
+<p>The keyword factors count less for the emails of mailing lists.</p>
+<p>A recipient is external if its domain isn't among the domains of the tenant.
+Be sure to add all your domains, otherwise your internal emails are reported
+as sent outside.</p>
+<p>The category of the email is the first one that applies: <em>phishing</em>, <em>data
+exfiltration</em>, <em>social engineering</em>, <em>policy violation</em>, <em>suspicious pattern</em>.</p>
+<p><strong>Only the scores reaching the threshold are stored</strong>, 60 by default. An email
+with a lower score is shown as one without a score.</p>
+<h3 id="ml-phishing-detection">ML phishing detection<a class="headerlink" href="#ml-phishing-detection" title="Permanent link">#</a></h3>
+<p>The rules above are always used for the security risk score. With
+<code>ML_PHISHING_ENABLED=true</code> the scanner also runs a machine learning model. It's
+built in the scanner, runs on the CPU, and needs no external service.</p>
+<p>It may flag legitimate transactional emails: verify your email address, password
+reset, one-time codes. We recommend keeping the threshold at 0.9.</p>
+<h2 id="compliance-risk">Compliance risk<a class="headerlink" href="#compliance-risk" title="Permanent link">#</a></h2>
+<p>The compliance score is the sum of the weights of the matching rules, 100 at
+most. <strong>All rules are disabled after the installation</strong>, so you have to turn on the
+ones you need, in addition to <code>COMPLIANCE_RISK_ENABLED</code>. As an admin go to
+Compliance -&gt; Compliance Rules.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Weight</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GDPR: EU PII Sent Externally</td>
+<td>30</td>
+<td><code>email</code>, <code>phone</code>, <code>ssn</code> or <code>passport</code> detection, external recipient</td>
+</tr>
+<tr>
+<td>GDPR: No Consent Language</td>
+<td>20</td>
+<td>any PII, without <em>consent</em>, <em>privacy</em>, <em>gdpr</em>, <em>data protection</em> in the text</td>
+</tr>
+<tr>
+<td>HIPAA: PHI Detected</td>
+<td>35</td>
+<td>two of <em>patient</em>, <em>diagnosis</em>, <em>medical record</em>, <em>treatment</em>, etc.</td>
+</tr>
+<tr>
+<td>HIPAA: PHI Sent Externally</td>
+<td>40</td>
+<td><em>patient</em>, <em>diagnosis</em> or <em>medical</em>, external recipient</td>
+</tr>
+<tr>
+<td>PCI-DSS: Credit Card Detected</td>
+<td>40</td>
+<td>card number</td>
+</tr>
+<tr>
+<td>PCI-DSS: Credit Card External</td>
+<td>50</td>
+<td>card number, external recipient</td>
+</tr>
+<tr>
+<td>PCI-DSS: CVV Detected</td>
+<td>45</td>
+<td><em>CVV</em>, <em>CVC</em>, <em>security code</em>, <em>card verification</em></td>
+</tr>
+<tr>
+<td>SOX: Financial Statement Leaked</td>
+<td>40</td>
+<td><em>financial statement</em>, <em>earnings</em>, <em>revenue</em>, etc., external recipient</td>
+</tr>
+<tr>
+<td>SOX: Executive Communications External</td>
+<td>30</td>
+<td><em>CEO</em>, <em>CFO</em>, <em>COO</em> or <em>CTO</em> in the sender, <em>merger</em>, <em>acquisition</em>, etc., external recipient</td>
+</tr>
+<tr>
+<td>FINRA: Insider Trading Keywords</td>
+<td>35</td>
+<td><em>insider</em>, <em>material non-public</em>, <em>MNPI</em>, etc.</td>
+</tr>
+<tr>
+<td>High-Risk: SSN Detected</td>
+<td>35</td>
+<td>social security number</td>
+</tr>
+<tr>
+<td>High-Risk: BCC with Sensitive Data</td>
+<td>25</td>
+<td>any PII, <code>Bcc:</code> header line</td>
+</tr>
+<tr>
+<td>High-Risk: Email Forwarded Externally</td>
+<td>20</td>
+<td>forwarded email, external recipient</td>
+</tr>
+<tr>
+<td>High-Risk: Legal/HR Keywords External</td>
+<td>25</td>
+<td><em>termination</em>, <em>lawsuit</em>, <em>harassment</em>, etc., external recipient</td>
+</tr>
+<tr>
+<td>High-Risk: Large Unencrypted Attachment</td>
+<td>15</td>
+<td>doesn't match currently, see <a href="#limitations">Limitations</a></td>
+</tr>
+</tbody>
+</table>
+<p>Notes:</p>
+<ul>
+<li>Most weights are below 50, the default threshold, so a single matching rule
+  is often not stored. If you enable a few rules only, then lower the
+  threshold, eg. <code>COMPLIANCE_ALERT_THRESHOLD=30</code>.</li>
+<li>The <em>EU PII Sent Externally</em> rule needs a detector of its types. Outside the
+  US it's <code>passport</code>, unless you enable <code>phone</code> or <code>email</code> as well.</li>
+<li>The rules help to find the emails to review. They don't make or prove an
+  organisation compliant with any of these regulations.</li>
+</ul>
+<p>The levels of the compliance score:</p>
+<table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Level</th>
+<th>Recommendation shown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-24</td>
+<td>low</td>
+<td>Monitor as needed</td>
+</tr>
+<tr>
+<td>25-49</td>
+<td>medium</td>
+<td>Review and document the findings</td>
+</tr>
+<tr>
+<td>50-74</td>
+<td>high</td>
+<td>Review and take appropriate action</td>
+</tr>
+<tr>
+<td>75-100</td>
+<td>critical</td>
+<td>Review immediately, consider a legal hold</td>
+</tr>
+</tbody>
+</table>
+<p>The levels of the security risk score are different: 0-20 low, 21-40 medium,
+41-60 high, 61-100 critical.</p>
+<h2 id="dlp-rules-and-alerts">DLP rules and alerts<a class="headerlink" href="#dlp-rules-and-alerts" title="Permanent link">#</a></h2>
+<p>A DLP rule records a violation when an email matches it, and may send an alert.
+As an admin go to Compliance -&gt; DLP. All rules are disabled after the
+installation:</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Credit Cards to External</td>
+<td>critical</td>
+</tr>
+<tr>
+<td>Critical Compliance Score (75 or more)</td>
+<td>critical</td>
+</tr>
+<tr>
+<td>SSN Detected</td>
+<td>high</td>
+</tr>
+<tr>
+<td>High Compliance Risk External (60 or more, external recipient)</td>
+<td>high</td>
+</tr>
+<tr>
+<td>Multiple PII Types</td>
+<td>high</td>
+</tr>
+<tr>
+<td>High Security Risk (60 or more)</td>
+<td>high</td>
+</tr>
+<tr>
+<td>IBAN to External</td>
+<td>high</td>
+</tr>
+<tr>
+<td>Passport Numbers</td>
+<td>high</td>
+</tr>
+<tr>
+<td>PII in Subject</td>
+<td>medium</td>
+</tr>
+<tr>
+<td>Large Attachments External</td>
+<td>medium, doesn't match currently, see <a href="#limitations">Limitations</a></td>
+</tr>
+</tbody>
+</table>
+<p>The rules on the scores see the stored scores only. Keep the thresholds at or
+below the value in the rule.</p>
+<p>The recent violations are listed on the same page, where the admin can
+acknowledge them after the review.</p>
+<h3 id="alerts">Alerts<a class="headerlink" href="#alerts" title="Permanent link">#</a></h3>
+<p>Turn on the alerts on the DLP page, and add the recipients. An alert is sent for
+a violation if any of these is true:</p>
+<ul>
+<li>the severity of the rule is high or critical</li>
+<li>the compliance or the security score reaches its threshold set on the page</li>
+<li>the email has any PII detection</li>
+</ul>
+<p>The alert has the sender, the recipients, the subject, and the reasons of the
+violation, the masked values too, unless you turn them off. It's sent
+right away, one for each violation. The hourly and daily frequency have no
+effect yet.</p>
+<p>The alerts are sent through the smarthost, see <code>SMARTHOST</code> and the <code>SMTP_*</code>
+settings on the <a href="../fiber-ui-config-options/#smarthost">UI config options</a> page.
+The scanner sends the alerts, and the UI sends the test alert, so set them for
+both.</p>
+<h2 id="reviewing-the-findings">Reviewing the findings<a class="headerlink" href="#reviewing-the-findings" title="Permanent link">#</a></h2>
+<p>The findings are available for the <strong>auditors</strong>, see <a href="../roles/">User roles</a>.
+An auditor limited to some categories can't see them. The admins manage the
+compliance and the DLP rules, and see the DLP violations.</p>
+<p><strong>Dashboard</strong>: click on Smart Insights on the audit page. It has three tabs:</p>
+<ul>
+<li><em>PII Detection</em>: the status of the scanner, the number of detections by
+  type, and the recent detections. The scanner status isn't shown on a
+  multi-node setup.</li>
+<li><em>Security Risk</em>: the emails by risk level and category, and the list of the
+  high risk emails. The details show the factors of the score.</li>
+<li><em>Compliance Risk</em>: the same for the compliance score. The details show the
+  matching rules, their weight, and the recommendation.</li>
+</ul>
+<p>You may open the email from each list.</p>
+<p><strong>A single email</strong>: open the email, then Insights -&gt; Smart Insights. "No security
+risks detected" means there's no stored score: the email may not be scanned
+yet, the check may be off, or its score is below the threshold.</p>
+<p>This menu is also shown to the regular users, but without the findings. To hide
+it from them, add <code>smart_insights</code> to
+<a href="../fiber-ui-config-options/#disabled_features_user">DISABLED_FEATURES_USER</a>.</p>
+<p>A review can be as simple as this:</p>
+<ol>
+<li>Start with the critical emails on the Security Risk and Compliance Risk tabs.</li>
+<li>Open the details to see why the email is there, then the email itself.</li>
+<li>If it's a real issue, then tag the email, add a note, or ask an admin to
+   place a legal hold on it.</li>
+<li>If the same false positive comes again and again, then disable the detector or
+   the rule, or raise <code>MIN_CONFIDENCE</code>.</li>
+</ol>
+<h2 id="scanning-the-already-archived-emails">Scanning the already archived emails<a class="headerlink" href="#scanning-the-already-archived-emails" title="Permanent link">#</a></h2>
+<p>The scanner starts with the oldest email in the archive when it runs for the first
+time, so the existing emails are scanned as well. After that it only processes the
+new ones. If you enable another detector, check or rule later, then run the
+scanner in backfill mode to process the archive again.</p>
+<p><strong>Before the first backfill turn off the alerts on the DLP page.</strong> An alert is sent
+for each violation that had none yet and isn't acknowledged. Up to 2.4.4
+piler doesn't know which had one, so the first backfill after the upgrade sends an
+alert for all the old violations. Up to 2.4.4 every backfill records the
+violations and sends the alerts again.</p>
+<p>Stop the scanner, run the backfill, then start the scanner again:</p>
+<pre><code>systemctl stop piler-scanner
+/usr/libexec/piler/scanner -once -backfill
+systemctl start piler-scanner
+</code></pre>
+<p>With docker compose:</p>
+<pre><code>docker compose stop scanner
+docker compose run --rm scanner -once -backfill
+docker compose start scanner
+</code></pre>
+<p>In a multi-tenant deployment add <code>-tenant &lt;tenant id&gt;</code> to process a single
+tenant only.</p>
+<p>The backfill updates the existing findings, but it doesn't remove the ones that
+wouldn't be found with the new settings, eg. those of a disabled detector.</p>
+<h2 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">#</a></h2>
+<p>The speed depends on the size of the emails, the storage, and the enabled
+checks. The embeddings of the semantic search are usually the slowest part by
+far.</p>
+<p><code>SCAN_RATE_LIMIT</code> is the upper limit for a tenant, regardless of the number of
+threads. For the first scan of a large archive raise both <code>SCAN_RATE_LIMIT</code>
+and <code>SCANNER_THREADS</code>, and watch the load of the host. The tenants are scanned
+one after the other, so the first scan of a large tenant delays the others.</p>
+<p>The actual rate is in the log of the scanner, and on the dashboard.</p>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">#</a></h2>
+<h3 id="nothing-is-scanned">Nothing is scanned<a class="headerlink" href="#nothing-is-scanned" title="Permanent link">#</a></h3>
+<p>Check the log of the scanner:</p>
+<pre><code>journalctl -u piler-scanner
+docker compose logs scanner
+</code></pre>
+<ul>
+<li><code>scanner is not in the features</code>: your license doesn't have the Scanner
+  add-on.</li>
+<li><code>No tenants enabled for smart insights scanning</code>: set
+  <code>smart_insights_enabled</code> for the tenant, as a JSON boolean.</li>
+<li>At the start of each scan the scanner logs the enabled checks, the detectors
+  and the minimum confidence. See if these are what you expect.</li>
+</ul>
+<p>The position of the scanner is in the database:</p>
+<pre><code>SELECT tenant_id, status, last_scan_id, messages_scanned, scan_rate, error_message
+FROM piler.scanner_state;
+</code></pre>
+<h3 id="emails-that-cant-be-scanned">Emails that can't be scanned<a class="headerlink" href="#emails-that-cant-be-scanned" title="Permanent link">#</a></h3>
+<p>If an email can't be read, eg. its file is missing, or it isn't uploaded to S3 yet, then the
+scanner goes on with the next one, and tries it again later: first after a minute, then after
+2, 4, 8, ... minutes, up to 17 hours. After 20 tries (more than a week) it gives up, and logs
+<code>Giving up on these messages</code>. Only a backfill scans these emails.</p>
+<p>The emails to be tried again are in the database of the tenant (<code>piler</code> with a single tenant):</p>
+<pre><code>SELECT metadata_id, attempts, next_try FROM scanner_failed;
+</code></pre>
+<p><code>next_try</code> is NULL if the scanner gave up. The reason is in the log of the scanner.</p>
+<h3 id="the-security-or-the-compliance-tab-is-empty">The security or the compliance tab is empty<a class="headerlink" href="#the-security-or-the-compliance-tab-is-empty" title="Permanent link">#</a></h3>
+<ul>
+<li>the check must be enabled, see <a href="#config-options">Config options</a></li>
+<li>for the compliance score at least one rule must be enabled</li>
+<li>only the scores reaching the threshold are stored</li>
+<li>the emails scanned before you enabled the check need a backfill</li>
+</ul>
+<h3 id="a-known-card-number-or-iban-isnt-found">A known card number or IBAN isn't found<a class="headerlink" href="#a-known-card-number-or-iban-isnt-found" title="Permanent link">#</a></h3>
+<ul>
+<li>it's in an attachment, see <a href="#limitations">Limitations</a></li>
+<li>its confidence is below <code>MIN_CONFIDENCE</code>, since there's no matching word near
+  the number</li>
+<li>the IBAN is written with spaces</li>
+</ul>
+<h3 id="internal-emails-are-reported-as-external">Internal emails are reported as external<a class="headerlink" href="#internal-emails-are-reported-as-external" title="Permanent link">#</a></h3>
+<p>Add the missing domains, see <a href="#security-risk">Security risk</a>, then run a
+backfill.</p>
+<h3 id="no-alerts-are-received">No alerts are received<a class="headerlink" href="#no-alerts-are-received" title="Permanent link">#</a></h3>
+<ul>
+<li>turn on the alerts, set a recipient, and enable at least one DLP rule</li>
+<li>send a test alert on the DLP page</li>
+<li>check the log of the scanner for <code>Failed to send alert</code>: the smarthost has to
+  be set for the scanner as well</li>
+</ul>
+<h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">#</a></h2>
+<ul>
+<li>The attachments aren't scanned, <code>SCAN_ATTACHMENTS</code> has no effect yet. For the
+  same reason the rules on the size of the attachments don't match.</li>
+<li>The body parts with base64 encoding aren't decoded, so the PII and the
+  keywords in them aren't found. These are mostly emails in non-Latin
+  languages, and some automated ones. Their subject is scanned.</li>
+<li>The IBANs are recognised without spaces only.</li>
+<li>The keywords match inside other words as well, eg. <em>fine</em> in <em>refined</em>.</li>
+<li>The conditions and the weights of the rules can't be edited in the UI.</li>
+</ul>
+<h2 id="removed-emails">Removed emails<a class="headerlink" href="#removed-emails" title="Permanent link">#</a></h2>
+<p>The findings of an email (detections, scores, DLP violations and categories) are
+deleted when the email is purged or <a href="../gdpr-right-to-erasure/">erased</a>, even with
+<code>KEEP_PURGED_METADATA</code>. The findings of a removed email are hidden until then, and
+the scanner skips the removed emails. Up to 2.4.4 the findings are kept.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
+      
+    
+  </body>
+</html>

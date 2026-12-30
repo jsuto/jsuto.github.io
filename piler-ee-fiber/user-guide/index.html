@@ -335,6 +335,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#attachment-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attachment types
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#advanced-or-guided-search" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -402,6 +413,34 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#view-the-thread-of-a-message" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        View the thread of a message
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="View the thread of a message">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#which-emails-belong-together" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which emails belong together
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -489,9 +528,10 @@
 
 
 <h1 id="end-user-guide-to-piler-enterprise-edition">End user guide to piler enterprise edition<a class="headerlink" href="#end-user-guide-to-piler-enterprise-edition" title="Permanent link">#</a></h1>
-<p>This documentation applies to Piler enterprise edition 2.0.0</p>
-<p>Revision #1</p>
-<p>Publication date: 2025-SEP-26</p>
+<p>This documentation applies to Piler enterprise edition releases 2.4+</p>
+<p>Revision #2</p>
+<p>Publication date: 2026-DEC-29</p>
+<p><strong>2.4.5 isn't released yet.</strong> This page already describes it, and marks what's different up to 2.4.4. See the <a href="../changelog/#245-unreleased">changelog</a>.</p>
 <h2 id="overview-of-how-piler-works">Overview of how Piler works<a class="headerlink" href="#overview-of-how-piler-works" title="Permanent link">#</a></h2>
 <p>Piler is a secure email archive that keeps your messages in a central repository. Piler archives every email
 it receives whether it be an incoming, outgoing or even an internal email.</p>
@@ -527,16 +567,17 @@ go to the “Settings” menu in the upper right corner of the screen.</p>
 - Quick search in the long text input field
 - Advanced (or guided) search</p>
 <h3 id="quick-search">Quick search<a class="headerlink" href="#quick-search" title="Permanent link">#</a></h3>
-<p>This is the default and the preferred way of searching. Just enter the search terms, and you get the last
-10000 hits in a paged view. If there are more than 10000 hits, then the exact number is shown between parentheses.</p>
+<p>This is the default and the preferred way of searching. Just enter the search terms, and you get the hits in a
+list. More of them are loaded as you scroll down. The number of all hits is shown, but only the first 10000 (up to
+2.4.4: 1000) can be listed: if there are more, then narrow the search, eg. with dates.</p>
 <p><img alt="" src="../images/search-01.png" /></p>
 <p>By default the UI applies the search criteria to each field. Eg. if you type mycompany, then it searches for emails
-having mycompany in the sender email address, in the subject and in the body.</p>
-<p>Note that piler indexes the textual data of the attachments as well. If the UI is instructed to search in the body,
-then it also searches in the attachments as well.</p>
-<p>The search is very intuitive. The UI guesses the format of the words you type. If you type 2018-01-31 (2018.01.31
-is also a valid date) then it knows it's a date. If it has a @ sign, then it's an email address. Otherwise it's a
-subject or body expression.</p>
+having mycompany in the sender or recipient email address, in the subject or in the body. The text of the
+attachments is a part of the body, and so are the names of the attachments: <code>invoice_2026.pdf</code>, or just
+<code>invoice</code> finds the email. The emails archived before 2.4.5 need a <a href="../reindex/">reindex</a> for the names.</p>
+<p>The search is very intuitive. The UI guesses the format of the words you type. If you type 2018-01-31 or
+01/31/2018 (month/day/year) then it knows it's a date. One date means that day, two dates mean the days between them.
+If it has a @ sign, then it's an email address.</p>
 <p>You may enter a finer search query by specifying keywords that precisely identify the type of the given search word.</p>
 <table>
 <thead>
@@ -548,11 +589,11 @@ subject or body expression.</p>
 <tbody>
 <tr>
 <td>from:</td>
-<td>Sender address</td>
+<td>Sender name or address</td>
 </tr>
 <tr>
 <td>to:</td>
-<td>Recipient address</td>
+<td>Recipient name or address</td>
 </tr>
 <tr>
 <td>subject:</td>
@@ -564,23 +605,47 @@ subject or body expression.</p>
 </tr>
 <tr>
 <td>date1:</td>
-<td>From (=not before) date (YYYY-MM-DD 00:00:00)</td>
+<td>From (=not before) date (YYYY-MM-DD 00:00:00 UTC)</td>
 </tr>
 <tr>
 <td>date2:</td>
-<td>To (=not after) date (YYYY-MM-DD 23:59:59)</td>
+<td>To (=not after) date (YYYY-MM-DD 23:59:59 UTC)</td>
 </tr>
 <tr>
 <td>size:</td>
-<td>Size of the message in bytes</td>
+<td>Size of the message in bytes, with <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> or <code>&gt;=</code> before it. <code>k</code> is 1000, <code>M</code> is a million, <code>G</code> is a billion bytes, eg. <code>size:&gt;5M</code>, or both limits: <code>size:&gt;100k &lt;1M</code></td>
 </tr>
 <tr>
 <td>attachment:</td>
-<td>Attachment type. Possible values: word, excel, powerpoint, pdf, compressed, text, odf, image, audio, video, flash, other, any; <code>einvoice</code> (2.3.0+): an e-invoice (XRechnung, UBL or CII XML, ZUGFeRD / Factur-X PDF)</td>
+<td>Attachment type, see <a href="#attachment-types">below</a></td>
 </tr>
 <tr>
 <td>a:</td>
 <td>Same as attachment:</td>
+</tr>
+<tr>
+<td>direction:</td>
+<td><code>inbound</code>, <code>outbound</code> or <code>internal</code></td>
+</tr>
+<tr>
+<td>d:</td>
+<td>Same as direction:</td>
+</tr>
+<tr>
+<td>tag:</td>
+<td>Your own tag on the email</td>
+</tr>
+<tr>
+<td>note:</td>
+<td>Your own note on the email</td>
+</tr>
+<tr>
+<td>category:</td>
+<td><a href="../email-categories/">Category</a> of the email</td>
+</tr>
+<tr>
+<td>cat:</td>
+<td>Same as category:</td>
 </tr>
 <tr>
 <td>mailfrom:</td>
@@ -588,29 +653,33 @@ subject or body expression.</p>
 </tr>
 </tbody>
 </table>
+<ul>
+<li>A field applies to all the words after it, until the next field. The words before the first field are looked for
+  everywhere: <code>invoice from: jane@example.com</code>.</li>
+<li>To find the emails of a domain, write it with or without the @ sign: <code>from: gmail.com</code> or <code>from: @gmail.com</code>.</li>
+<li>A <code>size:</code>, <code>date1:</code> or <code>date2:</code> that isn't valid is an error, and so is a field without a value.</li>
+</ul>
+<p>Up to 2.4.4 the search had to start with a field, the fields worked only in lower case, a domain only without the @
+sign, and an invalid size or date was left out of the search without an error.</p>
 <h3 id="quick-search-examples">Quick search examples<a class="headerlink" href="#quick-search-examples" title="Permanent link">#</a></h3>
-<p>Emails from Gmail on 2018.02.28:
-<code>2018-02-28 @gmail.com</code></p>
 <p>Emails from Gmail before 2018.02.28 23:59:59:
-<code>date2: 2018-02-28, from: @gmail.com</code></p>
+<code>date2: 2018-02-28, from: gmail.com</code></p>
+<p>Emails from Gmail on 2018.02.28:
+<code>from: gmail.com, date1: 2018-02-28, date2: 2018-02-28</code></p>
 <p>Emails from the Matrix (Both sender email addresses and names are indexed):
 <code>from: Agent Smith</code></p>
 <p>Emails to someone in Big company after 2018.01.31 00:00:00:
-<code>date1: 2018-01-31, to: @bigcompany.com</code></p>
+<code>date1: 2018-01-31, to: bigcompany.com</code></p>
 <p>Emails from jane@aaa.fu OR bill@aaa.fu in 2018 March having any kind of attachment:
 <code>date1:2018-03-01, date2:2018-03-31, from: jane@aaa.fu OR bill@aaa.fu a:any</code></p>
-<p>Emails from jane@aaa.fu OR bill@aaa.fu on 2018.02.15 having any kind of attachment:
-<code>date1:2018-02-15, date2:2018-02-15, from: jane@aaa.fu OR bill@aaa.fu a:any</code></p>
 <p>Emails on 2018.02.15 that both jane@aaa.fu AND bill@aaa.fu received having any kind of attachment:
 <code>date1:2018-02-15, date2:2018-02-15, to: jane@aaa.fu bill@aaa.fu a:any</code></p>
-<p>Viagra spam bigger than 200 kB spoofing my email address as the sender, and having 'order', then 'now' in the body:
-<code>size:&gt;.2M, subject: viagra OR cialis, body: order &lt;&lt; now, from: my@email.address</code></p>
-<p>Emails with the following expression: ‘you have to know’:
-<code>“you have to know”</code></p>
-<p>Price list to jenny@aaa.fu, in pdf attachment(s) smaller than 150 kB:
+<p>Emails from Jane bigger than 200 kB, having 'order' in the body:
+<code>size:&gt;200k, from: jane@aaa.fu, body: order</code></p>
+<p>Emails with the following expression: 'you have to know':
+<code>"you have to know"</code></p>
+<p>Price list to jenny@aaa.fu, in an email with a pdf attachment, smaller than 150 kB:
 <code>size:&lt;150k, a: pdf, subject: price list, to: jenny@aaa.fu</code></p>
-<p>Price list to jenny@aaa.fu, in pdf attachment(s) not containing the word ‘discount’:
-<code>a: pdf, subject: price list !discount, to: jenny@aaa.fu</code></p>
 <p>Search using a wildcard for words like permission, permissions, permissing, etc.
 (Note that you need at least 5 characters before the * symbol):
 <code>permissi*</code></p>
@@ -629,56 +698,149 @@ subject or body expression.</p>
 </tr>
 <tr>
 <td>cat OR dog</td>
+<td>Having cat or dog. Write OR in upper case</td>
+</tr>
+<tr>
+<td>cat | dog</td>
 <td>Having cat or dog</td>
 </tr>
 <tr>
-<td>cat</td>
-<td>dog</td>
+<td>"cat dog"</td>
+<td>Having the expression "cat dog"</td>
 </tr>
 <tr>
-<td>“cat dog”</td>
-<td>Having the expression “cat dog”</td>
+<td>catal*</td>
+<td>Having a word that starts with catal</td>
 </tr>
 <tr>
-<td>!dog</td>
-<td>Not having dog</td>
+<td>cat !dog</td>
+<td>Having cat, but not dog. <code>cat -dog</code> is the same, and <code>cat !"big dog"</code> excludes an expression</td>
 </tr>
 <tr>
-<td>-dog</td>
-<td>Not having dog</td>
-</tr>
-<tr>
-<td>“cat dog” ~10</td>
-<td>Proximity search</td>
+<td>"cat dog" ~10</td>
+<td>Having cat and dog close to each other, within 10 words</td>
 </tr>
 <tr>
 <td>cat &lt;&lt; dog</td>
-<td>Before operator: cat has to precede dog</td>
+<td>Having cat somewhere before dog</td>
 </tr>
 </tbody>
 </table>
+<p>OR binds stronger than the space between the words: <code>price list OR invoice</code> finds the emails having price, and
+either list or invoice. Parentheses don't change this, they are ignored. AND between the words is optional.</p>
+<p>A search needs a word to find: <code>!dog</code> alone, or <code>cat OR !dog</code> is an error. An exclusion may be in another field, eg.
+<code>from: jane@example.com subject: !newsletter</code>. A hyphen before a number (<code>-20</code>) isn't an exclusion.</p>
+<p>Up to 2.4.4 <code>!dog</code> and <code>-dog</code> found the emails <strong>having</strong> dog, and <code>~10</code>, <code>&lt;&lt;</code> and AND didn't work.</p>
+<p>The other characters separate words, eg. <code>well-known</code> finds the emails having well and known.</p>
+<p>Chinese, Japanese, Korean and Thai words aren't in the index by default: searching for one is an error, except with
+semantic search. Up to 2.4.4 such a word was left out of the search.</p>
+<h3 id="attachment-types">Attachment types<a class="headerlink" href="#attachment-types" title="Permanent link">#</a></h3>
+<p>The type is a word of the content type of the attachment, as the sender set it:</p>
+<table>
+<thead>
+<tr>
+<th>Attachments</th>
+<th>Search for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any</td>
+<td><code>a: any</code></td>
+</tr>
+<tr>
+<td>PDF</td>
+<td><code>a: pdf</code></td>
+</tr>
+<tr>
+<td>Word</td>
+<td><code>a: word</code></td>
+</tr>
+<tr>
+<td>Excel</td>
+<td><code>a: excel</code></td>
+</tr>
+<tr>
+<td>PowerPoint</td>
+<td><code>a: powerpoint</code></td>
+</tr>
+<tr>
+<td>OpenDocument (LibreOffice)</td>
+<td><code>a: odf</code></td>
+</tr>
+<tr>
+<td>Images</td>
+<td><code>a: image</code></td>
+</tr>
+<tr>
+<td>Audio, video</td>
+<td><code>a: audio OR video</code></td>
+</tr>
+<tr>
+<td>Zip and other archives</td>
+<td><code>a: archive</code></td>
+</tr>
+<tr>
+<td>E-invoice (2.3.0+)</td>
+<td><code>a: einvoice</code>: XRechnung, UBL or CII XML, ZUGFeRD / Factur-X PDF</td>
+</tr>
+</tbody>
+</table>
+<p>Up to 2.4.4 <code>a: word</code>, <code>a: odf</code> and <code>a: archive</code> found nothing, and <code>a: excel</code> and <code>a: powerpoint</code> only the files of the
+old formats (xls, ppt). The <strong>Attachment</strong> filters of the <a href="#refine-the-search-results">Refine</a> panel also check the
+name of the file, not only its type.</p>
 <h3 id="advanced-or-guided-search">Advanced (or guided) search<a class="headerlink" href="#advanced-or-guided-search" title="Permanent link">#</a></h3>
-<p>The other search interface is the advanced or guided search. It's a popup window you can get by clicking on
-either the down arrow in the right corner of the search field or the “Advanced search” button.</p>
+<p>The other search interface is the advanced or guided search. Click on either the down arrow in the right corner of
+the search field or the “Advanced search” button to open it.</p>
 <p><img alt="" src="../images/advanced-search.png" /></p>
-<p>The quick search and the advanced search are equivalent, they give you the same possibilities to define a
-search query. The advanced search presents you a list of separated input fields giving a better visual
-view where you can specify the same fields (From, To, dates, etc.) as with the quick search.</p>
+<p>The advanced search presents you a list of separated input fields giving a better visual view where you can specify
+the same fields as with the quick search: from, to, subject, body, tags, notes, attachments, categories and dates,
+and for auditors the envelope sender. An email has to match all fields you fill in.</p>
+<ul>
+<li>The operators of the quick search work in the text fields, too, except the fields like <code>from:</code>.</li>
+<li><strong>Date range</strong>: pick the dates from the calendar, or click on <strong>Today</strong>, <strong>Last 7 days</strong>, <strong>Last 30 days</strong> or
+  <strong>Last 90 days</strong>. You may leave either of the dates empty.</li>
+<li><strong>Categories</strong>: the emails of any of the ticked categories, the custom ones of your organization, too.</li>
+<li><strong>Attachment</strong>: the emails having any of the ticked types.</li>
+</ul>
+<p>Up to 2.4.4 the <strong>Any</strong> and <strong>Word</strong> checkboxes found nothing, and <strong>Excel</strong> only the xls files.</p>
 <h3 id="recall-previous-search-queries">Recall previous search queries<a class="headerlink" href="#recall-previous-search-queries" title="Permanent link">#</a></h3>
 <p>You may see a down arrow at the right side of the search field. Click on it to see your previous search
-queries, then select the search term you want to execute again.</p>
+queries, then select the search term you want to execute again. It lists your last 20 quick searches, the advanced
+searches aren't in the list: <a href="#save-a-search-query">save</a> them if you need them again.</p>
 <p><img alt="" src="../images/search-history.png" /></p>
 <h3 id="save-a-search-query">Save a search query<a class="headerlink" href="#save-a-search-query" title="Permanent link">#</a></h3>
 <p>The UI lets you save then load search queries. It's especially handy if you entered a longer search expression
 or if you have to perform some regular searches. To save the current search query, click on the “Save query” button.</p>
-<p>From 2.4.2 the filters of the <a href="#refine-the-search-results">Refine</a> panel are saved with the search, and the saved
-searches list shows them under the search expression. You can save the same search expression more times with
-other filters.</p>
+<ul>
+<li>The search you ran last is saved, not what you have typed since.</li>
+<li>An advanced search is saved with the fields of its form. The dates are saved as they are, eg. a search for
+  the first quarter of 2026 always finds the emails of that quarter.</li>
+<li>From 2.4.2 the filters of the <a href="#refine-the-search-results">Refine</a> panel are saved with the search, too. You
+  can save the same search expression more times with other filters.</li>
+<li>Saving a search again puts it at the top of the list, and keeps its star.</li>
+<li>Up to 2.4.4 an advanced search with only the <strong>From</strong> field filled in was saved without it, and finds every email
+  when you load it: remove it, and save the search again.</li>
+</ul>
+<p>The search gets its name from the search expression, or from the main fields of the advanced search, eg.
+<code>from:jane.doe@example.com subject:invoice</code>. The search expression can be up to 512 characters.</p>
 <h3 id="execute-a-saved-search-criteria">Execute a saved search criteria<a class="headerlink" href="#execute-a-saved-search-criteria" title="Permanent link">#</a></h3>
 <p>Click on the “Load queries” button to recall your saved searches, then click on the appropriate search
-criteria to execute it. You may remove a saved query by clicking on the red trash bin icon next to the search expression.</p>
+criteria to execute it. The list shows the name of the search, the search expression, its filters, how many times
+you have used it, and when you used it last. The most recently saved ones are at the top.</p>
+<ul>
+<li><strong>Favorites</strong>: click on the star icon to keep a search in the Favorites section at the top of the list, and
+  click on it again to take it out.</li>
+<li><strong>Filter</strong>: type in the field above the list to find a search by its name, expression or folder.</li>
+<li><strong>Remove</strong>: click on the red trash bin icon next to the search expression. The search is removed at once,
+  without a confirmation.</li>
+</ul>
+<p>If a saved filter isn't available for you any more, the search runs without it, and the list names the filter.</p>
 <p>The saved queries belong to your account, not to the address you logged in with: if you have more addresses,
-any of them lists the same saved queries.</p>
+any of them lists the same saved queries. They can't be shared with other users.</p>
+<p>The Teams and Slack pages have their own saved searches, see <a href="../teams-archiving/#saved-searches">Teams archiving</a>
+and <a href="../slack-archiving/#saved-searches">Slack archiving</a>. The administrator may turn off the saved searches of the
+emails with the <code>saved_searches</code> key of <code>DISABLED_FEATURES_USER</code> and <code>DISABLED_FEATURES_AUDITOR</code>.</p>
 <p><img alt="" src="../images/search-saved.png" /></p>
 <h2 id="refine-the-search-results">Refine the search results<a class="headerlink" href="#refine-the-search-results" title="Permanent link">#</a></h2>
 <p>From 2.4.2 the <strong>Refine</strong> panel next to the search results shows what the
@@ -717,6 +879,49 @@ The message is shown in the preview pane to the right.</p>
 <p><img alt="" src="../images/view-message.png" /></p>
 <p>You don’t have to open a message to view its contents. You may simply hover over the subject text in the search results
 list to see the first few hundred bytes of the message.</p>
+<h2 id="view-the-thread-of-a-message">View the thread of a message<a class="headerlink" href="#view-the-thread-of-a-message" title="Permanent link">#</a></h2>
+<p>A thread is an email with the replies to it. In the search results a speech bubble marks the emails that are part
+of a thread. Open such an email, then click on <strong>View Thread</strong> in the toolbar (or on the speech bubble among the icons
+of the email).</p>
+<p>The emails of the thread take the place of the search results, the oldest one first, and the first one is opened.
+<strong>Exit Thread</strong> goes back to the search results where you left them, with the email you opened the thread from.</p>
+<p>In the thread view the list shows the sender, the subject, the date and the size only. Open an email to see
+its attachments, tags and notes.</p>
+<p>You see only the emails of the thread that you have access to. An auditor sees the whole thread. The removed emails are not
+shown to anyone. If you can't see any other email of the thread, then there's no speech bubble and no <strong>View Thread</strong>.</p>
+<h3 id="which-emails-belong-together">Which emails belong together<a class="headerlink" href="#which-emails-belong-together" title="Permanent link">#</a></h3>
+<p>Piler uses the headers of the emails, not the subject. A reply lists the earlier emails of the thread in its
+<code>References:</code> header, and the first one in the list is the email that started the thread. Emails with the same first
+reference are one thread, with the email that started it.</p>
+<p>So:</p>
+<ul>
+<li>Changing the subject of a reply doesn't start a new thread, and two emails with the same subject are not a thread
+  because of that.</li>
+<li>The email that started the thread doesn't have to be in the archive, its replies are still shown together.</li>
+<li>A forwarded email is usually part of the thread too, as most mail clients add the <code>References:</code> header to it.</li>
+<li>
+<p>The thread is a list by date, it doesn't show which email is the reply to which one.</p>
+</li>
+<li>
+<p>A reply without the <code>References:</code> header belongs to the thread of the email in its <code>In-Reply-To:</code> header.</p>
+</li>
+</ul>
+<p>If an email is missing from a thread, then look at its headers. These are not found:</p>
+<ul>
+<li>A reply that names only an email that isn't in the archive, and no other email of the thread names the same one. Eg. a
+  reply to a reply with only an <code>In-Reply-To:</code> header, if the email replied to was never archived or it was purged.</li>
+<li>On a multi-node archive two parts of a thread on two nodes, if they're linked only by an email you have no access to.</li>
+</ul>
+<p>The order in which the emails were archived doesn't matter. Up to 2.4.4 such a reply was found only if the email it names
+was archived before it, on the same node.</p>
+<p>Up to 2.4.4 the <code>In-Reply-To:</code> header wasn't used, nor the ids of <code>References:</code> without a space between them. The emails
+archived by such a version are corrected by <code>reindex -references</code>, see <a href="../reindex/#email-threads">Email threads</a>.</p>
+<p>On a multi-node archive <strong>View Thread</strong> collects the emails from all the nodes. Up to 2.4.4 it was shown only if the
+node of the opened email had another email of the thread.</p>
+<p>Your administrator may turn off the thread view (the <code>thread_view</code> key of <code>DISABLED_FEATURES_USER</code> and
+<code>DISABLED_FEATURES_AUDITOR</code>). For a summary of a long thread see
+<a href="../ai-features-user-guide/#summarize-thread">Summarize Thread</a>.</p>
+<p>The API has the same list: <code>GET /api/v1/message/{id}/thread</code>. It answers 404 if you have no access to the email.</p>
 <h2 id="tag-messages">Tag messages<a class="headerlink" href="#tag-messages" title="Permanent link">#</a></h2>
 <p>You may assign tags to selected emails. To do that perform a query providing the search results you want to tag, then
 select the appropriate messages you want to tag. Enter the tag name to the input field, and finally click on the tag icon.</p>

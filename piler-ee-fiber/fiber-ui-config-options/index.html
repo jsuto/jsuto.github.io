@@ -3204,6 +3204,7 @@
 <p>This documentation applies to Piler enterprise edition 2.0.0</p>
 <p>Revision #1</p>
 <p>Publication date: 2025-SEP-09</p>
+<p><strong>2.4.5 isn't released yet.</strong> This page already describes it, and marks what's different up to 2.4.4. See the <a href="../changelog/#245-unreleased">changelog</a>.</p>
 <hr />
 <p>The SIEM export (<code>SIEM_*</code>) is described in <a href="../siem/#settings">SIEM support</a>.</p>
 <hr />
@@ -4016,7 +4017,7 @@ preview (from 2.4.4), e.g. <code>30m</code>, <code>4h</code>.</p>
   of its removal: it's left out of the search, the message view, threads,
   downloads and eDiscovery. The purge deletes its stored file later; with
   the purge off it stays hidden for good.</li>
-<li>A legal hold wins: an email under an active legal hold (its sender or a
+<li>A <a href="../legal-hold/">legal hold</a> wins: an email under an active legal hold (its sender or a
   recipient, their domain or group, is a custodian) can't be removed. The
   data officer's approval is refused with the reason, and a user's removal
   request skips the held emails. The email stays visible to the auditors
@@ -4357,11 +4358,11 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="analytics_enabled">ANALYTICS_ENABLED<a class="headerlink" href="#analytics_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>true</code></p>
-<p>Description: Enable collection of analytics data used by the dashboard and billing reports.</p>
+<p>Description: Calculate the statistics of the <a href="../analytics/">Analytics</a> page in the background. The user dashboard, Provider Analytics and the billing report don't need it.</p>
 <hr />
 <h3 id="analytics_sync_interval">ANALYTICS_SYNC_INTERVAL<a class="headerlink" href="#analytics_sync_interval" title="Permanent link">#</a></h3>
 <p>Default value: <code>3600s</code></p>
-<p>Description: Interval at which the analytics background worker syncs aggregated usage data.</p>
+<p>Description: How often the statistics of the <a href="../analytics/">Analytics</a> page are calculated.</p>
 <hr />
 <h3 id="quota_notification_interval">QUOTA_NOTIFICATION_INTERVAL<a class="headerlink" href="#quota_notification_interval" title="Permanent link">#</a></h3>
 <p>Default value: <code>86400s</code></p>
@@ -4373,15 +4374,15 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="metrics_aggregator_delay">METRICS_AGGREGATOR_DELAY<a class="headerlink" href="#metrics_aggregator_delay" title="Permanent link">#</a></h3>
 <p>Default value: <code>60s</code></p>
-<p>Description: Delay between processing each tenant while aggregating health metrics (not a total run duration).</p>
+<p>Description: Multi-tenant mode: delay between two tenants while collecting the <a href="../health-page/#tenant-metrics">tenant metrics</a> of the health page (not a total run duration).</p>
 <hr />
 <h3 id="smart_insights_enabled">SMART_INSIGHTS_ENABLED<a class="headerlink" href="#smart_insights_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
-<p>Description: Enable the Smart Insights scanner, which detects sensitive information (SSN, credit card, IBAN, passport, etc.) in archived emails. See <code>docs/SCANNER-CONFIGURATION-GUIDE.md</code>.</p>
+<p>Description: Not used currently. The scanner always scans the emails of a single tenant installation. In a multi-tenant deployment enable it per tenant with <code>smart_insights_enabled</code> in the tenant's settings, see <a href="../smart-insights/">Smart Insights</a>.</p>
 <hr />
 <h3 id="scan_attachments">SCAN_ATTACHMENTS<a class="headerlink" href="#scan_attachments" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
-<p>Description: Also scan message attachments (not just body text) for sensitive information.</p>
+<p>Description: Not implemented yet, it has no effect: the scanner reads the subject and the body only.</p>
 <hr />
 <h3 id="scan_rate_limit">SCAN_RATE_LIMIT<a class="headerlink" href="#scan_rate_limit" title="Permanent link">#</a></h3>
 <p>Default value: <code>100</code></p>
@@ -4393,7 +4394,7 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="enabled_detectors">ENABLED_DETECTORS<a class="headerlink" href="#enabled_detectors" title="Permanent link">#</a></h3>
 <p>Default value: <code>ssn,credit_card,passport,iban</code></p>
-<p>Description: Comma-separated list of Smart Insights detectors to run. The SSN detector has a high false-positive rate in technical environments; consider disabling it there (see <code>docs/SCANNER-CONFIGURATION-GUIDE.md</code>).</p>
+<p>Description: Comma-separated list of Smart Insights detectors to run. The SSN detector has a high false-positive rate in technical environments; consider disabling it there. See <a href="../smart-insights/#pii-detection">Smart Insights</a>.</p>
 <hr />
 <h3 id="security_risk_enabled">SECURITY_RISK_ENABLED<a class="headerlink" href="#security_risk_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
@@ -4401,23 +4402,23 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="risk_alert_threshold">RISK_ALERT_THRESHOLD<a class="headerlink" href="#risk_alert_threshold" title="Permanent link">#</a></h3>
 <p>Default value: <code>60</code></p>
-<p>Description: Security risk score (0-100) above which an alert (email/SIEM) is triggered.</p>
+<p>Description: Store the security risk scores (0-100) from this value only. In a multi-tenant deployment it's the security threshold on the DLP page of the tenant. It doesn't send an alert, see <a href="../smart-insights/#dlp-rules-and-alerts">DLP rules and alerts</a>.</p>
 <hr />
 <h3 id="compliance_risk_enabled">COMPLIANCE_RISK_ENABLED<a class="headerlink" href="#compliance_risk_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
-<p>Description: Enable compliance risk scoring for scanned messages.</p>
+<p>Description: Enable compliance risk scoring for scanned messages. The compliance rules are disabled by default, enable the ones you need, see <a href="../smart-insights/#compliance-risk">Compliance risk</a>.</p>
 <hr />
 <h3 id="compliance_alert_threshold">COMPLIANCE_ALERT_THRESHOLD<a class="headerlink" href="#compliance_alert_threshold" title="Permanent link">#</a></h3>
 <p>Default value: <code>50</code></p>
-<p>Description: Compliance risk score (0-100) above which an alert (email/SIEM) is triggered.</p>
+<p>Description: Store the compliance risk scores (0-100) from this value only. In a multi-tenant deployment it's the compliance threshold on the DLP page of the tenant. It doesn't send an alert, see <a href="../smart-insights/#dlp-rules-and-alerts">DLP rules and alerts</a>.</p>
 <hr />
 <h3 id="percolate_categories_enabled">PERCOLATE_CATEGORIES_ENABLED<a class="headerlink" href="#percolate_categories_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
-<p>Description: Enable percolate-query-based automatic categorization of messages during scanning.</p>
+<p>Description: Apply the category rules of the <em>Compliance → Categories</em> page to the scanned emails, see <a href="../email-categories/#category-rules">Category rules</a>. The predefined and the custom categories don't depend on it. In a multi-tenant deployment it's <code>percolate_categories_enabled</code> in the settings of the tenant.</p>
 <hr />
 <h3 id="scanner_threads">SCANNER_THREADS<a class="headerlink" href="#scanner_threads" title="Permanent link">#</a></h3>
 <p>Default value: <code>1</code></p>
-<p>Description: Number of worker threads used by the scanner to process messages in parallel.</p>
+<p>Description: Number of worker threads (1-16) used by the scanner to process messages in parallel.</p>
 <hr />
 <h3 id="ml_phishing_enabled">ML_PHISHING_ENABLED<a class="headerlink" href="#ml_phishing_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
@@ -4436,7 +4437,7 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="capacity_warning_threshold_gb">CAPACITY_WARNING_THRESHOLD_GB<a class="headerlink" href="#capacity_warning_threshold_gb" title="Permanent link">#</a></h3>
 <p>Default value: <code>1024</code> (1 TB)</p>
-<p>Description: Total stored-data size, in GB, above which a capacity warning is shown in provider/tenant analytics.</p>
+<p>Description: Total stored-data size, in GB, above which <a href="../analytics/#provider-analytics">Provider Analytics</a> shows a capacity warning.</p>
 <hr />
 <h3 id="llm_base_url">LLM_BASE_URL<a class="headerlink" href="#llm_base_url" title="Permanent link">#</a></h3>
 <p>Default value: <code>http://localhost:11434</code></p>
@@ -4460,7 +4461,7 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="teams_enabled">TEAMS_ENABLED<a class="headerlink" href="#teams_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
-<p>Description: Enable Microsoft Teams message archiving.</p>
+<p>Description: Enable Microsoft Teams message archiving. See <a href="../teams-archiving/">Microsoft Teams archiving</a>, also for the settings of the collector.</p>
 <hr />
 <h3 id="teams_attachment_storage">TEAMS_ATTACHMENT_STORAGE<a class="headerlink" href="#teams_attachment_storage" title="Permanent link">#</a></h3>
 <p>Default value: <code>local</code></p>
@@ -4476,7 +4477,7 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="teams_s3_bucket">TEAMS_S3_BUCKET<a class="headerlink" href="#teams_s3_bucket" title="Permanent link">#</a></h3>
 <p>Default value: <code>teams</code></p>
-<p>Description: Base bucket name used for Teams attachment storage (combined with the prefix and tenant ID).</p>
+<p>Description: The bucket of the Teams attachments, for all tenants. Used only if it is changed from the default and <code>TEAMS_S3_BUCKET_PREFIX</code> is empty, otherwise the bucket is the prefix + <code>teams-&lt;tenantID&gt;</code>.</p>
 <hr />
 <h3 id="teams_s3_access_key">TEAMS_S3_ACCESS_KEY<a class="headerlink" href="#teams_s3_access_key" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
@@ -4496,35 +4497,35 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="teams_retention_enabled">TEAMS_RETENTION_ENABLED<a class="headerlink" href="#teams_retention_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
-<p>Description: Enable automatic deletion of Teams messages/attachments once their retention period expires.</p>
+<p>Description: Enable the purge of the Teams messages past their retention period. The messages are hidden from the search, the data and the attachments are not deleted, see <a href="../teams-archiving/#retention">Microsoft Teams archiving</a>.</p>
 <hr />
 <h3 id="teams_retention_days">TEAMS_RETENTION_DAYS<a class="headerlink" href="#teams_retention_days" title="Permanent link">#</a></h3>
 <p>Default value: <code>2555</code> (7 years)</p>
-<p>Description: Number of days Teams messages/attachments are retained before automatic deletion.</p>
+<p>Description: Number of days the Teams messages are retained.</p>
 <hr />
 <h3 id="teams_retention_check_interval">TEAMS_RETENTION_CHECK_INTERVAL<a class="headerlink" href="#teams_retention_check_interval" title="Permanent link">#</a></h3>
 <p>Default value: <code>86400s</code></p>
-<p>Description: Interval at which the Teams retention job checks for expired data.</p>
+<p>Description: Interval of the Teams retention purge. A run handles 1000 messages per tenant.</p>
 <hr />
 <h3 id="slack_enabled">SLACK_ENABLED<a class="headerlink" href="#slack_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
-<p>Description: Enable the Slack archiving UI and related settings panel.</p>
+<p>Description: Show the Slack archive in the GUI. See <a href="../slack-archiving/">Slack archiving</a> for the setup of the collector.</p>
 <hr />
 <h3 id="slack_workspace_id">SLACK_WORKSPACE_ID<a class="headerlink" href="#slack_workspace_id" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
-<p>Description: ID of the Slack workspace being archived.</p>
+<p>Description: ID of the archived Slack workspace (<code>T...</code>), used in the path of the files. If it's empty, the collector gets it from Slack.</p>
 <hr />
 <h3 id="slack_app_id">SLACK_APP_ID<a class="headerlink" href="#slack_app_id" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
-<p>Description: Slack App ID used for the archiving integration.</p>
+<p>Description: ID of the Slack app, optional, for information only.</p>
 <hr />
 <h3 id="slack_bot_token">SLACK_BOT_TOKEN<a class="headerlink" href="#slack_bot_token" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
-<p>Description: Slack bot token used by the Slack collector to access workspace data.</p>
+<p>Description: The bot token (<code>xoxb-...</code>) of the Slack app, required by the Slack collector.</p>
 <hr />
 <h3 id="slack_user_token">SLACK_USER_TOKEN<a class="headerlink" href="#slack_user_token" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
-<p>Description: Slack user token used by the Slack collector, where elevated/user-level scopes are required.</p>
+<p>Description: The user token (<code>xoxp-...</code>) of the Slack app, for the direct and group messages of the user who authorised the app. Without it these aren't archived.</p>
 <hr />
 <h3 id="slack_sync_interval_minutes">SLACK_SYNC_INTERVAL_MINUTES<a class="headerlink" href="#slack_sync_interval_minutes" title="Permanent link">#</a></h3>
 <p>Default value: <code>10</code></p>
@@ -4536,11 +4537,11 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="slack_archive_dms">SLACK_ARCHIVE_DMS<a class="headerlink" href="#slack_archive_dms" title="Permanent link">#</a></h3>
 <p>Default value: <code>true</code></p>
-<p>Description: Archive direct messages (1:1 conversations).</p>
+<p>Description: Archive the direct messages of the user of <code>SLACK_USER_TOKEN</code>.</p>
 <hr />
 <h3 id="slack_archive_group_dms">SLACK_ARCHIVE_GROUP_DMS<a class="headerlink" href="#slack_archive_group_dms" title="Permanent link">#</a></h3>
 <p>Default value: <code>true</code></p>
-<p>Description: Archive group direct messages (multi-person DMs).</p>
+<p>Description: Archive the group messages of the user of <code>SLACK_USER_TOKEN</code>.</p>
 <hr />
 <h3 id="slack_download_files">SLACK_DOWNLOAD_FILES<a class="headerlink" href="#slack_download_files" title="Permanent link">#</a></h3>
 <p>Default value: <code>true</code></p>
@@ -4560,11 +4561,11 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="slack_s3_bucket_prefix">SLACK_S3_BUCKET_PREFIX<a class="headerlink" href="#slack_s3_bucket_prefix" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
-<p>Description: Prefix prepended to the Slack S3 bucket name, e.g. <code>acme-</code> → bucket <code>acme-slack-&lt;tenantID&gt;</code>.</p>
+<p>Description: Prefix of the S3 bucket name, eg. with <code>acme-</code> the bucket is <code>acme-slack-&lt;tenant id&gt;</code>.</p>
 <hr />
 <h3 id="slack_s3_bucket">SLACK_S3_BUCKET<a class="headerlink" href="#slack_s3_bucket" title="Permanent link">#</a></h3>
 <p>Default value: <code>slack</code></p>
-<p>Description: Base bucket name used for Slack attachment storage (combined with the prefix and tenant ID).</p>
+<p>Description: The name of the bucket, used only if there's no prefix, and it isn't the default <code>slack</code>. Then all tenants use this bucket. Otherwise the bucket is the prefix + <code>slack-</code> + the tenant id.</p>
 <hr />
 <h3 id="slack_s3_access_key">SLACK_S3_ACCESS_KEY<a class="headerlink" href="#slack_s3_access_key" title="Permanent link">#</a></h3>
 <p>Default value: <code>""</code></p>
@@ -4584,11 +4585,11 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="slack_parallel_conversations">SLACK_PARALLEL_CONVERSATIONS<a class="headerlink" href="#slack_parallel_conversations" title="Permanent link">#</a></h3>
 <p>Default value: <code>3</code></p>
-<p>Description: Number of Slack conversations whose history is fetched concurrently during sync.</p>
+<p>Description: Number of Slack conversations read in parallel. Up to 2.4.4 set it to 1, see <a href="../slack-archiving/#setting-up-the-collector">Slack archiving</a>.</p>
 <hr />
 <h3 id="slack_parallel_threads">SLACK_PARALLEL_THREADS<a class="headerlink" href="#slack_parallel_threads" title="Permanent link">#</a></h3>
 <p>Default value: <code>5</code></p>
-<p>Description: Number of Slack thread-reply fetches performed concurrently during sync.</p>
+<p>Description: Number of Slack threads read in parallel. Up to 2.4.4 set it to 1, see <a href="../slack-archiving/#setting-up-the-collector">Slack archiving</a>.</p>
 <hr />
 <h3 id="slack_parallel_files">SLACK_PARALLEL_FILES<a class="headerlink" href="#slack_parallel_files" title="Permanent link">#</a></h3>
 <p>Default value: <code>3</code></p>
@@ -4596,11 +4597,11 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="slack_retention_enabled">SLACK_RETENTION_ENABLED<a class="headerlink" href="#slack_retention_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
-<p>Description: Enable automatic deletion of Slack messages/files once their retention period expires.</p>
+<p>Description: Hide the Slack messages older than the retention period, see <a href="../slack-archiving/#retention">Slack archiving</a>. It's a setting of the collector.</p>
 <hr />
 <h3 id="slack_retention_days">SLACK_RETENTION_DAYS<a class="headerlink" href="#slack_retention_days" title="Permanent link">#</a></h3>
 <p>Default value: <code>2555</code> (7 years)</p>
-<p>Description: Number of days Slack messages/files are retained before automatic deletion.</p>
+<p>Description: The retention period of the Slack messages, in days.</p>
 <hr />
 <h3 id="slack_retention_check_interval">SLACK_RETENTION_CHECK_INTERVAL<a class="headerlink" href="#slack_retention_check_interval" title="Permanent link">#</a></h3>
 <p>Default value: <code>86400s</code></p>

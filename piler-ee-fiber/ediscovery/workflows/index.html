@@ -679,10 +679,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#step-2-create-preservation-export" class="md-nav__link">
+  <a href="#step-2-create-a-legal-hold" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2: Create Preservation Export
+        Step 2: Create a Legal Hold
       
     </span>
   </a>
@@ -690,10 +690,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#step-3-document-hold" class="md-nav__link">
+  <a href="#step-3-create-preservation-export" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3: Document Hold
+        Step 3: Create Preservation Export
       
     </span>
   </a>
@@ -701,10 +701,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#step-4-periodic-verification" class="md-nav__link">
+  <a href="#step-4-document-hold" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4: Periodic Verification
+        Step 4: Document Hold
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-periodic-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Periodic Verification
       
     </span>
   </a>
@@ -1102,18 +1113,23 @@ Example: ACME_P001, ACME_P002, ACME_P003
 - Custodians under hold
 - Date range to preserve
 - Subject matter keywords</p>
-<h3 id="step-2-create-preservation-export">Step 2: Create Preservation Export<a class="headerlink" href="#step-2-create-preservation-export" title="Permanent link">#</a></h3>
+<h3 id="step-2-create-a-legal-hold">Step 2: Create a Legal Hold<a class="headerlink" href="#step-2-create-a-legal-hold" title="Permanent link">#</a></h3>
+<p>Ask the admin to create and activate a <a href="../../legal-hold/">legal hold</a> for the
+custodians. An export alone doesn't stop the purge from deleting the emails.
+The hold covers all emails of the custodians, it has no date range or
+keywords.</p>
+<h3 id="step-3-create-preservation-export">Step 3: Create Preservation Export<a class="headerlink" href="#step-3-create-preservation-export" title="Permanent link">#</a></h3>
 <p>Even if not producing immediately:
 1. Search and select all potentially relevant documents
 2. Create export with hold-specific prefix: <code>HOLD_SMITH_V_JONES</code>
 3. This creates a point-in-time snapshot</p>
-<h3 id="step-3-document-hold">Step 3: Document Hold<a class="headerlink" href="#step-3-document-hold" title="Permanent link">#</a></h3>
+<h3 id="step-4-document-hold">Step 4: Document Hold<a class="headerlink" href="#step-4-document-hold" title="Permanent link">#</a></h3>
 <p>Record:
 - Hold implementation date
 - Custodians notified
 - Bates range preserved
 - Search criteria used</p>
-<h3 id="step-4-periodic-verification">Step 4: Periodic Verification<a class="headerlink" href="#step-4-periodic-verification" title="Permanent link">#</a></h3>
+<h3 id="step-5-periodic-verification">Step 5: Periodic Verification<a class="headerlink" href="#step-5-periodic-verification" title="Permanent link">#</a></h3>
 <p>Quarterly or as needed:
 1. Re-run saved searches
 2. Identify new documents since hold

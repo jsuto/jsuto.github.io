@@ -1,0 +1,1037 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://docs.mailpiler.com/piler-ee-fiber/teams-archiving/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+    
+    
+      
+        <title>Microsoft Teams archiving - piler enterprise 2.x documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.618322db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#microsoft-teams-archiving" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-header__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            piler enterprise 2.x documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Microsoft Teams archiving
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-nav__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    piler enterprise 2.x documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://mailpiler.com/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#registering-the-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registering the application
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#setting-up-the-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setting up the collector
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Setting up the collector">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Packages
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checking-the-first-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the first run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#storing-the-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storing the files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#searching-the-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Searching the messages
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Searching the messages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#saved-searches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saved searches
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#who-can-see-the-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who can see the messages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#retention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retention
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Retention">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#legal-hold" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Legal hold
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multi-tenancy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multi-tenancy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrading-to-245" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading to 2.4.5
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="microsoft-teams-archiving">Microsoft Teams archiving<a class="headerlink" href="#microsoft-teams-archiving" title="Permanent link">#</a></h1>
+<p>This documentation applies to Piler enterprise edition releases 2.4+</p>
+<p>Revision #1</p>
+<p>Publication date: 2026-DEC-29</p>
+<p><strong>2.4.5 isn't released yet.</strong> This page already describes it, and marks what's different up to 2.4.4. See the <a href="../changelog/#245-unreleased">changelog</a>.</p>
+<p>Piler can archive the messages of Microsoft Teams next to the emails: the
+channels, the 1:1 and group chats, and the shared files.</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">#</a></h2>
+<p>The Teams collector (<code>teams-collector</code>) reads the messages from the Microsoft
+Graph API every 10 minutes, and writes them to the archive. The users search
+them on their own page, <strong>Teams</strong>, separately from the emails.</p>
+<table>
+<thead>
+<tr>
+<th>Archived</th>
+<th>Not archived</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Messages of the standard, private and shared channels, with the replies</td>
+<td>Meeting recordings and transcripts, calls</td>
+</tr>
+<tr>
+<td>1:1, group and meeting chats</td>
+<td>Images pasted into a message, only the uploaded files are downloaded</td>
+</tr>
+<tr>
+<td>Shared files, up to 25 MB by default. Those of the replies from 2.4.5</td>
+<td></td>
+</tr>
+<tr>
+<td>Reactions and mentions</td>
+<td>Private chats with a user of another organisation, if Microsoft doesn't give access to them</td>
+</tr>
+</tbody>
+</table>
+<p>Things to know before you start:</p>
+<ul>
+<li>You need the Teams add-on, ie. the <code>teams</code> feature in your license.</li>
+<li>You need an administrator of your Microsoft 365 tenant to register an
+  application, and to grant its permissions. An E3 plan is enough, E5 isn't
+  required.</li>
+<li>The collector polls, it isn't a journal: a message posted and deleted
+  between two runs may not be archived.</li>
+<li>Read the <a href="#limitations">limitations</a> before you rely on it for compliance.</li>
+</ul>
+<h2 id="registering-the-application">Registering the application<a class="headerlink" href="#registering-the-application" title="Permanent link">#</a></h2>
+<ol>
+<li>Open the <a href="https://entra.microsoft.com">Microsoft Entra admin center</a>,
+   <strong>App registrations</strong>, <strong>New registration</strong>. Pick a name, eg. <code>Piler Teams
+   archive</code>, and accounts in this organisational directory only. A redirect URI
+   isn't needed.</li>
+<li><strong>API permissions</strong>, <strong>Add a permission</strong>, <strong>Microsoft Graph</strong>,
+   <strong>Application permissions</strong> (not delegated). Add the ones below.</li>
+<li>Click <strong>Grant admin consent</strong>. All of them must have a green check mark.</li>
+<li><strong>Certificates &amp; secrets</strong>, <strong>New client secret</strong>. Copy its value, it's shown
+   only once. Set a reminder for its expiry: the archiving stops when it
+   expires.</li>
+<li>Note the <strong>Application (client) ID</strong> and the <strong>Directory (tenant) ID</strong> on
+   the overview page.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Team.ReadBasic.All</code></td>
+<td>List the teams</td>
+</tr>
+<tr>
+<td><code>Channel.ReadBasic.All</code></td>
+<td>List the channels</td>
+</tr>
+<tr>
+<td><code>ChannelMessage.Read.All</code></td>
+<td>Read the messages and replies of the channels</td>
+</tr>
+<tr>
+<td><code>ChannelMember.Read.All</code></td>
+<td>The members of the private and shared channels, ie. who may read them in the archive</td>
+</tr>
+<tr>
+<td><code>Chat.Read.All</code></td>
+<td>Read the chats and their members</td>
+</tr>
+<tr>
+<td><code>Files.Read.All</code></td>
+<td>Download the shared files</td>
+</tr>
+<tr>
+<td><code>User.Read.All</code></td>
+<td>List the users to find their chats, and the email address of the senders</td>
+</tr>
+</tbody>
+</table>
+<p>These permissions let the application read every chat of the organisation. Keep
+the client secret safe, and use the application for nothing else.</p>
+<p>To check the credentials:</p>
+<pre><code>curl -X POST &quot;https://login.microsoftonline.com/TENANT_ID/oauth2/v2.0/token&quot; \
+  -d &quot;client_id=CLIENT_ID&quot; \
+  -d &quot;client_secret=CLIENT_SECRET&quot; \
+  -d &quot;scope=https://graph.microsoft.com/.default&quot; \
+  -d &quot;grant_type=client_credentials&quot;
+
+curl -H &quot;Authorization: Bearer ACCESS_TOKEN&quot; https://graph.microsoft.com/v1.0/teams
+</code></pre>
+<h2 id="setting-up-the-collector">Setting up the collector<a class="headerlink" href="#setting-up-the-collector" title="Permanent link">#</a></h2>
+<p>The collector reads the same .env file as piler-ui. The GUI needs only
+<code>TEAMS_ENABLED=true</code> (and the S3 settings, if you use S3), the rest is for the
+collector:</p>
+<pre><code>TEAMS_ENABLED=true
+
+AZURE_TENANT_ID=00000000-0000-0000-0000-000000000000
+AZURE_CLIENT_ID=00000000-0000-0000-0000-000000000000
+AZURE_CLIENT_SECRET=xxxxxxxx
+
+MANTICORE_DSN=piler:piler123@tcp(manticore:9306)/
+</code></pre>
+<p>The collector has no default for <code>MANTICORE_DSN</code>, set it even if piler-ui works
+without it.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AZURE_TENANT_ID</code>, <code>AZURE_CLIENT_ID</code>, <code>AZURE_CLIENT_SECRET</code></td>
+<td></td>
+<td>The application registered above</td>
+</tr>
+<tr>
+<td><code>TEAMS_SYNC_INTERVAL_MINUTES</code></td>
+<td><code>10</code></td>
+<td>Minutes between two runs</td>
+</tr>
+<tr>
+<td><code>TEAMS_ARCHIVE_CHANNELS</code></td>
+<td><code>true</code></td>
+<td>Archive the channels</td>
+</tr>
+<tr>
+<td><code>TEAMS_ARCHIVE_CHATS</code></td>
+<td><code>true</code></td>
+<td>Archive the chats</td>
+</tr>
+<tr>
+<td><code>TEAMS_DOWNLOAD_FILES</code></td>
+<td><code>true</code></td>
+<td>Archive the shared files</td>
+</tr>
+<tr>
+<td><code>TEAMS_ATTACHMENT_STORAGE</code></td>
+<td><code>local</code></td>
+<td>Where to store the files: <code>local</code> or <code>s3</code></td>
+</tr>
+<tr>
+<td><code>TEAMS_ATTACHMENT_PATH</code></td>
+<td><code>/var/piler/teams</code></td>
+<td>The directory of the <code>local</code> storage</td>
+</tr>
+<tr>
+<td><code>TEAMS_MAX_ATTACHMENT_SIZE</code></td>
+<td><code>26214400</code></td>
+<td>Skip the larger files, in bytes, 0: no limit</td>
+</tr>
+<tr>
+<td><code>TEAMS_SKIP_VIDEO_FILES</code></td>
+<td><code>true</code></td>
+<td>Skip the files listed in <code>TEAMS_SKIP_EXTENSIONS</code></td>
+</tr>
+<tr>
+<td><code>TEAMS_SKIP_EXTENSIONS</code></td>
+<td><code>.mp4,.mov,.avi,.mkv,.wmv,.flv,.webm</code></td>
+<td>The extensions to skip</td>
+</tr>
+</tbody>
+</table>
+<p>It also needs the usual <code>DSN</code> and <code>LICENSE_FILE</code>, and the encryption key,
+<code>piler.key</code>. The other <code>TEAMS_*</code> settings are on the
+<a href="../fiber-ui-config-options/#teams_enabled">configuration options</a> page.</p>
+<p>Run a single collector for a tenant. Two of them would do the same work, and
+could hit Microsoft's request limits.</p>
+<h3 id="docker">Docker<a class="headerlink" href="#docker" title="Permanent link">#</a></h3>
+<p>Use the <code>sutoj/teams</code> image with the same version as piler-ui. Run it as the
+user of piler-ui, otherwise the GUI can't read the files stored locally:</p>
+<pre><code class="language-yaml">  teams:
+    image: sutoj/teams:${PILER_VERSION}
+    user: &quot;2001:1001&quot;
+    restart: unless-stopped
+    networks:
+      - piler
+    volumes:
+      - ./piler.env:/app/.env:ro
+      - ./piler.key:/etc/piler/piler.key:ro
+      - ./license.jwt:/etc/piler/license.jwt:ro
+      - piler_teams:/var/piler/teams
+</code></pre>
+<p>With the local storage mount the same volume to piler-ui, too, and make sure
+that the user 2001 can write it. With S3 you don't need the volume.</p>
+<h3 id="packages">Packages<a class="headerlink" href="#packages" title="Permanent link">#</a></h3>
+<p>The deb and rpm packages have the collector in
+<code>/usr/libexec/piler/teams-collector</code>, but no service for it. Create
+<code>/etc/systemd/system/piler-teams.service</code>:</p>
+<pre><code>[Unit]
+Description=Piler Teams collector
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=piler
+Group=piler
+WorkingDirectory=/var/piler
+Environment=PILER_ENV_FILE=/var/piler/.env
+Environment=LD_LIBRARY_PATH=/usr/local/lib
+ExecStart=/usr/libexec/piler/teams-collector
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<pre><code>install -d -o piler -g piler -m 0750 /var/piler/teams
+systemctl daemon-reload
+systemctl enable --now piler-teams
+</code></pre>
+<h3 id="checking-the-first-run">Checking the first run<a class="headerlink" href="#checking-the-first-run" title="Permanent link">#</a></h3>
+<p>The collector starts with a run, and logs the teams, the channels and the number
+of the messages:</p>
+<pre><code>✓ Teams archiving feature is licensed
+✓ Databases connected
+Found 4 teams
+  Sales / Deals: 12 new messages
+✓ Sync completed in 3.2s
+</code></pre>
+<p>The history isn't read at once: a run reads one page of a channel, so a busy
+channel needs several runs to catch up.</p>
+<h2 id="storing-the-files">Storing the files<a class="headerlink" href="#storing-the-files" title="Permanent link">#</a></h2>
+<p>The files are encrypted with <code>piler.key</code> (AES-256-GCM), both locally and in S3.
+They can't be recovered without the key, so <a href="../large-deployments/backup/">back it
+up</a>.</p>
+<p>For S3 set the following in the .env file of the collector <strong>and</strong> piler-ui:</p>
+<pre><code>TEAMS_ATTACHMENT_STORAGE=s3
+TEAMS_S3_ENDPOINT=s3.example.com
+TEAMS_S3_ACCESS_KEY=xxxxx
+TEAMS_S3_SECRET_KEY=xxxxx
+TEAMS_S3_BUCKET_PREFIX=acme-
+TEAMS_S3_REGION=us-east-1
+</code></pre>
+<ul>
+<li>The endpoint is a host name (and port), without <code>https://</code>. For a server
+  without TLS set <code>TEAMS_S3_USE_SSL=false</code>.</li>
+<li>The bucket is the prefix + <code>teams-</code> + the tenant id, eg. <code>acme-teams-piler</code>.
+  Without a prefix you may set a bucket name in <code>TEAMS_S3_BUCKET</code>, then all
+  tenants use that bucket.</li>
+<li>The collector creates the bucket if it doesn't exist. If the key may not
+  create buckets, create it in advance. The key needs <code>s3:ListBucket</code>,
+  <code>s3:GetObject</code> and <code>s3:PutObject</code>.</li>
+<li>Use S3 if you have more than one GUI node, since the local files are on
+  one node only.</li>
+</ul>
+<p>A file that's too large, has a skipped extension or fails to download is logged,
+and isn't tried again. Its message is still archived.</p>
+<h2 id="searching-the-messages">Searching the messages<a class="headerlink" href="#searching-the-messages" title="Permanent link">#</a></h2>
+<p>Click on the <strong>Teams</strong> button on the search page. You may use these operators in
+the search field, or the advanced search:</p>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>from:</code></td>
+<td><code>from:jane.doe@example.com</code>, <code>from:"Jane Doe"</code></td>
+</tr>
+<tr>
+<td><code>team:</code></td>
+<td><code>team:"Sales Team"</code></td>
+</tr>
+<tr>
+<td><code>channel:</code></td>
+<td><code>channel:general</code></td>
+</tr>
+<tr>
+<td><code>date:</code></td>
+<td><code>date:2026-01-31</code>, <code>date:2026-01-01..2026-03-31</code></td>
+</tr>
+<tr>
+<td><code>has:attachment</code></td>
+<td><code>has:attachment budget</code></td>
+</tr>
+</tbody>
+</table>
+<p>The rest is searched in the subject and in the text of the messages: all words
+must match. Use <code>"quarterly report"</code> for a phrase, <code>budget | forecast</code> for
+either word, and <code>*port*</code> for a part of a word. The names and the contents of the
+files aren't searched.</p>
+<p>If several teams have a channel with the same name (eg. General), <code>channel:</code>
+picks one of them. Select the channel in the advanced search instead.</p>
+<p>The results have buttons to see the whole thread or chat, and to download the
+files. <strong>Export</strong> creates a CSV file with the matching messages and their threads.</p>
+<h3 id="saved-searches">Saved searches<a class="headerlink" href="#saved-searches" title="Permanent link">#</a></h3>
+<p>Click on <strong>Save Search</strong>, and enter a name, and optionally a description. The
+<strong>Saved Searches</strong> menu lists your searches, and the ones shared with everybody.
+An auditor may share a search with all users of the tenant. Only its owner can change or remove a
+search, and an auditor a shared one.</p>
+<ul>
+<li>The filters of the advanced search are saved with the search, as operators, eg.
+  <code>from:"Jane Doe" date:2026-01-01..2026-03-31 budget</code>.</li>
+<li>Loading a saved search replaces the search and the filters on the page.</li>
+<li>The pencil icon changes the name, the description and the sharing. To change what
+  the search looks for, save a new one, and remove the old one.</li>
+<li>When a user is removed, their searches are removed, too, except the shared ones.</li>
+</ul>
+<p>Up to 2.4.4 the filters on the page narrowed a loaded search, the pencil icon replaced
+the saved search with the one on the page, and an end date without a start date wasn't
+saved.</p>
+<h2 id="who-can-see-the-messages">Who can see the messages<a class="headerlink" href="#who-can-see-the-messages" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Who can see it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard channel</td>
+<td>Every user of the tenant, not only the members of the team</td>
+</tr>
+<tr>
+<td>Private or shared channel</td>
+<td>The members of the channel</td>
+</tr>
+<tr>
+<td>Chat</td>
+<td>The participants of the chat</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>An auditor sees every message, unless limited to some
+  <a href="../email-categories/">categories</a>.</li>
+<li>The members are those at the time of the archiving: who joins later doesn't
+  see the earlier messages, and who leaves still sees the ones archived before.</li>
+<li>The members are matched by the email addresses of the piler user. If the
+  collector can't read the members of a private channel or a chat, then only
+  the auditors see those messages.</li>
+<li>The <a href="../permissions/">permission profiles</a> apply: view, download and export.</li>
+<li>To hide the Teams archive from a role, add <code>teams</code> to
+  <code>DISABLED_FEATURES_USER</code> or <code>DISABLED_FEATURES_AUDITOR</code>.</li>
+</ul>
+<h2 id="retention">Retention<a class="headerlink" href="#retention" title="Permanent link">#</a></h2>
+<p>The retention is off by default, the messages are kept forever. To turn it on:</p>
+<pre><code>TEAMS_RETENTION_ENABLED=true
+TEAMS_RETENTION_DAYS=2555
+TEAMS_RETENTION_CHECK_INTERVAL=86400s
+</code></pre>
+<p>The purge runs in piler-ui, 5 minutes after the start, then once a day. It hides
+the messages older than the retention period from the search and from the export.</p>
+<ul>
+<li>Up to 2.4.4 it handles 1000 messages in a run at most.</li>
+<li><strong>It doesn't delete the data.</strong> The purged messages are still in the index, and
+  their files in the storage, but piler doesn't show them to anybody. Up to 2.4.4
+  they are still visible in the thread and chat views, and the files can be downloaded.</li>
+</ul>
+<p>An auditor can see and change the retention under <strong>Teams</strong>, <strong>Retention</strong>. What is
+set there overrides the .env file, from the next run of the purge.</p>
+<p>The page saves the settings in the <code>settings_json</code> of the tenant, as <code>TEAMS_RETENTION_ENABLED</code> and
+<code>TEAMS_RETENTION_DAYS</code>. If you edit them by hand, write these keys in upper case.</p>
+<p>Up to 2.4.4 the .env file decides in a single tenant installation, the changes made
+on the page aren't used by the purge. In multi-tenant mode the purge starts only if
+<code>TEAMS_RETENTION_ENABLED=true</code> is in the .env file. So check the settings of the
+page before the upgrade.</p>
+<h3 id="legal-hold">Legal hold<a class="headerlink" href="#legal-hold" title="Permanent link">#</a></h3>
+<p>A legal hold on the same page exempts a message from the purge, until its
+expiry date, or until it's released. It needs the ID of the message: export the
+search to CSV, it's in the first column.</p>
+<p>This is for Teams messages only, it's separate from the legal holds of the
+emails.</p>
+<h2 id="multi-tenancy">Multi-tenancy<a class="headerlink" href="#multi-tenancy" title="Permanent link">#</a></h2>
+<p>The collector can find the tenants with <code>teams_archiving_enabled</code> in their
+settings. Up to 2.4.4 <strong>don't use it that way</strong>: it writes the teams, the
+channels and the files to the <code>piler</code> database instead of the tenant's, so the
+GUI shows no names and no files, and the users don't see the messages of the
+standard channels.</p>
+<p>In that case run a collector for each tenant in single tenant mode instead, with the
+database of the tenant, and its own application:</p>
+<pre><code>MULTI_TENANCY=false
+TENANT_ID=fictive
+DSN=piler:password@tcp(mysql:3306)/fictive
+TEAMS_ENABLED=true
+AZURE_TENANT_ID=...
+AZURE_CLIENT_ID=...
+AZURE_CLIENT_SECRET=...
+</code></pre>
+<p>These are for the collector only, don't change the .env file of piler-ui.</p>
+<h2 id="upgrading-to-245">Upgrading to 2.4.5<a class="headerlink" href="#upgrading-to-245" title="Permanent link">#</a></h2>
+<p>Stop the collector before you run the migrations, then start the new version.</p>
+<ul>
+<li>
+<p>The messages lost by an earlier version aren't read again by themselves. To
+  archive the ones still in Teams, delete the saved positions while the collector is
+  stopped, then the next run reads everything again. The messages already in the archive
+  aren't stored twice:</p>
+<p><code>DELETE FROM teams_sync_state;</code></p>
+</li>
+<li>
+<p>If one collector archives several tenants, then it reads everything again by itself,
+  because its data is in the database of the tenant now. The old rows stay in the
+  <code>piler</code> database.</p>
+</li>
+<li>
+<p>Migration 047 blocks the download of the files stored under a message of another
+  conversation, the files are kept. To see them:</p>
+<p><code>SELECT * FROM teams_attachment WHERE skipped_reason LIKE 'stored under%';</code></p>
+</li>
+</ul>
+<h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">#</a></h2>
+<p>As of 2.4.5:</p>
+<ul>
+<li><strong>Edited messages</strong>: the archive keeps the version it has read first. If
+  a message is edited later, the new text isn't archived. Up to 2.4.4 the new
+  messages read together with an edited one (up to 100) can be missing, too.</li>
+<li><strong>Deleted messages</strong>: a message deleted in Teams stays in the archive.</li>
+<li><strong>Large organisations</strong>: the collector asks for the chats of each user in every run,
+  so a run takes longer with many users. Up to 2.4.4 only the first page of the users,
+  teams, channels, chats and replies is read, that's 100 users by default.</li>
+<li><strong>Channels without change tracking</strong>: for some channels Microsoft refuses the
+  query of the changes. Such a channel is read in full at every run, so a large one
+  needs many requests. Up to 2.4.4 only its latest messages are archived, in the
+  first run, and the log has <code>Timestamp filter also failed</code>.</li>
+<li><strong>Export</strong>: at most 1000 matching messages. Split a larger export by date.</li>
+<li><strong>Search</strong>: the access rules and <code>has:attachment</code> are applied to a page of
+  results, so a user may see fewer hits on a page than there are.</li>
+<li>The messages aren't covered by the <a href="../gdpr-right-to-erasure/">GDPR erasure</a>,
+  the eDiscovery export and <a href="../smart-insights/">Smart Insights</a>.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Log or symptom</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Teams archiving is not licensed</code></td>
+<td>The license has no <code>teams</code> feature</td>
+</tr>
+<tr>
+<td><code>Teams archiving is not enabled</code></td>
+<td>Set <code>TEAMS_ENABLED=true</code> for the collector</td>
+</tr>
+<tr>
+<td><code>invalid DSN</code></td>
+<td>Set <code>MANTICORE_DSN</code> in the <code>user:password@tcp(host:port)/</code> format</td>
+</tr>
+<tr>
+<td><code>token request failed (HTTP 401)</code></td>
+<td>Wrong or expired client secret</td>
+</tr>
+<tr>
+<td><code>HTTP 403</code></td>
+<td>A permission is missing, or the admin consent wasn't granted</td>
+</tr>
+<tr>
+<td><code>Failed to get the members of the ... channel</code></td>
+<td>Add <code>ChannelMember.Read.All</code>, see the <a href="../changelog/">upgrade notes of 2.4.3</a></td>
+</tr>
+<tr>
+<td><code>Tenant Id mismatch</code>, <code>AclCheckFailed</code></td>
+<td>A chat hosted by another organisation, it can't be archived</td>
+</tr>
+<tr>
+<td><code>insufficient disk space</code></td>
+<td>Less than 1 GB is free, the files aren't stored</td>
+</tr>
+<tr>
+<td>A file can't be opened in the GUI</td>
+<td>Local storage: same volume and user for the collector and piler-ui. S3: the <code>TEAMS_S3_*</code> settings are missing from piler-ui</td>
+</tr>
+<tr>
+<td>No Teams button</td>
+<td><code>TEAMS_ENABLED=true</code> is missing from piler-ui, or the feature is disabled for the role</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
+      
+    
+  </body>
+</html>

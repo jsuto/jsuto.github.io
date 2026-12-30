@@ -1,0 +1,712 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://docs.mailpiler.com/piler-ee-fiber/health-page/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+    
+    
+      
+        <title>Health page - piler enterprise 2.x documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.618322db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#health-page" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-header__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            piler enterprise 2.x documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Health page
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="piler enterprise 2.x documentation" class="md-nav__button md-logo" aria-label="piler enterprise 2.x documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    piler enterprise 2.x documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://mailpiler.com/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#who-sees-what" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who sees what
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#service-health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Service health
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Service health">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#manticore-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Manticore search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#redis-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Redis cache
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#backup-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup status
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tenant-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tenant metrics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#system-information" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System information
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="System information">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#emails-that-couldnt-be-archived" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Emails that couldn't be archived
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#charts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Charts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#workers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#warnings-about-the-reverse-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warnings about the reverse proxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rest-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REST API
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="health-page">Health page<a class="headerlink" href="#health-page" title="Permanent link">#</a></h1>
+<p>This documentation applies to Piler enterprise edition releases 2.4+</p>
+<p>Revision #1</p>
+<p>Publication date: 2026-DEC-29</p>
+<p><strong>2.4.5 isn't released yet.</strong> This page already describes it, and marks what's different up to 2.4.4. See the <a href="../changelog/#245-unreleased">changelog</a>.</p>
+<p><strong>Admin &gt; Health</strong> shows the state of the services piler needs, the last backup, the
+host, and how many emails are archived.</p>
+<p>It's a snapshot made when you open the page, it doesn't refresh itself and doesn't send
+alerts. To be notified about a problem use the metrics, see
+<a href="../hosting/monitoring/">monitoring</a>.</p>
+<h2 id="who-sees-what">Who sees what<a class="headerlink" href="#who-sees-what" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Admin</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single tenant installation</td>
+<td>Everything below, except the workers and the tenant metrics</td>
+</tr>
+<tr>
+<td><code>piler</code> tenant of a multi-tenant installation</td>
+<td>Everything, except the two pie charts</td>
+</tr>
+<tr>
+<td>Customer tenant</td>
+<td>The tenant's own figures only: number of emails, size, indexed documents, charts. Nothing about the host or the services</td>
+</tr>
+</tbody>
+</table>
+<p>The page isn't shown on a small screen (phone).</p>
+<h2 id="service-health">Service health<a class="headerlink" href="#service-health" title="Permanent link">#</a></h2>
+<h3 id="database">Database<a class="headerlink" href="#database" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UP</td>
+<td>It answers</td>
+</tr>
+<tr>
+<td>DEGRADED</td>
+<td>Over 90% of the connections are in use, it answers in more than 1 second, or the replication is stopped</td>
+</tr>
+<tr>
+<td>DOWN</td>
+<td>It doesn't answer</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Connections: in use now / <code>max_connections</code></li>
+<li>Size: of the <code>piler</code> database. The databases of the customer tenants aren't included.</li>
+<li>Slow queries: since MariaDB was started, by its <code>long_query_time</code></li>
+<li>Replication: only if this server is a replica, and the database user of piler has the
+  <code>REPLICA MONITOR</code> privilege. A lag is shown, but it doesn't change the status.</li>
+</ul>
+<h3 id="manticore-search">Manticore search<a class="headerlink" href="#manticore-search" title="Permanent link">#</a></h3>
+<p>UP, DEGRADED (slower than 500 ms), or DOWN.</p>
+<p>On a multi-tenant installation the number of documents, and the size of the index on the disk
+and in the memory are shown, too. They are the totals of the main tables of the tenants, from
+the <a href="#tenant-metrics">tenant metrics</a>.</p>
+<h3 id="redis-cache">Redis cache<a class="headerlink" href="#redis-cache" title="Permanent link">#</a></h3>
+<p>UP or DOWN, with the hit rate since Redis was started, and the memory it uses.</p>
+<h3 id="backup-status">Backup status<a class="headerlink" href="#backup-status" title="Permanent link">#</a></h3>
+<p>The last backup of the database, the Manticore tables and the email store, from the
+<code>backup_status</code> table. The worst of the three counts:</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SUCCESS</td>
+<td>Every recorded backup is good</td>
+</tr>
+<tr>
+<td>WARNING</td>
+<td>A backup is older than 48 hours, or the last verification failed</td>
+</tr>
+<tr>
+<td>FAILED</td>
+<td>A backup failed</td>
+</tr>
+<tr>
+<td>UNKNOWN</td>
+<td>There's no recorded backup</td>
+</tr>
+</tbody>
+</table>
+<p><code>piler-backup.sh</code> fills in the table, and any other backup tool can do it, see
+<a href="../large-deployments/backup/#the-admin-health-page">the admin health page</a>. The master of a
+multi-node installation shows its own backups, not those of the workers.</p>
+<h2 id="tenant-metrics">Tenant metrics<a class="headerlink" href="#tenant-metrics" title="Permanent link">#</a></h2>
+<p>On a multi-tenant installation piler-ui collects the number of emails, their size and the
+number of indexed documents of the enabled tenants in the background, one tenant a minute by
+default (<a href="../fiber-ui-config-options/#metrics_aggregator_delay">METRICS_AGGREGATOR_DELAY</a>). So with
+100 tenants a figure may be more than an hour and a half old. After starting piler-ui the first
+tenant is read in 2 minutes.</p>
+<ul>
+<li>PENDING: the first round isn't over yet</li>
+<li>The emails and the size are everything received so far, the purged emails aren't subtracted.</li>
+<li>A removed tenant is still counted in the tracked tenants.</li>
+</ul>
+<h2 id="system-information">System information<a class="headerlink" href="#system-information" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>License expiry</td>
+<td>Red in the last 30 days</td>
+</tr>
+<tr>
+<td>CPU load, memory, uptime</td>
+<td>Of the host, not of the container</td>
+</tr>
+<tr>
+<td>Partitions</td>
+<td><code>/</code> and <code>/var/piler</code>, as piler-ui sees them. Yellow from 75%, red from 90%</td>
+</tr>
+<tr>
+<td>TIKA</td>
+<td>The answer of <code>TIKA_URL</code>, not shown on a multi-node installation</td>
+</tr>
+<tr>
+<td>Archive size</td>
+<td>Original (and stored) size of the archive, without the purged emails</td>
+</tr>
+<tr>
+<td>Swap</td>
+<td>Of the host, if it has any. Up to 2.4.4 it's never shown</td>
+</tr>
+<tr>
+<td>Error emails</td>
+<td>The files in the error directory. See <a href="#emails-that-couldnt-be-archived">below</a></td>
+</tr>
+</tbody>
+</table>
+<p>Everything is about the host of piler-ui. If MariaDB or Manticore is on another host, then
+watch the disks of that host, too.</p>
+<h3 id="emails-that-couldnt-be-archived">Emails that couldn't be archived<a class="headerlink" href="#emails-that-couldnt-be-archived" title="Permanent link">#</a></h3>
+<p><strong>Error emails</strong> should be 0. It's the <code>piler_error_dir_files</code> metric, counted by the piler
+daemon every minute. A <code>-</code> means that the number isn't known: the daemon isn't running, it has no
+<code>REDIS_ADDR</code>, or it's the master of a multi-node installation. Up to 2.4.4 it's always 0.</p>
+<p>What to do with these emails: see
+<a href="../archiving-pipeline/">Archiving pipeline and failure handling</a>.</p>
+<h2 id="charts">Charts<a class="headerlink" href="#charts" title="Permanent link">#</a></h2>
+<ul>
+<li>Received messages: archived emails per hour in the last 24 hours, or per day in the last 30
+  days. <code>tenant-stat-summary.sh</code> counts them from cron every 15 minutes, only the finished hours
+  and days, so the last point is always 0.</li>
+<li>Volume and number of messages: received, duplicate, ignored and purged emails, since the
+  beginning</li>
+</ul>
+<p>The daily chart works only if the time zone of the piler container (or host) and of the
+database is UTC. With another time zone it's empty, the hourly chart is good.</p>
+<h2 id="workers">Workers<a class="headerlink" href="#workers" title="Permanent link">#</a></h2>
+<p>On a multi-tenant multi-node installation the <code>piler</code> tenant has a table with the MySQL,
+Manticore and Redis status of each worker, from its <code>/healthz</code> page. If a worker is red without
+any status, then the master can't reach it, or its address is not in the
+<a href="../fiber-ui-config-options/#allowed_cidrs">ALLOWED_CIDRS</a> of the worker.</p>
+<p>If a worker is down, the page may load slowly, and the figures are of the other workers. A
+warning shows the number of the missing workers.</p>
+<h2 id="warnings-about-the-reverse-proxy">Warnings about the reverse proxy<a class="headerlink" href="#warnings-about-the-reverse-proxy" title="Permanent link">#</a></h2>
+<p>A warning on the top of the page means that piler-ui doesn't see the real address of the
+clients, so the audit, the logs and the login lockout may have a wrong address:</p>
+<table>
+<thead>
+<tr>
+<th>Warning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requests with forwarding headers came from an address not in TRUSTED_PROXIES</td>
+<td>Add your reverse proxy to <code>TRUSTED_PROXIES</code>, if the address is of your proxy</td>
+</tr>
+<tr>
+<td>The reverse proxy forwarded requests without a usable PROXY_HEADER</td>
+<td>Check <code>PROXY_HEADER</code> and the settings of the proxy</td>
+</tr>
+<tr>
+<td>Legal holds that protect nothing</td>
+<td>Create a new hold with the right value, then release the old one, see <a href="../legal-hold/#holds-that-protect-nothing">Legal hold</a></td>
+</tr>
+<tr>
+<td>TRUSTED_PROXIES has wide ranges</td>
+<td>List only the proxy</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="../reverse-proxy/">Reverse proxy and the client's address</a>. The numbers are counted since
+piler-ui was started.</p>
+<h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">#</a></h2>
+<p><code>GET /api/v1/admin/system/health</code> has the same data in JSON format for an admin, see
+<a href="../rest-api/">REST API</a>. For a monitoring system use <code>/healthz</code> and <code>/metrics</code>, they are made
+for that.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
+      
+    
+  </body>
+</html>

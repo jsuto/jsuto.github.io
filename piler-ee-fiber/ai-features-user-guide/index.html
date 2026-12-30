@@ -391,8 +391,8 @@
 
 <h1 id="ai-features-user-guide">AI Features User Guide<a class="headerlink" href="#ai-features-user-guide" title="Permanent link">#</a></h1>
 <p>This documentation applies to Piler enterprise edition releases 2.1.0+</p>
-<p>Revision #1</p>
-<p>Publication date: 2026-OCT-16</p>
+<p>Revision #2</p>
+<p>Publication date: 2026-DEC-29</p>
 <p>Piler can use a language model (LLM) to help you find and read archived email:</p>
 <ul>
 <li><strong>AI Search</strong>: ask for emails in plain language, Piler turns your question into a search</li>
@@ -476,7 +476,12 @@
 <li><strong>Action items</strong>: tasks, and who should do them</li>
 <li><strong>Timeline</strong>: the main steps of the conversation</li>
 </ul>
-<p>The summary is made from the emails of the thread that you can see, from the first part (about 1500 characters) of each one. A thread summary is kept for an hour.</p>
+<p>The summary is made from the emails of the thread that you can see, from the first part (about 1000 characters) of each one. A thread summary is kept for an hour.</p>
+<p>As of 2.4.4:</p>
+<ul>
+<li>If the thread has more than 50 emails, then the summary is made from the first 45 only, so the end of the conversation is missing from it.</li>
+<li>Summarize Thread doesn't work on a multi-node archive.</li>
+</ul>
 <hr />
 <h2 id="things-to-keep-in-mind">Things to keep in mind<a class="headerlink" href="#things-to-keep-in-mind" title="Permanent link">#</a></h2>
 <ul>
