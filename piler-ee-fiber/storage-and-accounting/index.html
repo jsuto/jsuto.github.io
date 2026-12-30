@@ -499,7 +499,8 @@
 <p>Choose <strong>By domain</strong> or <strong>By email</strong>, and use the arrows in the header of the table to sort it.</p>
 <p>If you have domains on the Domain page, then only the addresses of these domains are listed.
 Without domains every sender and recipient is listed, the outsiders, too.</p>
-<p><strong>Download CSV</strong> saves the table on the screen, in its current order, the sizes in bytes. An
+<p>The page shows 500 rows, click on <strong>Load More</strong> for the next ones.</p>
+<p><strong>Download CSV</strong> saves the whole table, in its current order, the sizes in bytes. An
 address starting with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> gets a <code>'</code> in front, otherwise a spreadsheet would run
 it as a formula. Up to 2.4.4 the sizes were the formatted ones (eg. <code>1.20 GB</code>), and a single
 tenant installation didn't have this button.</p>
@@ -515,7 +516,7 @@ tenant installation didn't have this button.</p>
 <tbody>
 <tr>
 <td>Users</td>
-<td>The number of users who have ever logged in</td>
+<td>The local users, and everybody who has logged in, without the removed ones</td>
 </tr>
 <tr>
 <td>Domains</td>
@@ -523,11 +524,11 @@ tenant installation didn't have this button.</p>
 </tr>
 <tr>
 <td>Storage</td>
-<td>The compressed size of everything archived so far. The purged emails are in it</td>
+<td>The compressed size of the archive, without the purged emails (up to 2.4.4 with them)</td>
 </tr>
 <tr>
 <td>Messages</td>
-<td>The number of emails archived so far, the purged ones, too</td>
+<td>The number of emails in the archive, without the purged ones (up to 2.4.4 with them)</td>
 </tr>
 </tbody>
 </table>
@@ -560,8 +561,8 @@ tenant sees only their own tenant.</p>
 <p>The chart has the last 12 months with data. An imported email counts in the month of the
 import, not in the month it was sent.</p>
 <p>The attachment statistics compare all the attachments with the different ones. An attachment
-sent in 100 emails is stored once, if it's exactly the same file. The purged attachments are
-counted, too.</p>
+sent in 100 emails is stored once, if it's exactly the same file. The purged attachments aren't
+counted (up to 2.4.4 they were).</p>
 <p>The total messages are the archived emails, the duplicates and the excluded ones together, the
 unique messages are the archived ones, and the percentages are of the total. The purged emails
 are in the numbers, too.</p>
@@ -572,7 +573,8 @@ messages were too low, even negative, and the percentages too high.</p>
 <li>Largest messages: the 10 largest emails. The removed and purged ones are left out. The To
   column has only one of the recipients.</li>
 <li>Largest unique attachments: the 10 largest ones, and how many emails have them. The total
-  impact is the size multiplied by the number of emails, ie. it includes the one stored copy.</li>
+  impact is what the single copy saves: the size multiplied by the number of emails minus one (up to
+  2.4.4 the stored copy was counted, too).</li>
 <li>Top users and top domains: the 10 largest senders and recipients. The outsiders are in the
   list, so you may see eg. a newsletter sender or a partner company. Use the accounting page
   for your own domains only.</li>
@@ -609,8 +611,16 @@ master needs <code>MULTINODES=1</code>, <code>NODE_TYPE=master</code> and <code>
 <td>The 10 largest of the top 10 of each worker. It's exact</td>
 </tr>
 <tr>
-<td>Largest attachments, top users, top domains</td>
-<td>Adds up the top 10 lists of the workers, so they are approximate: an address that isn't in the top 10 of a worker is missing that worker's share</td>
+<td>Largest attachments</td>
+<td>Adds up the number of emails in the top 10 lists of the workers</td>
+</tr>
+<tr>
+<td>Top users, top domains</td>
+<td>Adds up the top 1000 of each worker (up to 2.4.4 the top 10, so an address could be missing)</td>
+</tr>
+<tr>
+<td>Tenant list, storage growth forecast</td>
+<td>Adds up the counters. Up to 2.4.4 the master read its own database, so they were empty</td>
 </tr>
 </tbody>
 </table>
@@ -619,9 +629,6 @@ master needs <code>MULTINODES=1</code>, <code>NODE_TYPE=master</code> and <code>
   data of the others, and a warning with the number of the missing workers. Don't
   bill from an incomplete accounting. Up to 2.4.4 there was no warning.</li>
 <li>An email stored on two workers is counted twice.</li>
-<li>The storage and messages columns of the tenant list, and the storage growth forecast of the
-  <a href="../analytics/#storage-growth-forecast">Analytics</a> page are read from the database of the
-  master only, so they don't have the emails of the workers. The quota page asks the workers.</li>
 </ul>
 <h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">#</a></h2>
 <p>The endpoints are for admins, see the <a href="../rest-api/">REST API</a>:</p>
@@ -678,7 +685,8 @@ GET /api/v1/admin/storage/forecast
 <p>The sizes are in bytes.</p>
 <p>If some workers didn't answer the master, then the answer has their number: in the
 <code>X-Piler-Failed-Workers</code> header if it's a list, or in the <code>failed_workers</code> field of the
-<code>deduplication-stats</code> and <code>attachment-deduplication</code> endpoints.</p>
+<code>deduplication-stats</code> and <code>attachment-deduplication</code> endpoints.
+The admins of the customer tenants get 1 at most: it tells only that the figures are incomplete.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">#</a></h2>
 <h3 id="the-accounting-is-empty">The accounting is empty<a class="headerlink" href="#the-accounting-is-empty" title="Permanent link">#</a></h3>
 <ul>

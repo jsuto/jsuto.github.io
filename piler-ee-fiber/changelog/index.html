@@ -302,6 +302,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -369,7 +380,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security" class="md-nav__link">
+  <a href="#security_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -419,7 +430,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_1" class="md-nav__link">
+  <a href="#security_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -480,7 +491,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_2" class="md-nav__link">
+  <a href="#security_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -563,7 +574,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#security_3" class="md-nav__link">
+  <a href="#security_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -624,7 +635,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#security_4" class="md-nav__link">
+  <a href="#security_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -680,7 +691,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_5" class="md-nav__link">
+  <a href="#security_6" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -741,7 +752,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_6" class="md-nav__link">
+  <a href="#security_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -791,7 +802,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_7" class="md-nav__link">
+  <a href="#security_8" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -852,7 +863,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_8" class="md-nav__link">
+  <a href="#security_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -924,7 +935,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#security_9" class="md-nav__link">
+  <a href="#security_10" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -974,7 +985,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_10" class="md-nav__link">
+  <a href="#security_11" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -1035,7 +1046,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_11" class="md-nav__link">
+  <a href="#security_12" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -1146,7 +1157,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_12" class="md-nav__link">
+  <a href="#security_13" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -1340,7 +1351,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#security_13" class="md-nav__link">
+  <a href="#security_14" class="md-nav__link">
     <span class="md-ellipsis">
       
         Security
@@ -1502,6 +1513,9 @@ before you run them, and start the new versions after.</p>
 sync doesn't change the schema of the worker any more: if a rule table lacks a
 column of the master's, then the rules aren't updated, and the log has an error.
 The same goes for the legal holds, which are synced separately.</p>
+<p><strong>Upgrade step (multi-node):</strong> upgrade the master and the workers together. The master uses new
+fields of the workers' answers, so with older workers some figures of the health, analytics and
+storage pages are missing or wrong.</p>
 <p><strong>Upgrade step (threads):</strong> <code>reindex -references</code> puts the emails archived before the
 upgrade into the right thread. It's optional, see
 <a href="../reindex/#email-threads">Email threads</a>.</p>
@@ -1555,11 +1569,19 @@ never worked.</p>
   <a href="../email-categories/#searching-for-a-category">Searching for a category</a>.</li>
 <li>Multi-node: the workers get the custom email categories from the master.</li>
 <li><code>reindex -categories</code>, see <a href="../reindex/#email-categories">Email categories</a>.</li>
+<li>Multi-tenant: the admins of the customer tenants have the <a href="../analytics/">Analytics</a> page, with the statistics
+  of their own tenant.</li>
 <li>Legal hold: the holds that protect nothing are listed on the legal hold page
   and on the health page (API: <code>problems</code>, <code>legal_hold_problems</code>).</li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
+<li>Multi-node, multi-tenant: the tenants don't see the nodes of the provider. <code>GET /api/v1/system</code> has the
+  <code>workers</code> only for the admins of the main admin site (or of a single tenant installation), and a
+  tenant sees only that the figures are incomplete, not how many workers didn't answer.</li>
+<li>Health API: <code>evictions_1h</code> is <code>evictions</code> (it was always the number since Redis was started),
+  <code>lag_seconds</code> is null if it isn't known, and <code>avg_query_time_ms</code>, <code>avg_search_time_ms</code> and
+  <code>failed_searches_1h</code>, which were never filled in, are removed.</li>
 <li>Legal hold: the custodians are checked, and a wrong one is refused. A group is
   selected from a list, and it must have email addresses that can be found in
   the archive. The status endpoint only activates a hold, and only the release
@@ -1585,8 +1607,41 @@ never worked.</p>
   search for one is refused, or finds the semantic results only; the word was
   left out of the search before.</li>
 </ul>
+<h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
+<ul>
+<li>OpenTelemetry is upgraded to 1.48.0. The older one could write the exporter's headers to the log if
+  they are malformed. It matters only if you use tracing.</li>
+</ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>
+<li>Storage growth forecast: it's about the size of the archive now, without the purged emails. It was
+  about the emails stored in a month, and said "decreasing" at the beginning of most months. It works
+  on a multi-node master, too.</li>
+<li>Accounting page, the list of the tenants: the storage and the messages are without the purged emails,
+  and on a multi-node master they aren't 0.</li>
+<li>Multi-tenant: the statistics and the list of the tenants had only the domains the tenant was created
+  with, so the emails of a domain added later counted as incoming.</li>
+<li>Accounting page, multi-tenant: it failed if the default collation of MariaDB isn't <code>utf8mb4_unicode_ci</code>.</li>
+<li>Accounting page: a long list is shown 500 rows at a time, it could freeze the browser.</li>
+<li>Storage pages, multi-node: a user or a domain could be missing from the top 10 lists, or have a too low
+  number.</li>
+<li>Deduplication page: the purged attachments aren't counted, and the page loads faster. Insights page:
+  the savings of an attachment don't have the stored copy.</li>
+<li>Health page: the hourly chart was shifted if MariaDB has another time zone than piler.</li>
+<li>Health page: the daily chart was empty if the time zone isn't UTC, and both charts ended with a 0.</li>
+<li>Health page: a service or worker that hangs doesn't hold up the page for minutes. The table of
+  the workers is filled in with a single tenant, too, and a removed tenant isn't counted.</li>
+<li>Health page and metrics: the size of the databases (<code>db_size_bytes</code>) has the databases of the
+  tenants, so it may be much larger after the upgrade.</li>
+<li>Metrics: <code>db_replication_lag_seconds</code> was 0 if the replication is stopped, now it's missing. If the
+  status of the replication can't be read, the log says so.</li>
+<li>Provider Analytics: the purged emails and the removed users aren't in the totals, and only the
+  enabled tenants are counted. The fastest growing tenants compare the last two whole
+  months, not the unfinished one. With several nodes the lists have the right tenants.</li>
+<li>Analytics: the average size was the average of the days, a day or hour whose emails were deleted
+  kept its old numbers, and with several nodes the growth was too high and the email volume chart
+  was in reverse order.</li>
+<li>Analytics: the storage growth is calculated once a day, not in every hour.</li>
 <li>Email categories: the number of a custom category changed when another one was added,
   disabled or removed, so an auditor limited to a custom category could see the emails of
   another one.</li>
@@ -1746,7 +1801,7 @@ refused: a script that calls <code>/auth/refresh</code> has to log in again
 permission now, which a data officer doesn't have by its role: give a data
 officer who exports a profile with it. See
 <a href="../permissions/">Permission profiles</a>.</p>
-<h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
+<h3 id="security_1">Security<a class="headerlink" href="#security_1" title="Permanent link">#</a></h3>
 <p>The security fixes of 2.4.3, see the 2.4.3 section for the details:</p>
 <ul>
 <li>SAML login: security fix, details on 12 January 2027. The SAML
@@ -1880,7 +1935,7 @@ refused: a script that calls <code>/auth/refresh</code> has to log in again
 database, see <a href="../upgrade/#run-the-migrations">Run the migrations</a>. It adds
 an index on the <code>uid</code> column of the <code>email</code> table, for the user page of the
 admin. piler works without it, slower with many users.</p>
-<h3 id="security_1">Security<a class="headerlink" href="#security_1" title="Permanent link">#</a></h3>
+<h3 id="security_2">Security<a class="headerlink" href="#security_2" title="Permanent link">#</a></h3>
 <ul>
 <li>Security fix in the SAML login, details on 12 January 2027. Without
   SAML set up the SAML pages answer 404.</li>
@@ -2234,7 +2289,7 @@ admin. piler works without it, slower with many users.</p>
 <a href="../upgrade/#run-the-migrations">Run the migrations</a>. It makes <code>tenant_id</code>
 unique in <code>tenant_settings</code>. If it prints the tenant ids that have more
 than one row, remove the extra rows and run it again.</p>
-<h3 id="security_2">Security<a class="headerlink" href="#security_2" title="Permanent link">#</a></h3>
+<h3 id="security_3">Security<a class="headerlink" href="#security_3" title="Permanent link">#</a></h3>
 <ul>
 <li>A personal API token with the full scope could add a user, or set the
   password and role of a local user, through the admin API, and then sign
@@ -2559,7 +2614,7 @@ facet attributes. The Docker image runs it at every start. Then optionally
   the same address and cuts a search longer than 512 characters; 041 fixes
   the rest.</li>
 </ul>
-<h3 id="security_3">Security<a class="headerlink" href="#security_3" title="Permanent link">#</a></h3>
+<h3 id="security_4">Security<a class="headerlink" href="#security_4" title="Permanent link">#</a></h3>
 <ul>
 <li>A removed email (approved by the data officer, a GDPR erasure, the purge
   of a user's emails) could still be opened by its id, e.g. by an auditor,
@@ -2681,7 +2736,7 @@ user, e.g. <code>sudo -u piler pilerexport ...</code>. See
 <li>The dry run listed and counted the stored files that were already gone,
   and with S3 it counted every object and reported a stored size of 0.</li>
 </ul>
-<h3 id="security_4">Security<a class="headerlink" href="#security_4" title="Permanent link">#</a></h3>
+<h3 id="security_5">Security<a class="headerlink" href="#security_5" title="Permanent link">#</a></h3>
 <ul>
 <li>pilerexport was installed setuid piler, so other local accounts of the
   archive server could run it. It's no longer setuid: only root and the
@@ -2853,7 +2908,7 @@ examples of piler-examples set it. A script logging in to the REST API as
 a TOTP user needs the TOTP code now: use a personal API token instead.
 Messages reindexed with 2.3.2 or earlier may have lost their first header
 in the index: reindex them again after the upgrade.</p>
-<h3 id="security_5">Security<a class="headerlink" href="#security_5" title="Permanent link">#</a></h3>
+<h3 id="security_6">Security<a class="headerlink" href="#security_6" title="Permanent link">#</a></h3>
 <ul>
 <li>A user with TOTP could log in with the password only when piler couldn't
   read their settings, e.g. after a database error or with a migration not
@@ -2949,7 +3004,7 @@ in the index: reindex them again after the upgrade.</p>
 recommended: check the version and upgrade Manticore before piler, see
 <a href="../upgrade/#manticore-2500-or-newer-232">Manticore 25.0.0 or newer</a>.
 piler-ui doesn't start with an older Manticore.</p>
-<h3 id="security_6">Security<a class="headerlink" href="#security_6" title="Permanent link">#</a></h3>
+<h3 id="security_7">Security<a class="headerlink" href="#security_7" title="Permanent link">#</a></h3>
 <ul>
 <li>Some Manticore queries didn't escape their values properly: values
   taken from the headers of archived emails (with semantic search), from
@@ -3010,7 +3065,7 @@ piler-ui doesn't start with an older Manticore.</p>
 <a href="../upgrade/#run-the-migrations">Run the migrations</a>. 033 resets the date
 formats left over from 1.8.x, see
 <a href="../upgrade/#date-formats-231">Date formats</a>.</p>
-<h3 id="security_7">Security<a class="headerlink" href="#security_7" title="Permanent link">#</a></h3>
+<h3 id="security_8">Security<a class="headerlink" href="#security_8" title="Permanent link">#</a></h3>
 <ul>
 <li>piler-ui warns at startup if <code>JWT_SECRET</code> is the example value this
   documentation printed for native multi-node installs until 1 November</li>
@@ -3122,7 +3177,7 @@ an example. See
 <a href="../upgrade/#quotas-230">Quotas</a>,
 <a href="../upgrade/#metrics-through-a-reverse-proxy-230">Metrics through a reverse proxy</a> and
 <a href="../upgrade/#docker-the-error-directory-volume-230">Docker: the error directory volume</a>.</p>
-<h3 id="security_8">Security<a class="headerlink" href="#security_8" title="Permanent link">#</a></h3>
+<h3 id="security_9">Security<a class="headerlink" href="#security_9" title="Permanent link">#</a></h3>
 <ul>
 <li>Fixed the validation of access tokens when <code>JWT_SECRET</code> isn't set.
   piler-ui uses a random secret now when <code>JWT_SECRET</code> isn't set, and logs a
@@ -3499,7 +3554,7 @@ an example. See
 <li><code>POST /api/v1/message/lookup</code>: find an archived message by its
   Message-ID, also on the master of a multi-node setup.</li>
 </ul>
-<h3 id="security_9">Security<a class="headerlink" href="#security_9" title="Permanent link">#</a></h3>
+<h3 id="security_10">Security<a class="headerlink" href="#security_10" title="Permanent link">#</a></h3>
 <ul>
 <li>Per-message access checks extended to exports, similar messages,
   related attachments, bulk removal and message categories, matching the
@@ -3551,7 +3606,7 @@ an example. See
   installation.</li>
 </ul>
 <h2 id="222-2026-09-22">2.2.2 - 2026-09-22<a class="headerlink" href="#222-2026-09-22" title="Permanent link">#</a></h2>
-<h3 id="security_10">Security<a class="headerlink" href="#security_10" title="Permanent link">#</a></h3>
+<h3 id="security_11">Security<a class="headerlink" href="#security_11" title="Permanent link">#</a></h3>
 <ul>
 <li>Upgraded <code>grpc</code> and <code>go.opentelemetry.io/otel</code> to address
   <strong>CVE-2026-84304</strong> and related CVEs</li>
@@ -3586,7 +3641,7 @@ an example. See
 <li>S3 promotion window returning an empty <code>200</code> instead of <code>503</code></li>
 </ul>
 <h2 id="221-2026-09-06">2.2.1 - 2026-09-06<a class="headerlink" href="#221-2026-09-06" title="Permanent link">#</a></h2>
-<h3 id="security_11">Security<a class="headerlink" href="#security_11" title="Permanent link">#</a></h3>
+<h3 id="security_12">Security<a class="headerlink" href="#security_12" title="Permanent link">#</a></h3>
 <ul>
 <li>Upgraded <code>nanoid</code> to 3.3.18 to fix <strong>CVE-2026-67213</strong> (high severity)</li>
 </ul>
@@ -3640,7 +3695,7 @@ an example. See
 <li>Health page's "received messages" chart rendering incorrectly</li>
 </ul>
 <h2 id="215-2026-07-26">2.1.5 - 2026-07-26<a class="headerlink" href="#215-2026-07-26" title="Permanent link">#</a></h2>
-<h3 id="security_12">Security<a class="headerlink" href="#security_12" title="Permanent link">#</a></h3>
+<h3 id="security_13">Security<a class="headerlink" href="#security_13" title="Permanent link">#</a></h3>
 <ul>
 <li><code>grpc</code> bumped to v1.82.1 to fix security vulnerabilities</li>
 <li><code>gofiber</code> and <code>golang.org/x/net</code> upgraded (security-motivated)</li>
@@ -3739,7 +3794,7 @@ an example. See
 <p>The largest release in this window - unified archiving for chat platforms,
 GDPR right-to-erasure, passkey authentication, multi-master-node HA, and a
 round of <code>gosec</code>-driven security hardening.</p>
-<h3 id="security_13">Security<a class="headerlink" href="#security_13" title="Permanent link">#</a></h3>
+<h3 id="security_14">Security<a class="headerlink" href="#security_14" title="Permanent link">#</a></h3>
 <ul>
 <li>Passkey (WebAuthn) authentication support added</li>
 <li><code>gosec</code> static-analysis fixes applied across <code>reindex</code>, <code>imapimport</code>,

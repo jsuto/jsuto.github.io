@@ -430,7 +430,7 @@ the installation:</p>
 <tbody>
 <tr>
 <td>Analytics</td>
-<td>The admin of a single tenant installation</td>
+<td>The admin of a single tenant installation, and of a customer tenant (up to 2.4.4 only the first one)</td>
 <td>Statistics calculated in the background, every hour by default</td>
 </tr>
 <tr>
@@ -440,8 +440,8 @@ the installation:</p>
 </tr>
 </tbody>
 </table>
-<p>The admin of a customer tenant has neither, the Storage menu shows the usage of the
-tenant, see <a href="../storage-and-accounting/">storage and accounting</a>.</p>
+<p>The admin of a customer tenant sees only the statistics of their own tenant. The Storage menu shows more of
+its usage, see <a href="../storage-and-accounting/">storage and accounting</a>.</p>
 <h2 id="analytics_1">Analytics<a class="headerlink" href="#analytics_1" title="Permanent link">#</a></h2>
 <table>
 <thead>
@@ -495,16 +495,18 @@ tenant, see <a href="../storage-and-accounting/">storage and accounting</a>.</p>
   <a href="../gdpr-right-to-erasure/">erasure request</a> deletes the rows of the data subject.</li>
 </ul>
 <h3 id="storage-growth-forecast">Storage growth forecast<a class="headerlink" href="#storage-growth-forecast" title="Permanent link">#</a></h3>
-<p>The forecast needs at least 3 months of data. It uses the monthly counters, ie. how much
-was stored <strong>in a month</strong> (compressed), and not the size of the whole archive:</p>
+<p>The forecast needs at least 3 whole months of data. It's calculated from the monthly counters:</p>
 <ul>
-<li>Current: stored in the current month so far</li>
-<li>+1, +3, +6 months: the expected amount stored in that month, a linear projection of the
-  change since two months ago</li>
-<li>Confidence: low under 6 months of data, medium from 6, high from 12</li>
+<li>Current: the compressed size of the archive now, without the purged emails</li>
+<li>Growth: the average of the last 3 whole months: what was stored in them, minus what was purged</li>
+<li>+1, +3, +6 months: the expected size of the archive, if it grows at the same pace</li>
+<li>3-month average: the average size at the end of the last 3 whole months</li>
+<li>Confidence: low under 6 whole months of data, medium from 6, high from 12</li>
 </ul>
-<p>The current month isn't over, so the forecast is too low at the beginning of a month. Look
-at it in the last days of the month. To plan the disk space see <a href="../hosting/sizing/">sizing</a>.</p>
+<p>The import of many old emails counts as growth for 3 months. To plan the disk space see
+<a href="../hosting/sizing/">sizing</a>.</p>
+<p>Up to 2.4.4 it was about the emails stored <strong>in a month</strong>, not about the size of the archive, and
+the unfinished month was in it, so it said "decreasing" at the beginning of most months.</p>
 <h2 id="provider-analytics">Provider Analytics<a class="headerlink" href="#provider-analytics" title="Permanent link">#</a></h2>
 <table>
 <thead>
@@ -516,19 +518,19 @@ at it in the last days of the month. To plan the disk space see <a href="../host
 <tbody>
 <tr>
 <td>Total tenants</td>
-<td>Every tenant except <code>piler</code>, the disabled ones, too</td>
+<td>The enabled tenants without <code>piler</code>. Up to 2.4.4 the disabled ones, too</td>
 </tr>
 <tr>
 <td>Total storage</td>
-<td>Compressed size of everything stored so far. The purged emails aren't subtracted</td>
+<td>Compressed size of the emails of every tenant, without the purged ones (up to 2.4.4 with them)</td>
 </tr>
 <tr>
 <td>Total messages</td>
-<td>Emails received so far, according to the counters</td>
+<td>Emails in the archive according to the counters, without the purged ones (up to 2.4.4 with them)</td>
 </tr>
 <tr>
 <td>Total users</td>
-<td>Number of user ids given out in the tenants so far. It doesn't decrease when a user is removed</td>
+<td>The local users, and everybody who has logged in, without the removed ones (up to 2.4.4 with them)</td>
 </tr>
 <tr>
 <td>Top tenants by storage</td>
@@ -536,7 +538,7 @@ at it in the last days of the month. To plan the disk space see <a href="../host
 </tr>
 <tr>
 <td>Fastest growing tenants</td>
-<td>Compares what was stored in this month with the previous month</td>
+<td>Compares what was stored in the last whole month with the month before</td>
 </tr>
 <tr>
 <td>System-wide growth</td>
@@ -548,9 +550,9 @@ at it in the last days of the month. To plan the disk space see <a href="../host
 </tr>
 </tbody>
 </table>
-<p>The fastest growing tenants compare an unfinished month with a whole one, so most tenants
-have a negative value at the beginning of the month. "Current size" is what was stored in
-this month.</p>
+<p>"Current size" of the fastest growing tenants is their total storage. Up to 2.4.4 the list compared
+the unfinished month with the previous one, so most tenants had a negative value at the beginning
+of the month, and "Current size" was what was stored in this month.</p>
 <p>For the quotas and the invoicing use the quota pages and the
 <a href="../hosting/billing/">billing report</a>, not these figures.</p>
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">#</a></h2>
@@ -577,13 +579,13 @@ this month.</p>
 </table>
 <p>Restart piler-ui after changing them. The first calculation starts with piler-ui.</p>
 <p>With <code>ANALYTICS_ENABLED=false</code> the Analytics page keeps showing the last statistics.
-Provider Analytics, the forecast and the billing report don't need it. On a multi-tenant
-installation nothing on the GUI shows these statistics, so you may turn it off to spare the
-database some work.</p>
+Provider Analytics, the forecast and the billing report don't need it.</p>
 <p>The calculation reads the tables, and doesn't block archiving. With 1 million emails in the
 last two years it took about 10 seconds in our test, half of it for the storage growth, which
-reads the whole archive's metadata every time. If it's a burden on a large archive, then
-increase the interval.</p>
+reads the whole archive's metadata, but only once a day (up to 2.4.4 every time). If it's a burden on a large archive, then
+increase the interval. After the first calculation a tenant takes about 0.3 seconds with 200 000 emails, and
+1.4 seconds with 1 million, if the tables are in the memory of MariaDB. The tenants are calculated
+one after the other.</p>
 <h3 id="how-long-the-statistics-are-kept">How long the statistics are kept<a class="headerlink" href="#how-long-the-statistics-are-kept" title="Permanent link">#</a></h3>
 <p>A cleanup runs at 2 AM:</p>
 <table>
@@ -616,10 +618,13 @@ of their own emails, and the master adds them up when you open the page. The mas
 <li>If a worker can't be reached, or refuses the request, then the page shows the figures of
   the others, and a warning with the number of the missing workers. The log of the master
   has the reason.</li>
-<li>The top 10 lists are made of the top 10 of each worker, so they are approximate.</li>
+<li>Several nodes and tenants: the workers get the domains added on the Domain page in the hourly sync, so
+  until then the emails sent from a new domain count as incoming.</li>
+<li>The top 10 lists of the Analytics page are made of the top 10 of each worker, so they are
+  approximate. Provider Analytics has every tenant of the workers.</li>
 <li>An email stored on two workers is counted twice.</li>
-<li>The storage growth forecast is read from the database of the master only, so it doesn't have
-  the emails of the workers.</li>
+<li>The storage growth forecast adds up the monthly counters of the workers. Up to 2.4.4 the master read
+  its own database, so it had no forecast.</li>
 </ul>
 <h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">#</a></h2>
 <ul>
@@ -630,10 +635,11 @@ of their own emails, and the master adds them up when you open the page. The mas
   the upgrade repairs them, it takes longer (8 seconds with 1 million emails).</li>
 <li>The statistics start with the first calculation: there's no storage growth for the time
   before it.</li>
-<li>Provider Analytics: on the last days of some months (eg. on the 31st of December) the list
+<li>Up to 2.4.4, Provider Analytics: on the last days of some months (eg. on the 31st of December) the list
   of the fastest growing tenants is empty.</li>
-<li>Several nodes: the days of the email volume chart are in reverse order, and with more than
-  10 tenants the total tenants of Provider Analytics may be too low.</li>
+<li>Up to 2.4.4, several nodes: the days of the email volume chart are in reverse order, the growth
+  is the sum of the percentages of the workers, and with more than 10 tenants the total tenants of
+  Provider Analytics may be too low.</li>
 </ul>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">#</a></h2>
 <h3 id="the-page-is-empty">The page is empty<a class="headerlink" href="#the-page-is-empty" title="Permanent link">#</a></h3>

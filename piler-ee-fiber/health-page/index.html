@@ -552,7 +552,7 @@ tenant is read in 2 minutes.</p>
 <ul>
 <li>PENDING: the first round isn't over yet</li>
 <li>The emails and the size are everything received so far, the purged emails aren't subtracted.</li>
-<li>A removed tenant is still counted in the tracked tenants.</li>
+<li>A removed or disabled tenant isn't counted after the next round. Up to 2.4.4 it was, for ever.</li>
 </ul>
 <h2 id="system-information">System information<a class="headerlink" href="#system-information" title="Permanent link">#</a></h2>
 <table>
@@ -605,18 +605,20 @@ daemon every minute. A <code>-</code> means that the number isn't known: the dae
 <ul>
 <li>Received messages: archived emails per hour in the last 24 hours, or per day in the last 30
   days. <code>tenant-stat-summary.sh</code> counts them from cron every 15 minutes, only the finished hours
-  and days, so the last point is always 0.</li>
+  and days, so the chart ends with the last finished one.</li>
 <li>Volume and number of messages: received, duplicate, ignored and purged emails, since the
   beginning</li>
 </ul>
-<p>The daily chart works only if the time zone of the piler container (or host) and of the
-database is UTC. With another time zone it's empty, the hourly chart is good.</p>
+<p>A day is a day in the time zone of the piler container (or host). Up to 2.4.4 the daily chart was
+empty if it isn't UTC.</p>
 <h2 id="workers">Workers<a class="headerlink" href="#workers" title="Permanent link">#</a></h2>
-<p>On a multi-tenant multi-node installation the <code>piler</code> tenant has a table with the MySQL,
+<p>On a multi-node installation the <code>piler</code> tenant has a table (up to 2.4.4 it's filled in only with
+several tenants) with the MySQL,
 Manticore and Redis status of each worker, from its <code>/healthz</code> page. If a worker is red without
 any status, then the master can't reach it, or its address is not in the
 <a href="../fiber-ui-config-options/#allowed_cidrs">ALLOWED_CIDRS</a> of the worker.</p>
-<p>If a worker is down, the page may load slowly, and the figures are of the other workers. A
+<p>If a worker is down, the figures are of the other workers. The page waits for a worker for 5
+seconds (up to 2.4.4 it was 45 seconds for each). A
 warning shows the number of the missing workers.</p>
 <h2 id="warnings-about-the-reverse-proxy">Warnings about the reverse proxy<a class="headerlink" href="#warnings-about-the-reverse-proxy" title="Permanent link">#</a></h2>
 <p>A warning on the top of the page means that piler-ui doesn't see the real address of the

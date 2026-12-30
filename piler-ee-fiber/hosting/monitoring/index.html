@@ -556,7 +556,7 @@ masters each serves the same values.</p>
 </tr>
 <tr>
 <td><code>db_size_bytes</code></td>
-<td>Size of the databases whose name begins with <code>piler</code>: on a multi-tenant installation it doesn't have the databases of the tenants</td>
+<td>Size of the databases of piler and of the tenants, updated every hour. Up to 2.4.4 it doesn't have the databases of the tenants</td>
 </tr>
 <tr>
 <td><code>db_replication_running</code>, <code>db_replication_lag_seconds</code></td>
@@ -603,8 +603,9 @@ piler normally uses the primary, so watch the replica with its own exporter
 status:</p>
 <pre><code>GRANT SLAVE MONITOR ON *.* TO 'piler'@'%';
 </code></pre>
-<p>Set an alert for <code>db_replication_running == 0</code> first: if the replication has stopped,
-then the lag is 0.</p>
+<p>Set an alert for <code>db_replication_running == 0</code>, too: if the replication has stopped,
+then there's no <code>db_replication_lag_seconds</code> (up to 2.4.4 it's 0). Without the privilege neither metric
+exists, and the log of piler-ui has a line about it.</p>
 <h2 id="how-fresh-the-values-are">How fresh the values are<a class="headerlink" href="#how-fresh-the-values-are" title="Permanent link">#</a></h2>
 <p>The processes of piler-ui, the piler daemon and s3uploader keep their metrics in Redis, and
 <code>/metrics</code> adds them up, so it doesn't matter which process answers.</p>
