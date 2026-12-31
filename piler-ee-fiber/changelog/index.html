@@ -1491,7 +1491,7 @@ release of piler-ee, piler-smtp and the Scanner) or
 the releases with security fixes, which have a Security section).</p>
 <h2 id="245-unreleased">2.4.5 - unreleased<a class="headerlink" href="#245-unreleased" title="Permanent link">#</a></h2>
 <p><strong>This version isn't released yet</strong>, the latest one is 2.4.4. The list below may still change.</p>
-<p><strong>Upgrade step:</strong> migrations 046, 047, 048, 049, 050 and 051. Stop the Teams and Slack collectors
+<p><strong>Upgrade step:</strong> migrations 046, 047, 048, 049, 050, 051 and 052. Stop the Teams and Slack collectors
 before you run them, and start the new versions after.</p>
 <ul>
 <li>046 deletes the Smart Insights findings of the purged and removed emails, and
@@ -1510,6 +1510,7 @@ before you run them, and start the new versions after.</p>
   no threads and no pending conversations.</li>
 <li>051 copies the domains added after a tenant was created to the tenant. Nothing to do on a single tenant
   installation.</li>
+<li>052 is for the hourly and daily DLP alerts. Without it every alert is sent right away.</li>
 </ul>
 <p><strong>Upgrade step (multi-node):</strong> run the migrations on the workers, too. The hourly
 sync doesn't change the schema of the worker any more: if a rule table lacks a
@@ -1521,6 +1522,11 @@ storage pages are missing or wrong.</p>
 <p><strong>Upgrade step (threads):</strong> <code>reindex -references</code> puts the emails archived before the
 upgrade into the right thread. It's optional, see
 <a href="../reindex/#email-threads">Email threads</a>.</p>
+<p><strong>Upgrade step (Smart Insights):</strong> the emails scanned before the upgrade get the fixes below after a backfill only:
+the base64 encoded emails, the IBANs with spaces, the attachment sizes, the keywords. It's optional. Turn off the DLP alerts before it, see
+<a href="../smart-insights/#scanning-the-already-archived-emails">Scanning the already archived emails</a>. If the alert
+frequency is hourly or daily on the DLP page, then it takes effect with the upgrade. <code>SMART_INSIGHTS_ENABLED</code> and
+<code>SCAN_ATTACHMENTS</code> never had an effect in the .env file, you may delete them.</p>
 <p><strong>Upgrade step (domains, multi-tenant):</strong> if you added a domain to a tenant after it was created, then
 run <code>reindex -directions</code> for the tenant after migration 051. The emails sent from the domain are stored as
 inbound until then. If the tenant had no domains at first, then add <code>-internal</code>. See <a href="../reindex/#email-directions">Email directions</a>.</p>
@@ -1582,6 +1588,8 @@ never worked.</p>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
+<li><code>SMART_INSIGHTS_ENABLED</code> and <code>SCAN_ATTACHMENTS</code> are removed from the .env file, they had no effect. To turn off the scanner
+  of a single tenant, stop its service.</li>
 <li>Multi-node, multi-tenant: the tenants don't see the nodes of the provider. <code>GET /api/v1/system</code> has the
   <code>workers</code> only for the admins of the main admin site (or of a single tenant installation), and a
   tenant sees only that the figures are incomplete, not how many workers didn't answer.</li>
@@ -1620,6 +1628,21 @@ never worked.</p>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>
+<li>Smart Insights: the base64 encoded emails, the emails with a single quoted-printable body, and other character sets than
+  UTF-8 are decoded before the scan. Nothing was found in them until now.</li>
+<li>Smart Insights: the IBANs written with spaces are found, and the check digits are verified.</li>
+<li>Smart Insights: a keyword doesn't match inside another word any more: <em>shall</em> hid a card number, <em>meeting</em> made
+  an SSN of a number, and <em>refined</em> was threatening.</li>
+<li>Smart Insights: the rules on the size of the attachments work.</li>
+<li>Smart Insights: a phishing email flagged by both the rules and the machine learning model was counted twice.</li>
+<li>Smart Insights: the hourly and the daily DLP alerts work, they were always sent right away.</li>
+<li>DLP alerts: a recipient the mail server refused stopped the alert for everyone.</li>
+<li>Smart Insights: a backfill replaces the old detections and scores of the emails.</li>
+<li>Smart Insights: the page of an email said it "appears to be safe" also if it wasn't scanned. It tells now why there's no
+  finding. Only the auditors have the menu, the regular users got an error.</li>
+<li>Smart Insights: the dashboard doesn't count the purged and removed emails. The detections can be filtered by IBAN and
+  passport.</li>
+<li>The <code>-rate</code> and <code>-batch</code> options of the scanner work.</li>
 <li>Storage growth forecast: it's about the size of the archive now, without the purged emails. It was
   about the emails stored in a month, and said "decreasing" at the beginning of most months. It works
   on a multi-node master, too.</li>

@@ -4377,12 +4377,10 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <p>Description: Multi-tenant mode: delay between two tenants while collecting the <a href="../health-page/#tenant-metrics">tenant metrics</a> of the health page (not a total run duration).</p>
 <hr />
 <h3 id="smart_insights_enabled">SMART_INSIGHTS_ENABLED<a class="headerlink" href="#smart_insights_enabled" title="Permanent link">#</a></h3>
-<p>Default value: <code>false</code></p>
-<p>Description: Not used currently. The scanner always scans the emails of a single tenant installation. In a multi-tenant deployment enable it per tenant with <code>smart_insights_enabled</code> in the tenant's settings, see <a href="../smart-insights/">Smart Insights</a>.</p>
+<p>Removed in 2.4.5, it never had an effect. The scanner scans the emails whenever its service is running, see <a href="../smart-insights/">Smart Insights</a>.</p>
 <hr />
 <h3 id="scan_attachments">SCAN_ATTACHMENTS<a class="headerlink" href="#scan_attachments" title="Permanent link">#</a></h3>
-<p>Default value: <code>false</code></p>
-<p>Description: Not implemented yet, it has no effect: the scanner reads the subject and the body only.</p>
+<p>Removed in 2.4.5, it never had an effect.</p>
 <hr />
 <h3 id="scan_rate_limit">SCAN_RATE_LIMIT<a class="headerlink" href="#scan_rate_limit" title="Permanent link">#</a></h3>
 <p>Default value: <code>100</code></p>

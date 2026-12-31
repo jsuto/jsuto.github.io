@@ -592,7 +592,7 @@
 <h1 id="smart-insights">Smart Insights<a class="headerlink" href="#smart-insights" title="Permanent link">#</a></h1>
 <p>This documentation applies to Piler enterprise edition releases 2.4+</p>
 <p>Revision #1</p>
-<p>Publication date: 2026-DEC-29</p>
+<p>Publication date: 2026-DEC-31</p>
 <p><strong>2.4.5 isn't released yet.</strong> This page already describes it, and marks what's different up to 2.4.4. See the <a href="../changelog/#245-unreleased">changelog</a>.</p>
 <p>Smart Insights finds the emails in the archive that carry sensitive data
 (card numbers, social security numbers, IBANs, etc.), look like phishing or an
@@ -688,6 +688,8 @@ WHERE tenant_id = 'tenant1';
 <code>"true"</code>. A setting of the wrong type is ignored, and its default applies.</p>
 <p>The scanner reads the settings of the tenants again in every cycle, no restart
 is necessary.</p>
+<p>The scanner has two options that are used in place of the settings, eg. for a backfill: <code>-rate</code> (emails in a second, 0:
+no limit) and <code>-batch</code> (emails read from the database at once, 1-10000, 1000 by default). Up to 2.4.4 they have no effect.</p>
 <p><code>SCANNER_THREADS</code>, <code>ML_PHISHING_THRESHOLD</code> and <code>ML_PHISHING_MODEL_PATH</code> are
 global, set them in the .env file.</p>
 <h3 id="config-options">Config options<a class="headerlink" href="#config-options" title="Permanent link">#</a></h3>
@@ -803,8 +805,8 @@ tenant, see <a href="#alerts">Alerts</a>.</p>
 </tr>
 <tr>
 <td><code>iban</code></td>
-<td>International bank account numbers written without spaces</td>
-<td>the length used by the country</td>
+<td>International bank account numbers, in one piece or in groups with spaces</td>
+<td>the length used by the country, and the check digits</td>
 <td><code>DE****************3000</code></td>
 </tr>
 <tr>
@@ -843,12 +845,13 @@ number, then the words near it raise or lower it, eg.</p>
 <li>a 9 digit number next to <em>order</em>, <em>invoice</em> or <em>tracking</em> isn't an SSN</li>
 <li>a card number is 0.70, and every word like <em>card</em>, <em>visa</em> or <em>payment</em> adds
   0.05</li>
+<li>an IBAN is 0.85, since its check digits are right. It's dropped next to words like <em>example</em> or <em>test</em></li>
 <li>a passport number needs the word <em>passport</em> or <em>travel document</em> nearby, or
   several weaker ones, eg. <em>visa</em> and <em>nationality</em></li>
 </ul>
 <p><code>MIN_CONFIDENCE</code> is the limit to keep a match. At the default 0.80 a card number
 needs at least two of the words above. Lower it to 0.70 to find the card numbers
-and IBANs without any context, or raise it to 0.90 if you get too many false
+without any context, or raise it to 0.90 if you get too many false
 positives.</p>
 <h3 id="choosing-the-detectors">Choosing the detectors<a class="headerlink" href="#choosing-the-detectors" title="Permanent link">#</a></h3>
 <ul>
@@ -930,18 +933,26 @@ positives.</p>
 <td>eg. <em>legal action</em>, <em>account will be closed</em></td>
 </tr>
 <tr>
-<td>phishing rules</td>
+<td><code>suspected_phishing</code>, <code>phishing_attempt</code>, <code>high_confidence_phishing</code></td>
 <td>20, 35 or 50</td>
-<td>eg. a link pretending to be a known brand, by the confidence of the match</td>
+<td>the rules (eg. a link pretending to be a known brand) or the machine learning model flag the email, by the confidence. If both do, then the higher one counts, and 10 more</td>
+</tr>
+<tr>
+<td><code>pii_with_large_attachment</code></td>
+<td>25</td>
+<td>PII in an email with attachments over 5 MB together. Up to 2.4.4 it never applies</td>
 </tr>
 <tr>
 <td><code>ml_phishing_detected</code></td>
-<td>20, 35 or 50</td>
-<td>the machine learning model flags the email, by its confidence</td>
+<td>-</td>
+<td>the machine learning model flags the email</td>
 </tr>
 </tbody>
 </table>
 <p>The keyword factors count less for the emails of mailing lists.</p>
+<p>A keyword matches as a word of its own, or as its plural: <em>fine</em> matches in <em>fines</em>, but not in <em>refined</em>. The same
+goes for the compliance rules. Up to 2.4.4 it matches inside other words, too, and the phishing rules and the
+machine learning model are both added to the score.</p>
 <p>A recipient is external if its domain isn't among the domains of the tenant.
 Be sure to add all your domains, otherwise your internal emails are reported
 as sent outside.</p>
@@ -1042,7 +1053,7 @@ Compliance -&gt; Compliance Rules.</p>
 <tr>
 <td>High-Risk: Large Unencrypted Attachment</td>
 <td>15</td>
-<td>doesn't match currently, see <a href="#limitations">Limitations</a></td>
+<td>attachments over 10 MB together. Up to 2.4.4 it never matches</td>
 </tr>
 </tbody>
 </table>
@@ -1139,8 +1150,8 @@ installation:</p>
 <td>medium</td>
 </tr>
 <tr>
-<td>Large Attachments External</td>
-<td>medium, doesn't match currently, see <a href="#limitations">Limitations</a></td>
+<td>Large Attachments External (over 10 MB together)</td>
+<td>medium. Up to 2.4.4 it never matches</td>
 </tr>
 </tbody>
 </table>
@@ -1157,9 +1168,17 @@ a violation if any of these is true:</p>
 <li>the email has any PII detection</li>
 </ul>
 <p>The alert has the sender, the recipients, the subject, and the reasons of the
-violation, the masked values too, unless you turn them off. It's sent
-right away, one for each violation. The hourly and daily frequency have no
-effect yet.</p>
+violation, the masked values too, unless you turn them off.</p>
+<p>The frequency of the alerts:</p>
+<ul>
+<li><em>Immediate</em>: an email for each violation, right away</li>
+<li><em>Hourly</em>, <em>Daily</em>: one email with all the violations, an hour or a day after the first one of them.
+  It has the number of violations by severity, and lists at most 100 of them, the most severe ones first. The ones
+  acknowledged meanwhile are left out. If the email can't be sent, then the scanner tries it again.</li>
+</ul>
+<p>If the mail server can't be reached, then the hourly or daily email is tried again after 15 minutes. A recipient that the
+mail server refuses is left out, the others get the alert, and the scanner logs the refused address.</p>
+<p>Up to 2.4.4 the alerts are always immediate. On a multi-node setup each worker sends its own alerts.</p>
 <p>The alerts are sent through the smarthost, see <code>SMARTHOST</code> and the <code>SMTP_*</code>
 settings on the <a href="../fiber-ui-config-options/#smarthost">UI config options</a> page.
 The scanner sends the alerts, and the UI sends the test alert, so set them for
@@ -1179,12 +1198,12 @@ compliance and the DLP rules, and see the DLP violations.</p>
   matching rules, their weight, and the recommendation.</li>
 </ul>
 <p>You may open the email from each list.</p>
-<p><strong>A single email</strong>: open the email, then Insights -&gt; Smart Insights. "No security
-risks detected" means there's no stored score: the email may not be scanned
-yet, the check may be off, or its score is below the threshold.</p>
-<p>This menu is also shown to the regular users, but without the findings. To hide
-it from them, add <code>smart_insights</code> to
-<a href="../fiber-ui-config-options/#disabled_features_user">DISABLED_FEATURES_USER</a>.</p>
+<p>The numbers leave out the purged and the removed emails. Only the scores reaching the threshold are stored, so the
+levels below it are 0.</p>
+<p><strong>A single email</strong>: open the email, then Insights -&gt; Smart Insights. If there's no finding, then it tells
+whether the email isn't scanned yet, it couldn't be scanned, or it was scanned, but there's no stored
+score: the score is below the threshold, or the check is off. None of them means that the email is safe.</p>
+<p>Only the auditors have this menu. Up to 2.4.4 the regular users have it as well, without the findings.</p>
 <p>A review can be as simple as this:</p>
 <ol>
 <li>Start with the critical emails on the Security Risk and Compliance Risk tabs.</li>
@@ -1216,8 +1235,9 @@ docker compose start scanner
 </code></pre>
 <p>In a multi-tenant deployment add <code>-tenant &lt;tenant id&gt;</code> to process a single
 tenant only.</p>
-<p>The backfill updates the existing findings, but it doesn't remove the ones that
-wouldn't be found with the new settings, eg. those of a disabled detector.</p>
+<p>The backfill replaces the detections and the scores of each email, so the ones that aren't found any more
+are gone, eg. those of a disabled detector. If you turn off the security or the compliance check, then its old scores
+stay. The DLP violations stay as well, until you acknowledge them. Up to 2.4.4 the backfill removes nothing.</p>
 <h2 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">#</a></h2>
 <p>The speed depends on the size of the emails, the storage, and the enabled
 checks. The embeddings of the semantic search are usually the slowest part by
@@ -1266,7 +1286,8 @@ scanner goes on with the next one, and tries it again later: first after a minut
 <li>it's in an attachment, see <a href="#limitations">Limitations</a></li>
 <li>its confidence is below <code>MIN_CONFIDENCE</code>, since there's no matching word near
   the number</li>
-<li>the IBAN is written with spaces</li>
+<li>the email was scanned by 2.4.4 or older: they don't find the IBANs with spaces, and don't read the base64
+  encoded emails. Run a <a href="#scanning-the-already-archived-emails">backfill</a></li>
 </ul>
 <h3 id="internal-emails-are-reported-as-external">Internal emails are reported as external<a class="headerlink" href="#internal-emails-are-reported-as-external" title="Permanent link">#</a></h3>
 <p>Add the missing domains, see <a href="#security-risk">Security risk</a>, then run a
@@ -1280,13 +1301,12 @@ backfill.</p>
 </ul>
 <h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">#</a></h2>
 <ul>
-<li>The attachments aren't scanned, <code>SCAN_ATTACHMENTS</code> has no effect yet. For the
-  same reason the rules on the size of the attachments don't match.</li>
-<li>The body parts with base64 encoding aren't decoded, so the PII and the
+<li>The content of the attachments isn't scanned, only their size is used.</li>
+<li>Up to 2.4.4 the body parts with base64 encoding aren't decoded, so the PII and the
   keywords in them aren't found. These are mostly emails in non-Latin
-  languages, and some automated ones. Their subject is scanned.</li>
-<li>The IBANs are recognised without spaces only.</li>
-<li>The keywords match inside other words as well, eg. <em>fine</em> in <em>refined</em>.</li>
+  languages, and some automated ones.</li>
+<li>The machine learning model for phishing still gets the base64 encoded parts as they are, since it was trained on
+  them so. The phishing rules see the decoded text.</li>
 <li>The conditions and the weights of the rules can't be edited in the UI.</li>
 </ul>
 <h2 id="removed-emails">Removed emails<a class="headerlink" href="#removed-emails" title="Permanent link">#</a></h2>
