@@ -1598,7 +1598,7 @@ never worked.</p>
   minimum confidence, and the body patterns and <em>Has Attachment</em> count.</li>
 <li>Category rules: <em>Test Rule</em> runs the query on the archive. The filters can only compare the size and
   the number of the attachments, and a rule on the body or the attachment types is refused.</li>
-<li>The numbers of the <em>Email Categories</em> page don't have the purged and the erased emails, and an
+<li>The numbers of the <em>Email Categories</em> page don't have the removed, the purged and the erased emails, and an
   email with two categories is one in the total. The page and the message view show the icon and the label of a
   custom category.</li>
 <li><code>SMART_INSIGHTS_ENABLED</code> and <code>SCAN_ATTACHMENTS</code> are removed from the .env file, they had no effect. To turn off the scanner
@@ -1700,6 +1700,10 @@ never worked.</p>
 <li>Smart Insights: an immediate DLP alert was lost if the mail server was down, and the scan waited
   for the server at every alert.</li>
 <li>Email categories: a disabled category rule was still applied.</li>
+<li>Email categories: the <em>Email Categories</em> page can be read in the dark theme, and the error of a refused rule stays
+  in the form.</li>
+<li>Email categories, multi-node: the <em>Email Categories</em> page and the categories in the message view were empty on
+  the master.</li>
 <li>Email categories: an address or a domain in a category rule (<code>@senderdomain hr.example.com</code>) never matched
   or wasn't accepted.</li>
 <li>Email categories: a keyword or a sender domain with a capital letter never matched.</li>
