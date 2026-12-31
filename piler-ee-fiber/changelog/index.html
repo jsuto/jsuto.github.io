@@ -1491,7 +1491,7 @@ release of piler-ee, piler-smtp and the Scanner) or
 the releases with security fixes, which have a Security section).</p>
 <h2 id="245-unreleased">2.4.5 - unreleased<a class="headerlink" href="#245-unreleased" title="Permanent link">#</a></h2>
 <p><strong>This version isn't released yet</strong>, the latest one is 2.4.4. The list below may still change.</p>
-<p><strong>Upgrade step:</strong> migrations 046, 047, 048, 049 and 050. Stop the Teams and Slack collectors
+<p><strong>Upgrade step:</strong> migrations 046, 047, 048, 049, 050 and 051. Stop the Teams and Slack collectors
 before you run them, and start the new versions after.</p>
 <ul>
 <li>046 deletes the Smart Insights findings of the purged and removed emails, and
@@ -1508,6 +1508,8 @@ before you run them, and start the new versions after.</p>
 <li>049 fills in the thread of the emails archived by 1.x, about 20 seconds per million emails.</li>
 <li>050 adds the index the threads are found by, about 2 seconds per million emails. Without it there are
   no threads and no pending conversations.</li>
+<li>051 copies the domains added after a tenant was created to the tenant. Nothing to do on a single tenant
+  installation.</li>
 </ul>
 <p><strong>Upgrade step (multi-node):</strong> run the migrations on the workers, too. The hourly
 sync doesn't change the schema of the worker any more: if a rule table lacks a
@@ -1519,6 +1521,9 @@ storage pages are missing or wrong.</p>
 <p><strong>Upgrade step (threads):</strong> <code>reindex -references</code> puts the emails archived before the
 upgrade into the right thread. It's optional, see
 <a href="../reindex/#email-threads">Email threads</a>.</p>
+<p><strong>Upgrade step (domains, multi-tenant):</strong> if you added a domain to a tenant after it was created, then
+run <code>reindex -directions</code> for the tenant after migration 051. The emails sent from the domain are stored as
+inbound until then. If the tenant had no domains at first, then add <code>-internal</code>. See <a href="../reindex/#email-directions">Email directions</a>.</p>
 <p><strong>Upgrade step (custom categories):</strong> if you have custom email categories, then upgrade the
 scanner together with piler, and run <code>reindex -categories</code>, on a worker after its first
 hourly sync. The emails scanned before the
@@ -1569,6 +1574,7 @@ never worked.</p>
   <a href="../email-categories/#searching-for-a-category">Searching for a category</a>.</li>
 <li>Multi-node: the workers get the custom email categories from the master.</li>
 <li><code>reindex -categories</code>, see <a href="../reindex/#email-categories">Email categories</a>.</li>
+<li><code>reindex -directions</code>, see <a href="../reindex/#email-directions">Email directions</a>.</li>
 <li>Multi-tenant: the admins of the customer tenants have the <a href="../analytics/">Analytics</a> page, with the statistics
   of their own tenant.</li>
 <li>Legal hold: the holds that protect nothing are listed on the legal hold page
@@ -1621,6 +1627,17 @@ never worked.</p>
   and on a multi-node master they aren't 0.</li>
 <li>Multi-tenant: the statistics and the list of the tenants had only the domains the tenant was created
   with, so the emails of a domain added later counted as incoming.</li>
+<li>Multi-tenant: a domain added to a tenant after it was created wasn't known to the archiving, so the emails
+  sent from it were stored as inbound. The purge of a user's emails took the colleagues on
+  such a domain for outsiders, and deleted the emails they had in common entirely. The Domain page
+  now writes the domains of the tenant, too. The purge still knows a domain you remove there. The archiving uses a new domain within 30 minutes, on a worker after the
+  hourly sync.</li>
+<li>Single tenant, too: after a domain was removed on the Domain page, the purge of a user's emails deleted the emails
+  shared with a colleague on that domain entirely. The purge knows the removed domains now. It doesn't know the ones
+  removed with 2.4.4 or older.</li>
+<li>The purge of a user's emails skips an email if it can't read its other recipients because of a database error. It
+  deleted the email.</li>
+<li>Multi-tenant: the configuration report of a tenant doesn't tell the number of the workers.</li>
 <li>Accounting page, multi-tenant: it failed if the default collation of MariaDB isn't <code>utf8mb4_unicode_ci</code>.</li>
 <li>Accounting page: a long list is shown 500 rows at a time, it could freeze the browser.</li>
 <li>Storage pages, multi-node: a user or a domain could be missing from the top 10 lists, or have a too low
@@ -1657,6 +1674,15 @@ never worked.</p>
 <li>Threads: an email is found in its thread whatever the order the emails were archived in, and on
   whichever node they are. <strong>View Thread</strong> is shown on a multi-node archive if the rest of the thread is on
   other nodes, too.</li>
+<li>Summarize Thread works on a multi-node archive. Of a thread with more than 50 emails the last
+  5 are in the summary, too, and only the emails in the summary are read, so it's faster. If some emails
+  couldn't be read, then the panel says so.</li>
+<li>AI Summary and Summarize Thread leave out what the redaction rules (<code>ENABLE_REDACT</code>) hide in the message view.</li>
+<li>Redaction: if the rules couldn't be read from the database, then nothing was redacted for an hour. Now
+  the email isn't shown, and no AI summary is made of it, until they can be read.</li>
+<li>Threads: a reply to an email with a <code>Message-ID</code> over 255 bytes is in the thread. On a multi-node
+  archive a worker that doesn't answer delays a thread only once, and a search page with more than 100 results
+  (API) has the thread badges.</li>
 <li>Pending conversations: a conversation answered by a reply that names only the email before it isn't listed
   as pending any more.</li>
 <li>Threads: a reply with only an <code>In-Reply-To</code> header, or with <code>References</code> not separated

@@ -312,6 +312,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#email-directions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Email directions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-to-run-it" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -379,7 +390,7 @@ stored emails. Use it after restoring the archive without its search index,
 after a restore of an email, or to bring old index entries up to date with
 a newer piler (e.g. the e-invoice mark of 2.3.0, the address search of
 2.4.0).</p>
-<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; [-workers &lt;n&gt;] [-progress] [-missing | -participants | -facets | -references | -categories]
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; [-workers &lt;n&gt;] [-progress] [-missing | -participants | -facets | -references | -categories | -directions [-internal]]
 </code></pre>
 <table>
 <thead>
@@ -424,6 +435,14 @@ a newer piler (e.g. the e-invoice mark of 2.3.0, the address search of
 <tr>
 <td><code>-categories</code></td>
 <td>Only corrects the detected categories of the entries (from 2.4.5), see <a href="#email-categories">Email categories</a></td>
+</tr>
+<tr>
+<td><code>-directions</code></td>
+<td>Only corrects the direction of the emails from and to the domains added later (from 2.4.5), see <a href="#email-directions">Email directions</a></td>
+</tr>
+<tr>
+<td><code>-internal</code></td>
+<td>With <code>-directions</code>: also checks the emails stored as internal</td>
 </tr>
 </tbody>
 </table>
@@ -471,13 +490,13 @@ takes a fraction of the time of a reindex, can run while piler is archiving
 and users are searching, and can be interrupted and run again: the filled
 entries are left alone. The removed and purged emails have no entry, and
 get none.</p>
-<p><code>-missing</code>, <code>-participants</code>, <code>-facets</code>, <code>-references</code> and <code>-categories</code> can't be
+<p><code>-missing</code>, <code>-participants</code>, <code>-facets</code>, <code>-references</code>, <code>-categories</code> and <code>-directions</code> can't be
 combined: run them one after the other. A full reindex writes the attributes too, but
-it doesn't correct the threads and the categories.</p>
+it doesn't correct the threads, the categories and the directions.</p>
 <h2 id="email-threads">Email threads<a class="headerlink" href="#email-threads" title="Permanent link">#</a></h2>
 <p>Up to 2.4.4 a reply was left out of its <a href="../user-guide/#which-emails-belong-together">thread</a>
-if it had only an <code>In-Reply-To</code> header, or if the ids in its <code>References</code> header
-weren't separated by a space. The new emails are archived with the right thread,
+if it had only an <code>In-Reply-To</code> header, if the ids in its <code>References</code> header
+weren't separated by a space, or if the <code>Message-ID</code> it answers is longer than 255 bytes. The new emails are archived with the right thread,
 and <code>-references</code> corrects the ones already archived:</p>
 <pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; -references -progress
 </code></pre>
@@ -502,6 +521,25 @@ sync, so before it a worker that had custom categories of its own sets wrong num
 ran it too early, run it again.</p>
 <p>If an auditor is limited to an old number, then it prints a warning, see
 <a href="../email-categories/#auditors-limited-to-some-categories">Auditors limited to some categories</a>.</p>
+<h2 id="email-directions">Email directions<a class="headerlink" href="#email-directions" title="Permanent link">#</a></h2>
+<p>Up to 2.4.4 the archiving of a multi-tenant installation didn't know the domains that were added on the
+Domain page after the tenant was created. The emails sent from such a domain were stored
+as inbound, and the internal ones sent to it as outbound. <code>-directions</code> corrects them in the database
+and in the index, by the domains the tenant has now:</p>
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; -directions -progress
+</code></pre>
+<p>Run migration 051 first, it gives the tenant the missing domains. In a multi-node setup run the migration on
+the master and on the workers, then <code>-directions</code> on every worker.</p>
+<p>It doesn't read the emails, so checking 1 million takes some seconds, and correcting 100 000 of them 1-2
+minutes. It can run while piler is archiving, and it can be interrupted and run again. An
+email isn't changed because a domain was removed.</p>
+<p>If the tenant had no domains at all when its first emails arrived, then these were stored as internal. Add <code>-internal</code>
+to correct them, too:</p>
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; -directions -internal -progress
+</code></pre>
+<p>Use it only then: if you have removed a domain of the tenant with 2.4.4 or older, then the internal emails
+of that domain may become inbound or outbound.</p>
+<p>It also helps if a domain was missing for another reason, eg. it was added to a single tenant installation late.</p>
 <h2 id="when-to-run-it">When to run it<a class="headerlink" href="#when-to-run-it" title="Permanent link">#</a></h2>
 <p>Run the reindex once the <a href="../changelog-scanner/">Scanner</a> has caught up with
 the emails of the range. The reindex keeps the Smart Insights categories of

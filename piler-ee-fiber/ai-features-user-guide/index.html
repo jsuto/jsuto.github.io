@@ -476,12 +476,10 @@
 <li><strong>Action items</strong>: tasks, and who should do them</li>
 <li><strong>Timeline</strong>: the main steps of the conversation</li>
 </ul>
-<p>The summary is made from the emails of the thread that you can see, from the first part (about 1000 characters) of each one. A thread summary is kept for an hour.</p>
-<p>As of 2.4.4:</p>
-<ul>
-<li>If the thread has more than 50 emails, then the summary is made from the first 45 only, so the end of the conversation is missing from it.</li>
-<li>Summarize Thread doesn't work on a multi-node archive.</li>
-</ul>
+<p>The summary is made from the emails of the thread that you can see, from the first part (about 1000 characters) of each one. As with the summary of an email, quoted replies, signatures and legal disclaimers are removed first. A thread summary is kept for an hour.</p>
+<p>If the thread has more than 50 emails, then the summary is made from the first 45 and the last 5.</p>
+<p>If some of the emails couldn't be read, then the panel says that they are missing from the summary. Try again later, such a summary isn't kept.</p>
+<p>Up to 2.4.4 the last emails of a thread with more than 50 were missing from the summary, and Summarize Thread didn't work on a multi-node archive.</p>
 <hr />
 <h2 id="things-to-keep-in-mind">Things to keep in mind<a class="headerlink" href="#things-to-keep-in-mind" title="Permanent link">#</a></h2>
 <ul>
