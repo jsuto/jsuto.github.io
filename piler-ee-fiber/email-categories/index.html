@@ -539,7 +539,7 @@ legal. An email may be in several categories, or in none.</p>
 <tr>
 <td>Based on</td>
 <td>Keywords</td>
-<td>Your keywords, subject patterns, sender domains</td>
+<td>Your keywords, subject and body patterns, sender domains</td>
 <td>A Manticore query, eg. <code>@subject invoice</code></td>
 </tr>
 <tr>
@@ -642,8 +642,8 @@ a version are found after a <a href="../reindex/#email-categories">reindex -cate
 </table>
 <p>They have keywords in English, German, Spanish, French and Chinese. You can't
 change or turn them off.</p>
-<p><code>legal</code> and <code>security</code> need several matching keywords, so a single word, eg.
-<em>contract</em> in the subject, isn't enough for them.</p>
+<p><code>legal</code> and <code>security</code> need more than the others, so a general word in the body isn't
+enough for them. A telling word in the subject is, eg. <em>Contract</em> or <em>Security alert</em>.</p>
 <h2 id="how-an-email-is-scored">How an email is scored<a class="headerlink" href="#how-an-email-is-scored" title="Permanent link">#</a></h2>
 <p>Every category gets a score between 0 and 1 (0-100%) for the email, and it's
 assigned if the score reaches the minimum confidence of the category:</p>
@@ -657,27 +657,67 @@ assigned if the score reaches the minimum confidence of the category:</p>
 <tbody>
 <tr>
 <td>Keywords in the subject</td>
-<td>0.40 × matching keywords / all keywords</td>
+<td>0.40 × the share below</td>
 </tr>
 <tr>
 <td>Keywords in the first 1000 bytes of the body</td>
-<td>0.30 × matching keywords / all keywords</td>
+<td>0.30 × the share below</td>
 </tr>
 <tr>
 <td>Any of the subject patterns matches</td>
 <td>0.20</td>
 </tr>
 <tr>
+<td>Any of the body patterns matches in the first 100 kB of the body</td>
+<td>0.20</td>
+</tr>
+<tr>
 <td>The domain of the sender is in the list</td>
-<td>0.10</td>
+<td>0.20</td>
+</tr>
+<tr>
+<td><em>Has Attachment</em> is set, and the email has an attachment</td>
+<td>0.05, if anything above matches</td>
 </tr>
 </tbody>
 </table>
+<p>The share depends on the number of the matching keywords:</p>
+<table>
+<thead>
+<tr>
+<th>Matching keywords</th>
+<th>In the subject</th>
+<th>In the body</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.50</td>
+<td>0.30</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.80</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td>3 or more, or all of them</td>
+<td>1.00</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+<p>Up to 2.4.4 the share is the ratio of the matching keywords to all of them, a sender domain is
+worth 0.10, and the body patterns and the attachments don't count. From 2.4.5 more emails get
+a category. The emails scanned earlier don't change without a rescan.</p>
 <p>The scanner guesses the language of the email from its common words, and uses
 the keywords of that language only. If the category has no keywords in that
 language, or the language isn't one of the five above, then the English
 keywords are used.</p>
-<p>A keyword also matches inside a longer word: <code>order</code> matches <em>border</em>.</p>
+<p>The keywords of the custom categories also match inside a longer word: <code>order</code> matches
+<em>border</em>. From 2.4.5 the ones of the predefined categories match whole words only, except in
+German.</p>
 <h2 id="custom-categories">Custom categories<a class="headerlink" href="#custom-categories" title="Permanent link">#</a></h2>
 <p>Go to Compliance → Custom Categories, and click on <em>Add Category</em>.</p>
 <table>
@@ -698,11 +738,11 @@ keywords are used.</p>
 </tr>
 <tr>
 <td>Label</td>
-<td>The English label is mandatory. The message view shows the name, not the label</td>
+<td>The English label is mandatory. The message view and the <em>Email Categories</em> page show the icon and the label (up to 2.4.4 the name)</td>
 </tr>
 <tr>
 <td>Keywords</td>
-<td>Comma separated, per language. <strong>Write them in lowercase</strong>, a keyword with a capital letter never matches</td>
+<td>Comma separated, per language. The case doesn't matter. Up to 2.4.4 write them in lowercase, a keyword with a capital letter never matches</td>
 </tr>
 <tr>
 <td>Subject Patterns</td>
@@ -710,11 +750,11 @@ keywords are used.</p>
 </tr>
 <tr>
 <td>Body Patterns</td>
-<td>Saved, but not used yet</td>
+<td>The same for the body (from 2.4.5)</td>
 </tr>
 <tr>
 <td>From Domains</td>
-<td>Comma separated, in lowercase, eg. <code>github.com, gitlab.com</code>. Only the exact domain matches, not its subdomains</td>
+<td>Comma separated, eg. <code>github.com, gitlab.com</code>. Only the exact domain matches, not its subdomains</td>
 </tr>
 <tr>
 <td>Minimum Confidence</td>
@@ -722,52 +762,23 @@ keywords are used.</p>
 </tr>
 <tr>
 <td>Has Attachment</td>
-<td>Saved, but not used yet</td>
+<td>An email with an attachment gets 0.05 more (from 2.4.5). It isn't enough alone</td>
 </tr>
 </tbody>
 </table>
 <h3 id="choosing-the-keywords-and-the-minimum-confidence">Choosing the keywords and the minimum confidence<a class="headerlink" href="#choosing-the-keywords-and-the-minimum-confidence" title="Permanent link">#</a></h3>
-<p>The keyword score is relative to the number of the keywords, so <strong>the more
-keywords you add, the less a single one is worth</strong>. An email with one keyword in
-both the subject and the body gets:</p>
-<table>
-<thead>
-<tr>
-<th>Keywords in the category</th>
-<th>Score</th>
-<th>With the default 0.15</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>0.70</td>
-<td>assigned</td>
-</tr>
-<tr>
-<td>4</td>
-<td>0.18</td>
-<td>assigned</td>
-</tr>
-<tr>
-<td>5</td>
-<td>0.14</td>
-<td>not assigned</td>
-</tr>
-<tr>
-<td>7</td>
-<td>0.10</td>
-<td>not assigned</td>
-</tr>
-</tbody>
-</table>
+<p>With the default minimum confidence of 0.15 any of these is enough:</p>
 <ul>
-<li>Use a few specific keywords rather than a long list of general ones.</li>
-<li>Prefer a subject pattern if a single word is enough: any match is worth 0.20,
-  however many alternatives the pattern has.</li>
-<li>A sender domain is worth 0.10. If the domain alone should be enough, set the
-  minimum confidence to 0.1.</li>
-<li>If too many emails are in the category, raise the minimum confidence.</li>
+<li>one keyword in the subject (0.20),</li>
+<li>two keywords in the body (0.18),</li>
+<li>a subject or a body pattern (0.20),</li>
+<li>a sender domain (0.20).</li>
+</ul>
+<p>One keyword in the body isn't enough (0.09), unless it's the only keyword of the category.</p>
+<ul>
+<li>If too many emails are in the category, raise the minimum confidence, or use more specific
+  keywords.</li>
+<li>Use a pattern for something a keyword can't describe, eg. a ticket number: <code>TICKET-\d+</code>.</li>
 </ul>
 <p>For example a category for the emails of the build systems:</p>
 <table>
@@ -800,7 +811,7 @@ both the subject and the body gets:</p>
 </tr>
 <tr>
 <td>Minimum Confidence</td>
-<td>0.1</td>
+<td>0.15</td>
 </tr>
 </tbody>
 </table>
@@ -809,10 +820,9 @@ both the subject and the body gets:</p>
 custom categories of the tenant. Nothing is saved:</p>
 <pre><code>/usr/libexec/piler/scanner -test /path/to/email.eml -tenant fictive
 </code></pre>
-<p>Leave out <code>-tenant</code> in a single tenant installation. The test doesn't recognise
+<p>Leave out <code>-tenant</code> in a single tenant installation. Up to 2.4.4 the test doesn't recognise
 the domain of a sender with a display name, eg.
-<code>From: Jane Doe &lt;jane.doe@example.com&gt;</code>, so the score may be 0.10 lower than the
-one the email gets when it's scanned.</p>
+<code>From: Jane Doe &lt;jane.doe@example.com&gt;</code>.</p>
 <h3 id="searching-for-a-category">Searching for a category<a class="headerlink" href="#searching-for-a-category" title="Permanent link">#</a></h3>
 <p>Search for <code>cat: devops</code>, or tick the category in the advanced search. A disabled
 category can be searched, too. If a category rule has the same name, then <code>cat:</code> finds
@@ -870,8 +880,6 @@ one to search for, eg. <code>cat: invoices</code>.</p>
 </tr>
 </tbody>
 </table>
-<p>In the addresses and the domains write an <code>X</code> instead of the <code>@</code>, <code>.</code>, <code>-</code>, <code>_</code>
-and <code>+</code> characters:</p>
 <table>
 <thead>
 <tr>
@@ -889,19 +897,21 @@ and <code>+</code> characters:</p>
 <td>any of the two words</td>
 </tr>
 <tr>
-<td><code>@senderdomain hrXexampleXcom</code></td>
+<td><code>@senderdomain hr.example.com</code></td>
 <td>emails from hr.example.com</td>
 </tr>
 <tr>
-<td><code>@sender janeXdoeXexampleXcom</code></td>
+<td><code>@sender jane.doe@example.com</code></td>
 <td>emails from jane.doe@example.com</td>
 </tr>
 <tr>
-<td><code>@rcptdomain exampleXcom</code></td>
+<td><code>@rcptdomain example.com</code></td>
 <td>emails sent to example.com</td>
 </tr>
 </tbody>
 </table>
+<p>Up to 2.4.4 write an <code>X</code> instead of the <code>@</code>, <code>.</code>, <code>-</code>, <code>_</code> and <code>+</code> characters in the addresses
+and the domains: <code>@senderdomain hrXexampleXcom</code>. It works in 2.4.5, too.</p>
 <p>You may also give the part before the <code>@</code>, or a word of the address: <code>@sender
 noreply</code> matches every email sent from a noreply address.</p>
 <p>Combine the conditions like this:</p>
@@ -926,11 +936,11 @@ noreply</code> matches every email sent from a noreply address.</p>
 <td><em>vacation</em>, but not <em>draft</em></td>
 </tr>
 <tr>
-<td><code>@senderdomain exampleXcom @subject report</code></td>
+<td><code>@senderdomain example.com @subject report</code></td>
 <td>both conditions</td>
 </tr>
 <tr>
-<td><code>(@senderdomain hrXexampleXcom) | (@subject (payroll | vacation))</code></td>
+<td><code>(@senderdomain hr.example.com) | (@subject (payroll | vacation))</code></td>
 <td>any of the conditions</td>
 </tr>
 <tr>
@@ -941,7 +951,9 @@ noreply</code> matches every email sent from a noreply address.</p>
 </table>
 <p>The case of the words doesn't matter. They match as a whole: <code>contract</code> doesn't
 match <em>contracts</em>, and a wildcard (<code>contract*</code>) doesn't work.</p>
-<p>The rules see neither the body nor the attachment types of the email.</p>
+<p>The rules see neither the body nor the attachment types of the email. From 2.4.5 a rule with
+<code>@body</code> or <code>@attachment_types</code> is refused, it could never match. If you have such
+a rule, use the <code>attachments&gt;0</code> filter instead.</p>
 <h3 id="filters">Filters<a class="headerlink" href="#filters" title="Permanent link">#</a></h3>
 <p>Use the filters for the size in bytes and the number of the attachments:</p>
 <table>
@@ -970,13 +982,20 @@ match <em>contracts</em>, and a wildcard (<code>contract*</code>) doesn't work.<
 </tr>
 </tbody>
 </table>
-<p>The email has to match both the query and the filters of the rule.</p>
+<p>The email has to match both the query and the filters of the rule. Only the size and the
+number of the attachments can be compared, with a number.</p>
 <h3 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">#</a></h3>
 <ul>
-<li><em>Test Rule</em> and <em>Refresh Count</em> show the emails already assigned to the
-  category. They don't run the query on the archive.</li>
-<li>To stop a rule, delete it. A disabled rule is still applied.</li>
-<li>The priority has no effect: every matching rule is applied.</li>
+<li><em>Test Rule</em> runs the query and the filters on the archived emails, and shows how many of
+  them match, and the last 10. It doesn't assign the category to them. It searches the fields
+  above only, and doesn't take a backslash, a regular expression, <code>@*</code> or <code>@!field</code>. The tests are in
+  the audit log (<code>category_test</code>). Up to 2.4.4 it shows the emails already assigned to the category.</li>
+<li><em>Refresh Count</em> counts the emails assigned to the category.</li>
+<li>A disabled rule isn't applied to the new emails, and <code>cat:</code> still finds the ones it was applied
+  to. On a multi-node setup the workers get the change with the hourly sync. Up to 2.4.4 a disabled rule is still applied.</li>
+<li>The priority is only the order in the list: every matching rule is applied.</li>
+<li>Up to 2.4.4 an email the keywords put into a category also gets the number of the rule with
+  the same name, so an auditor limited to that rule sees it. These emails keep the number.</li>
 </ul>
 <h3 id="adding-the-rules-from-a-script">Adding the rules from a script<a class="headerlink" href="#adding-the-rules-from-a-script" title="Permanent link">#</a></h3>
 <p><code>GET</code>, <code>POST</code>, <code>PUT</code> and <code>DELETE /api/v1/admin/categories[/id]</code>, for the admins
@@ -997,15 +1016,16 @@ archive for all the fields.</p>
 <li><strong>Search</strong>: <code>cat: financial</code>, <code>cat: devops</code>, or the categories in the advanced search. See the
   <a href="../user-guide/">user guide</a> for the search.</li>
 <li><strong>Compliance → Email Categories</strong>: the number of the emails by category. An
-  email with two categories is counted in both. The numbers aren't reduced when
-  emails are purged.</li>
+  email with two categories is counted in both, but only once in <em>Total Categorized</em>, so the
+  percentages may add up to more than 100. The purged and the erased emails aren't counted. Up to
+  2.4.4 the numbers aren't reduced, and the total is the sum of the categories.</li>
 </ul>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">#</a></h2>
 <h3 id="no-email-gets-my-custom-category">No email gets my custom category<a class="headerlink" href="#no-email-gets-my-custom-category" title="Permanent link">#</a></h3>
 <ul>
 <li>Check that the scanner is running, and processed emails after you created the
   category.</li>
-<li>Check that the keywords and the domains are in lowercase.</li>
+<li>Up to 2.4.4 check that the keywords and the domains are in lowercase.</li>
 <li>Run <code>scanner -test</code> on an email that should be in the category. If the category
   isn't listed, then the score is below the minimum confidence, see
   <a href="#choosing-the-keywords-and-the-minimum-confidence">Choosing the keywords</a>.</li>
@@ -1013,7 +1033,8 @@ archive for all the fields.</p>
 <h3 id="no-email-gets-the-category-of-my-rule">No email gets the category of my rule<a class="headerlink" href="#no-email-gets-the-category-of-my-rule" title="Permanent link">#</a></h3>
 <ul>
 <li>Look for <code>Percolate Categorization: ENABLED</code> in the log of the scanner.</li>
-<li>Check that the addresses and domains are written with <code>X</code>.</li>
+<li>Click on <em>Test Rule</em>: if no archived email matches, then check the query.</li>
+<li>Up to 2.4.4 check that the addresses and domains are written with <code>X</code>.</li>
 </ul>
 
 

@@ -1176,7 +1176,10 @@ violation, the masked values too, unless you turn them off.</p>
   It has the number of violations by severity, and lists at most 100 of them, the most severe ones first. The ones
   acknowledged meanwhile are left out. If the email can't be sent, then the scanner tries it again.</li>
 </ul>
-<p>If the mail server can't be reached, then the hourly or daily email is tried again after 15 minutes. A recipient that the
+<p>If the mail server can't be reached, then the hourly or daily email is tried again after 15 minutes. The immediate
+alerts are collected until then, and sent in one email when the server is back. The scan goes on meanwhile. If the mail server refuses the alert
+because of its content, eg. the subject of the email has a blocklisted URL, then the alert is sent without the sender, the
+recipients, the subject and the reasons. A recipient that the
 mail server refuses is left out, the others get the alert, and the scanner logs the refused address.</p>
 <p>Up to 2.4.4 the alerts are always immediate. On a multi-node setup each worker sends its own alerts.</p>
 <p>The alerts are sent through the smarthost, see <code>SMARTHOST</code> and the <code>SMTP_*</code>

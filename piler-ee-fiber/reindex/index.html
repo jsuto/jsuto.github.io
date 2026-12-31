@@ -514,7 +514,8 @@ stored in the database:</p>
 <p>You need it if you have custom categories: the emails scanned before the upgrade aren't
 found by them until then. It doesn't read the emails, and writes only the entries that
 are wrong. It can run while piler is archiving and users are searching, and it can be
-interrupted and run again.</p>
+interrupted and run again. Stop the scanner during the run: a category rule it assigns to an
+email in the same moment may be lost.</p>
 <p>In a multi-node setup run it on every worker, <strong>after the first hourly sync following the upgrade</strong>
 (check that <code>sync_tables_from_master.sh</code> logged no error). The numbers come from the master with the
 sync, so before it a worker that had custom categories of its own sets wrong numbers. If you

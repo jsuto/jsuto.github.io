@@ -1537,6 +1537,11 @@ upgrade aren't found by them until then. If an auditor is limited to a custom ca
 (<code>category_user</code>), then set its new number. Multi-node: create the custom categories on the
 master before the upgrade, because the hourly sync replaces the ones of the workers. See
 <a href="../reindex/#email-categories">Email categories</a>.</p>
+<p><strong>Upgrade step (email categories):</strong> the new emails get more categories than before, because the score
+doesn't depend on the number of the keywords any more. Check the custom categories: raise the minimum confidence
+of the ones that get too many emails, see <a href="../email-categories/#how-an-email-is-scored">How an email is scored</a>.
+A category that has body patterns or a keyword with a capital letter works from now on. The disabled category
+rules stop, and the rules with an address or a domain start to match when piler-ui is restarted.</p>
 <p><strong>Upgrade step (attachment names):</strong> the emails archived before the upgrade are found by
 the names of their attachments after a <a href="../reindex/">reindex</a> only. It's optional.</p>
 <p><strong>Upgrade step (legal hold):</strong> open <strong>Compliance &gt; Legal Holds</strong> after the upgrade.
@@ -1588,6 +1593,14 @@ never worked.</p>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
+<li>Email categories: the score counts the matching keywords, instead of their ratio, so adding
+  keywords doesn't make a category worse. A sender domain is enough for a category with the default
+  minimum confidence, and the body patterns and <em>Has Attachment</em> count.</li>
+<li>Category rules: <em>Test Rule</em> runs the query on the archive. The filters can only compare the size and
+  the number of the attachments, and a rule on the body or the attachment types is refused.</li>
+<li>The numbers of the <em>Email Categories</em> page don't have the purged and the erased emails, and an
+  email with two categories is one in the total. The page and the message view show the icon and the label of a
+  custom category.</li>
 <li><code>SMART_INSIGHTS_ENABLED</code> and <code>SCAN_ATTACHMENTS</code> are removed from the .env file, they had no effect. To turn off the scanner
   of a single tenant, stop its service.</li>
 <li>Multi-node, multi-tenant: the tenants don't see the nodes of the provider. <code>GET /api/v1/system</code> has the
@@ -1682,6 +1695,17 @@ never worked.</p>
   kept its old numbers, and with several nodes the growth was too high and the email volume chart
   was in reverse order.</li>
 <li>Analytics: the storage growth is calculated once a day, not in every hour.</li>
+<li>DLP alerts: an alert refused by the content filter of the mail server is sent again without the details
+  of the email.</li>
+<li>Smart Insights: an immediate DLP alert was lost if the mail server was down, and the scan waited
+  for the server at every alert.</li>
+<li>Email categories: a disabled category rule was still applied.</li>
+<li>Email categories: an address or a domain in a category rule (<code>@senderdomain hr.example.com</code>) never matched
+  or wasn't accepted.</li>
+<li>Email categories: a keyword or a sender domain with a capital letter never matched.</li>
+<li>Email categories: clearing the filters or the description of a category rule wasn't saved.</li>
+<li>Email categories: an auditor limited to a category rule could see the emails that only the keywords put
+  into the category with the same name. The emails scanned before the upgrade keep the number of the rule.</li>
 <li>Email categories: the number of a custom category changed when another one was added,
   disabled or removed, so an auditor limited to a custom category could see the emails of
   another one.</li>
