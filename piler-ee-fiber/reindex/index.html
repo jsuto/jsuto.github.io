@@ -534,6 +534,8 @@ the master and on the workers, then <code>-directions</code> on every worker.</p
 <p>It doesn't read the emails, so checking 1 million takes some seconds, and correcting 100 000 of them 1-2
 minutes. It can run while piler is archiving, and it can be interrupted and run again. An
 email isn't changed because a domain was removed.</p>
+<p>If another copy of an email arrives in the moment it's corrected, then the index may keep the old direction.
+It's rare, and only for the emails of the last 24 hours. A reindex of the email corrects it.</p>
 <p>If the tenant had no domains at all when its first emails arrived, then these were stored as internal. Add <code>-internal</code>
 to correct them, too:</p>
 <pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; -directions -internal -progress

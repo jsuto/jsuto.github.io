@@ -1530,6 +1530,9 @@ frequency is hourly or daily on the DLP page, then it takes effect with the upgr
 <p><strong>Upgrade step (domains, multi-tenant):</strong> if you added a domain to a tenant after it was created, then
 run <code>reindex -directions</code> for the tenant after migration 051. The emails sent from the domain are stored as
 inbound until then. If the tenant had no domains at first, then add <code>-internal</code>. See <a href="../reindex/#email-directions">Email directions</a>.</p>
+<p><strong>Upgrade step (main domain, multi-tenant):</strong> if you changed the main domain of a tenant with 2.4.4 or older,
+then its domains are still mapped to the old one, see the Domain page. To correct them set the old main domain on
+the Tenants page and save it, then set the new one and save it. Do it before <code>reindex -directions</code>.</p>
 <p><strong>Upgrade step (custom categories):</strong> if you have custom email categories, then upgrade the
 scanner together with piler, and run <code>reindex -categories</code>, on a worker after its first
 hourly sync. The emails scanned before the
@@ -1673,6 +1676,14 @@ never worked.</p>
   removed with 2.4.4 or older.</li>
 <li>The purge of a user's emails skips an email if it can't read its other recipients because of a database error. It
   deleted the email.</li>
+<li>The purge of a user's emails (<code>POST /api/v1/admin/user/purge-emails</code>) returns <code>skipped</code>: the number of the emails
+  in the batch that couldn't be removed because of an error. If it isn't 0 in the last batch (<code>has_more</code> false), then
+  run the purge again. It looked complete before.</li>
+<li>The purge of a user's emails: if the emails sent by the user can't be read from the database, then it's an error
+  (500), the purge looked complete without them. The same if no email of a full batch can be removed: <code>has_more</code>
+  was true for ever. The emails removed before an error are in the audit log.</li>
+<li>Multi-tenant: if the main domain of a tenant was changed, then the statistics, the accounting and the quota
+  didn't find the domains of the tenant. They follow the change now.</li>
 <li>Multi-tenant: the configuration report of a tenant doesn't tell the number of the workers.</li>
 <li>Accounting page, multi-tenant: it failed if the default collation of MariaDB isn't <code>utf8mb4_unicode_ci</code>.</li>
 <li>Accounting page: a long list is shown 500 rows at a time, it could freeze the browser.</li>
