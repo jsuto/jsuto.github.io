@@ -732,8 +732,9 @@ either list or invoice. Parentheses don't change this, they are ignored. AND bet
 <code>from: jane@example.com subject: !newsletter</code>. A hyphen before a number (<code>-20</code>) isn't an exclusion.</p>
 <p>Up to 2.4.4 <code>!dog</code> and <code>-dog</code> found the emails <strong>having</strong> dog, and <code>~10</code>, <code>&lt;&lt;</code> and AND didn't work.</p>
 <p>The other characters separate words, eg. <code>well-known</code> finds the emails having well and known.</p>
-<p>Chinese, Japanese, Korean and Thai words aren't in the index by default: searching for one is an error, except with
-semantic search. Up to 2.4.4 such a word was left out of the search.</p>
+<p>Chinese, Japanese, Korean and Thai words can be searched if your archive was created with 2.4.5 or later, or if the
+administrator <a href="../reindex/#chinese-japanese-korean-and-thai-emails">has enabled them</a>. Otherwise searching for one is an error,
+except with semantic search. Up to 2.4.4 such a word was left out of the search.</p>
 <h3 id="attachment-types">Attachment types<a class="headerlink" href="#attachment-types" title="Permanent link">#</a></h3>
 <p>The type is a word of the content type of the attachment, as the sender set it:</p>
 <table>

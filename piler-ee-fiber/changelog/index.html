@@ -1527,6 +1527,11 @@ the base64 encoded emails, the IBANs with spaces, the attachment sizes, the keyw
 <a href="../smart-insights/#scanning-the-already-archived-emails">Scanning the already archived emails</a>. If the alert
 frequency is hourly or daily on the DLP page, then it takes effect with the upgrade. <code>SMART_INSIGHTS_ENABLED</code> and
 <code>SCAN_ATTACHMENTS</code> never had an effect in the .env file, you may delete them.</p>
+<p><strong>Upgrade step (Chinese, Japanese, Korean, Thai):</strong> optional, only if you want to search for such words. The tenants
+created with 2.4.5 have them, for the ones created before run <code>enable-cjk.sh</code>, see
+<a href="../reindex/#chinese-japanese-korean-and-thai-emails">the reindex page</a>. It rewrites the index of the tenant, which may take
+long, and needs as much free disk space as the index has. Without it only the category rules with such words change: they aren't
+applied any more, because they matched by their other words only.</p>
 <p><strong>Upgrade step (domains, multi-tenant):</strong> if you added a domain to a tenant after it was created, then
 run <code>reindex -directions</code> for the tenant after migration 051. The emails sent from the domain are stored as
 inbound until then. If the tenant had no domains at first, then add <code>-internal</code>. See <a href="../reindex/#email-directions">Email directions</a>.</p>
@@ -1633,9 +1638,10 @@ never worked.</p>
   fields uses the keyword search only. Users restricted to certain
   categories don't see the button of the semantic search, which had no effect
   for them.</li>
-<li>Chinese, Japanese, Korean and Thai words aren't in the index by default. A
-  search for one is refused, or finds the semantic results only; the word was
-  left out of the search before.</li>
+<li>Chinese, Japanese, Korean and Thai words can be searched: in the tenants created
+  with 2.4.5, and in the older ones after <code>enable-cjk.sh</code>. Without it a search for such a word
+  is refused, or finds the semantic results only, and a category rule with one can't be
+  saved; the word was left out before.</li>
 </ul>
 <h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">#</a></h3>
 <ul>
@@ -1644,6 +1650,12 @@ never worked.</p>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>
+<li>Multi-node: a worker lost its category rules until the next hourly sync if the Manticore of the master
+  couldn't be read.</li>
+<li>Scanner: if Manticore can't be reached, then the email is checked against the category rules later. It was
+  scanned without them.</li>
+<li>Category rules: if a rule can't be deleted from Manticore, then it's an error. The rule was applied further, and the page didn't show it.
+  Such a rule from an older version is in the log of piler-ui, with the statement that deletes it.</li>
 <li>Smart Insights: the base64 encoded emails, the emails with a single quoted-printable body, and other character sets than
   UTF-8 are decoded before the scan. Nothing was found in them until now.</li>
 <li>Smart Insights: the IBANs written with spaces are found, and the check digits are verified.</li>

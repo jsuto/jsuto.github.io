@@ -323,6 +323,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#chinese-japanese-korean-and-thai-emails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chinese, Japanese, Korean and Thai emails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#when-to-run-it" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -543,6 +554,43 @@ to correct them, too:</p>
 <p>Use it only then: if you have removed a domain of the tenant with 2.4.4 or older, then the internal emails
 of that domain may become inbound or outbound.</p>
 <p>It also helps if a domain was missing for another reason, eg. it was added to a single tenant installation late.</p>
+<h2 id="chinese-japanese-korean-and-thai-emails">Chinese, Japanese, Korean and Thai emails<a class="headerlink" href="#chinese-japanese-korean-and-thai-emails" title="Permanent link">#</a></h2>
+<p>The index of a tenant created before 2.4.5 doesn't have the characters of these languages, and searching for such
+a word is an error. If you need them, then enable them after the upgrade to 2.4.5, for one or more tenants, or for all:</p>
+<pre><code>/usr/libexec/piler/enable-cjk.sh &lt;manticore host&gt; &lt;tenant&gt;...
+/usr/libexec/piler/enable-cjk.sh &lt;manticore host&gt; --all
+</code></pre>
+<p>With Docker:</p>
+<pre><code>docker exec &lt;piler container&gt; /usr/libexec/piler/enable-cjk.sh &lt;manticore host&gt; --all
+</code></pre>
+<p>In a multi-node setup run it on every worker and on the master, each with its own Manticore host. Once is enough, also
+if the container is created again later.</p>
+<p>The script rewrites the index of the tenant. piler may keep running, but:</p>
+<ul>
+<li>It needs as much free disk space as the index has, on the host of Manticore.</li>
+<li>It may take long on a large archive, so run it in a quiet period. A test index of a million short emails (0.4 GB) took 13 seconds.</li>
+<li>Until it's done, a search for such a word together with another one (<code>invoice 发票</code>), or by a regular user, also lists
+  old emails that don't have the word.</li>
+<li>It creates the table of the category rules again. Don't change the category rules while the script runs: for some seconds the
+  Email Categories page refuses it, and a change saved just before that may take up to 5 minutes to apply.
+  Upgrade the <a href="../changelog-scanner/">Scanner</a> together with piler before you run the script: an older one may miss the category
+  rules of an email scanned at that moment.</li>
+<li>A category rule with such a word isn't applied before the script has run: it would match by its other words only. It works within
+  5 minutes after the script, in a multi-node setup on a worker after the next hourly sync.</li>
+<li>If it fails or is interrupted, then run it again: it continues where it was.</li>
+</ul>
+<p>With <code>--all</code> the tenants created later have these characters, too. With the names of the tenants only those are
+changed: a tenant created later is made from <code>/etc/piler/manticore.sql</code>, which an upgrade doesn't replace. With Docker, if
+<code>/etc/piler</code> isn't on a volume, then the file comes from the new image, and the tenants created after the upgrade have
+these characters without the script.</p>
+<p><strong>If you don't have such emails, then there's nothing to do</strong>, and you may do it any time later. The other languages
+are indexed as before.</p>
+<p>Then the new emails are found by these words. The ones archived before need a full reindex:</p>
+<pre><code>reindex -tenantid &lt;tenant&gt; -start 1 -stop &lt;max metadata id&gt; -progress
+</code></pre>
+<p>The reindex is optional. Without it such a search finds the new emails only, without a warning. The tags, the notes, the Teams and the Slack
+messages written before aren't found by these words, there's no reindex of them.</p>
+<p>A Thai word is found without its vowel and tone marks above and below the letters, so a search may have a few more hits.</p>
 <h2 id="when-to-run-it">When to run it<a class="headerlink" href="#when-to-run-it" title="Permanent link">#</a></h2>
 <p>Run the reindex once the <a href="../changelog-scanner/">Scanner</a> has caught up with
 the emails of the range. The reindex keeps the Smart Insights categories of
