@@ -824,12 +824,17 @@ versions in between, then upgrade Manticore:</p>
   Ubuntu) or <code>yum update manticore</code> (RHEL, Oracle Linux), from the
   Manticore repository the installer set up.</li>
 <li>Docker: set the image of the <code>manticore</code> service in <code>docker-compose.yaml</code>
-  to <code>manticoresearch/manticore:29.9.0</code> or newer, and run
+  to <code>manticoresearch/manticore:32.1.3</code>, and run
   <code>docker compose up -d manticore</code>. The Docker examples before 25 October
   2026 had older versions, e.g. 13.11.0 or 15.1.0.</li>
 </ul>
 <p>Upgrade Manticore first, then piler. In a multinode setup, upgrade the
 Manticore of the master and of every worker.</p>
+<p><strong>Manticore 32.1.3 is recommended</strong>, 29.9.0 is the oldest one that works. The versions before 32.0.5 have bugs in the tables of
+the category rules: a write may hang, and rules may be lost if Manticore crashes, see the
+<a href="https://manual.manticoresearch.com/Changelog">Manticore changelog</a>. The index stays as it is, there's no need to reindex.</p>
+<p><strong>There's no way back without a backup</strong>: an older Manticore doesn't start on the data once 32.1.3 has opened it. So
+back up the index before this upgrade too.</p>
 <h3 id="search-facets-columns-242">Search facets columns (2.4.2)<a class="headerlink" href="#search-facets-columns-242" title="Permanent link">#</a></h3>
 <p>Piler 2.4.2 adds three attributes to the index for the
 <a href="../user-guide/#refine-the-search-results">search facets</a>: <code>sender_domain</code>,
