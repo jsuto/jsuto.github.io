@@ -1654,6 +1654,11 @@ never worked.</p>
   couldn't be read.</li>
 <li>Scanner: if Manticore can't be reached, then the email is checked against the category rules later. It was
   scanned without them.</li>
+<li>Scanner: a Manticore that hangs doesn't stop the scan and the DLP alerts any more. The emails scanned meanwhile are scanned
+  again when it's back, for their categories and embeddings.</li>
+<li>Scanner: the categories of an email set by hand were lost if Manticore failed while the scanner added new ones.</li>
+<li>Category rules: if Manticore doesn't answer, then the Email Categories page shows an error after 10 seconds, and piler-ui logs one. The
+  page waited without an end. A rule that was being created at that moment may be saved as a disabled one: enable it later.</li>
 <li>Category rules: if a rule can't be deleted from Manticore, then it's an error. The rule was applied further, and the page didn't show it.
   Such a rule from an older version is in the log of piler-ui, with the statement that deletes it.</li>
 <li>Smart Insights: the base64 encoded emails, the emails with a single quoted-printable body, and other character sets than
