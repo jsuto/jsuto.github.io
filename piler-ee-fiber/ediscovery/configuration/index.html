@@ -687,6 +687,18 @@ DIR_EXPORT=/var/piler/export
             ├── TEXT/
             └── ATTACHMENTS/
 </code></pre>
+<p>The user of piler-ui must be able to write the directory. In Docker it's the user 2001 and the group 1001 in the
+docker-compose files of <a href="https://github.com/jsuto/piler-examples">piler-examples</a>. Since 2.4.5 the <code>piler_export</code> volume gets
+this owner from the piler-ui image if it's new or empty. If exports fail with <code>Failed to create output directory: ...
+permission denied</code>, and the volume isn't empty, then set the owner once:</p>
+<pre><code class="language-bash">docker compose run --rm --no-deps --user 0 --entrypoint chown piler-ui -R 2001:1001 /var/piler/export
+</code></pre>
+<p>If you mount a directory of the host instead of a volume, then the image can't set its owner, and Docker creates a missing
+directory as root. Create it before the first start, for example:</p>
+<pre><code class="language-bash">mkdir -p /srv/piler/export
+chown 2001:1001 /srv/piler/export
+chmod 750 /srv/piler/export
+</code></pre>
 <h3 id="concurrent-export-limits">Concurrent Export Limits<a class="headerlink" href="#concurrent-export-limits" title="Permanent link">#</a></h3>
 <pre><code class="language-bash"># Maximum concurrent exports across all tenants (default: 3)
 EDISCOVERY_MAX_GLOBAL_EXPORTS=3

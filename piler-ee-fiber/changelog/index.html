@@ -1680,6 +1680,10 @@ never worked.</p>
 <li>GDPR erasure: the same two kinds of emails weren't found. A database error while the emails are listed is an error
   now, the erasure could be incomplete without it.</li>
 <li>eDiscovery API: <code>custodians</code>, <code>date_from</code> and <code>date_to</code> were ignored, so the export had all the emails.</li>
+<li>Docker: every export on the web UI, the eDiscovery ones too, failed with <code>permission denied</code> if the <code>piler_export</code> volume belonged to
+  root. The new piler-ui image corrects an empty volume by itself, see
+  <a href="../ediscovery/configuration/#export-directory">Export directory</a> if it isn't empty, or if
+  you mount a directory of the host.</li>
 <li>Multi-node: a worker lost its category rules until the next hourly sync if the Manticore of the master
   couldn't be read.</li>
 <li>Scanner: if Manticore can't be reached, then the email is checked against the category rules later. It was
