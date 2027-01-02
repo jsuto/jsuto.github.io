@@ -1491,7 +1491,7 @@ release of piler-ee, piler-smtp and the Scanner) or
 the releases with security fixes, which have a Security section).</p>
 <h2 id="245-unreleased">2.4.5 - unreleased<a class="headerlink" href="#245-unreleased" title="Permanent link">#</a></h2>
 <p><strong>This version isn't released yet</strong>, the latest one is 2.4.4. The list below may still change.</p>
-<p><strong>Upgrade step:</strong> migrations 046, 047, 048, 049, 050, 051 and 052. Stop the Teams and Slack collectors
+<p><strong>Upgrade step:</strong> migrations 046, 047, 048, 049, 050, 051, 052 and 053. Stop the Teams and Slack collectors
 before you run them, and start the new versions after.</p>
 <ul>
 <li>046 deletes the Smart Insights findings of the purged and removed emails, and
@@ -1511,6 +1511,9 @@ before you run them, and start the new versions after.</p>
 <li>051 copies the domains added after a tenant was created to the tenant. Nothing to do on a single tenant
   installation.</li>
 <li>052 is for the hourly and daily DLP alerts. Without it every alert is sent right away.</li>
+<li>053 is for the legal holds. <strong>Without it the purge, the removals, <code>pilerexport</code> and the legal hold filters of eDiscovery
+  stop with an error</strong>, and no email is deleted. It also drops the legal hold tables that were never used, one that has
+  rows is kept.</li>
 </ul>
 <p><strong>Upgrade step (multi-node):</strong> run the migrations on the workers, too. The hourly
 sync doesn't change the schema of the worker any more: if a rule table lacks a
@@ -1558,6 +1561,15 @@ the names of their attachments after a <a href="../reindex/">reindex</a> only. I
 <p><strong>Upgrade step (legal hold):</strong> open <strong>Compliance &gt; Legal Holds</strong> after the upgrade.
 It lists the holds that protect nothing, eg. a group given by its name. Create
 new ones instead of them. See <a href="../legal-hold/#holds-that-protect-nothing">Legal hold</a>.</p>
+<p><strong>Upgrade step (legal hold, emails sent on behalf of somebody):</strong> if you have active legal holds, then <strong>turn off the purge
+before migration 053</strong> (<code>enable_purge</code> is 0 in <code>piler.tenant_settings</code>, on every worker, see <a href="../retention/#purge">Purge</a>). Run
+<code>reindex -on-behalf</code> after the migration, and turn the purge on again when it's done without failed emails. Until then a
+hold on a manager doesn't cover the archived emails an assistant sent on behalf of the manager, and a GDPR erasure doesn't find
+them, so run it before the next erasure, too. See
+<a href="../reindex/#emails-sent-on-behalf-of-somebody">Emails sent on behalf of somebody</a>.</p>
+<p><strong>Upgrade step (legal hold, groups):</strong> up to 2.4.4 an address removed from a group wasn't on hold any more. If you have a
+hold on a group, then check the <code>group_update</code> and <code>group_delete</code> entries of the audit log, and add the missing addresses to the hold. See
+<a href="../legal-hold/#groups">Groups</a>.</p>
 <p><strong>Upgrade step (Teams and Slack):</strong> check the <strong>Retention</strong> page of both. Up to 2.4.4 the
 Slack page had no effect, and the Teams page none in a single tenant installation. If the
 retention is on there, the first purge hides every message over the retention, and piler
@@ -1599,6 +1611,9 @@ never worked.</p>
 <li><code>reindex -directions</code>, see <a href="../reindex/#email-directions">Email directions</a>.</li>
 <li>Multi-tenant: the admins of the customer tenants have the <a href="../analytics/">Analytics</a> page, with the statistics
   of their own tenant.</li>
+<li>Legal hold: custodians can be added to a hold, on its <strong>View</strong> page, and with the API. The search of the page finds the
+  custodians, too.</li>
+<li><code>reindex -on-behalf</code>, see <a href="../reindex/#emails-sent-on-behalf-of-somebody">Emails sent on behalf of somebody</a>.</li>
 <li>Legal hold: the holds that protect nothing are listed on the legal hold page
   and on the health page (API: <code>problems</code>, <code>legal_hold_problems</code>).</li>
 </ul>
@@ -1624,6 +1639,13 @@ never worked.</p>
   selected from a list, and it must have email addresses that can be found in
   the archive. The status endpoint only activates a hold, and only the release
   endpoint ends it, with a reason.</li>
+<li>Legal hold: an address removed from a group stays on the holds of the group until they are released, also if the group
+  itself is removed. The Groups page tells which ones.</li>
+<li>Legal hold API: <code>date_from</code> and <code>date_to</code> are refused with a 400. They were stored, but never enforced.</li>
+<li>Legal hold report of the audit API: <code>messages_held</code> and <code>total_messages</code> have the number of the held emails, they were always 0. They are
+  null if the emails couldn't be counted. The CSV has a new last column, <em>Messages Held</em>.
+  An auditor restricted to categories gets a 403 for this report.</li>
+<li>eDiscovery API: a wrong <code>date_from</code> or <code>date_to</code>, and <code>search_query</code> are refused with a 400, they were ignored.</li>
 <li>Smart Insights: the purge and the GDPR erasure delete the findings of the
   emails, also with <code>KEEP_PURGED_METADATA</code>.</li>
 <li>Smart Insights: a rescan doesn't record a DLP violation again. It sends an
@@ -1653,6 +1675,11 @@ never worked.</p>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>
+<li>Legal hold: an email sent by somebody else on behalf of a custodian (it has a <code>Sender</code> header) wasn't on hold.</li>
+<li>Legal hold: a Bcc recipient with a <code>+tag</code> (<code>jane.doe+legal@example.com</code>) wasn't covered by the hold on <code>jane.doe@example.com</code>.</li>
+<li>GDPR erasure: the same two kinds of emails weren't found. A database error while the emails are listed is an error
+  now, the erasure could be incomplete without it.</li>
+<li>eDiscovery API: <code>custodians</code>, <code>date_from</code> and <code>date_to</code> were ignored, so the export had all the emails.</li>
 <li>Multi-node: a worker lost its category rules until the next hourly sync if the Manticore of the master
   couldn't be read.</li>
 <li>Scanner: if Manticore can't be reached, then the email is checked against the category rules later. It was

@@ -302,6 +302,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#emails-sent-on-behalf-of-a-custodian" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Emails sent on behalf of a custodian
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bcc-recipients-with-a-tag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bcc recipients with a +tag
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#priority" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -442,7 +464,7 @@
 <h1 id="legal-hold">Legal hold<a class="headerlink" href="#legal-hold" title="Permanent link">#</a></h1>
 <p>This documentation applies to Piler enterprise edition releases 2.4+</p>
 <p>Revision #1</p>
-<p>Publication date: 2026-DEC-29</p>
+<p>Publication date: 2027-JAN-02</p>
 <p><strong>2.4.5 isn't released yet.</strong> This page already describes it, and marks what's different up to 2.4.4. See the <a href="../changelog/#245-unreleased">changelog</a>.</p>
 <p>A legal hold keeps the emails of some people, domains or groups in the archive,
 eg. because of a lawsuit or an investigation, even if their retention is over, or
@@ -462,7 +484,7 @@ custodian is whose emails are to be kept:</p>
 <tr>
 <td>User</td>
 <td><code>jane.doe@example.com</code></td>
-<td>having this address as the sender or a recipient</td>
+<td>having this address as the sender or a recipient. Also the emails somebody else sent on behalf of this address, see <a href="#emails-sent-on-behalf-of-a-custodian">below</a></td>
 </tr>
 <tr>
 <td>Domain</td>
@@ -540,9 +562,10 @@ active, but it protects nothing:</p>
 </table>
 <p>A person may have several addresses. A user custodian is a single address, so
 add all of them, the aliases and the old ones, too.</p>
-<p>The custodians of a hold can't be changed later. To add somebody, create another
-hold with the same case number. To remove somebody, create and activate the new hold
-first, then release the old one.</p>
+<p>To add a custodian later, click <strong>View</strong> on the hold. If the hold is active, then the emails of the new
+custodian are on hold right away. A custodian can't be removed: create and activate a new hold
+without them, then release the old one. Up to 2.4.4 you can't add a custodian either, create another
+hold with the same case number.</p>
 <h3 id="groups">Groups<a class="headerlink" href="#groups" title="Permanent link">#</a></h3>
 <p>Select the group from the list. Every address of the group must be in the form the
 emails are archived with, eg. <code>jane.doe@example.com</code>. If the group has only
@@ -552,12 +575,32 @@ fix it in the group first.</p>
 database of the tenant:</p>
 <pre><code class="language-sql">select id, groupname from `group`;
 </code></pre>
-<p>The hold covers the email addresses the group has <strong>now</strong>. If you remove an address
-from the group, its emails aren't on hold any more, and the purge may delete
-them. So it's safer to add the members as users.</p>
+<p>The hold follows the group, but it doesn't lose anybody:</p>
+<ul>
+<li>An address added to the group is on hold, too, the old emails as well.</li>
+<li>An address removed from the group <strong>stays on hold until the hold is released</strong>. Piler adds it
+  to the hold as a user, writes it to the audit trail of the hold, and the Groups page shows it. It's
+  the same with a pending hold.</li>
+<li>If the group is removed, then its addresses take its place in the hold.</li>
+</ul>
+<p>So if you add an address to the group by mistake, and remove it, it's still on hold. Changes made directly in
+the database aren't noticed.</p>
+<p>Up to 2.4.4 an address removed from the group isn't on hold any more, and the purge may delete its
+emails: add the members as users. After the upgrade look for the <code>group_update</code> and <code>group_delete</code> entries in the audit log
+since the hold was created, and add the missing addresses to the hold. A <code>group_update</code> entry has the addresses the group got, so
+compare it with the one before it.</p>
 <p>Up to 2.4.4 don't use group custodians in a multi-node setup: the workers don't have
 the groups of the master, and the purge runs on the workers. Add the members as
 users or use their domain.</p>
+<h3 id="emails-sent-on-behalf-of-a-custodian">Emails sent on behalf of a custodian<a class="headerlink" href="#emails-sent-on-behalf-of-a-custodian" title="Permanent link">#</a></h3>
+<p>If an assistant sends an email on behalf of a manager, then the email has both of them: the manager in the <code>From</code> header,
+the assistant in the <code>Sender</code> header. A hold on either of them covers it.
+If there are more than 10 other addresses in <code>From</code>, then the hold covers the first 10 only, and piler logs a warning.</p>
+<p>Up to 2.4.4 only a hold on the assistant does. After the upgrade run <a href="../reindex/#emails-sent-on-behalf-of-somebody">reindex -on-behalf</a>
+for the emails already archived.</p>
+<h3 id="bcc-recipients-with-a-tag">Bcc recipients with a +tag<a class="headerlink" href="#bcc-recipients-with-a-tag" title="Permanent link">#</a></h3>
+<p>A Bcc recipient known from the envelope is stored with its <code>+tag</code>, eg. <code>jane.doe+legal@example.com</code>. A hold on
+<code>jane.doe@example.com</code> covers it, too. Up to 2.4.4 it doesn't.</p>
 <h3 id="priority">Priority<a class="headerlink" href="#priority" title="Permanent link">#</a></h3>
 <p>The priority (low, medium, high, urgent) is only a label to sort and filter the
 holds. Every active hold is enforced the same way.</p>
@@ -596,15 +639,23 @@ must be <code>yes</code>.</p>
 <h3 id="holds-that-protect-nothing">Holds that protect nothing<a class="headerlink" href="#holds-that-protect-nothing" title="Permanent link">#</a></h3>
 <p>From 2.4.5 the legal hold page and the <a href="../health-page/">health page</a> list the pending
 and active holds having a problem, with the reason, eg. a group given by its name,
-or a group that lost its addresses since. Create and activate a new hold with the
-right value, then release the old one. The API returns them as <code>problems</code>.</p>
+or a group that lost its addresses since. Add the right
+custodian to the hold, or create and activate a new hold, then release the old one. The API returns them as <code>problems</code>.</p>
 <h2 id="releasing-a-hold">Releasing a hold<a class="headerlink" href="#releasing-a-hold" title="Permanent link">#</a></h2>
 <p>Click <strong>Release</strong>, and enter the reason. From then on the retention applies again:
 <strong>the next purge deletes the emails that are over their retention</strong>. If
 you still need some of them, export them first.</p>
 <p>An email covered by another active hold is still kept.</p>
 <h2 id="audit">Audit<a class="headerlink" href="#audit" title="Permanent link">#</a></h2>
-<p><strong>Audit Trail</strong> of a hold shows who created, activated and released it, when, from
+<p>The legal hold report of the API has the number of the emails each active hold covers (<code>messages_held</code>), and
+of the ones covered by any of them (<code>total_messages</code>). Up to 2.4.4 they are always 0. A number that isn't known is null, eg. if a worker
+doesn't answer. An auditor restricted to categories gets a 403. On a large archive it may take some seconds:</p>
+<pre><code>curl -X POST &quot;https://archive.example.com/api/v1/audit/reports&quot; \
+  -H &quot;Authorization: Bearer plp_...&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;report_type&quot;: &quot;legal_hold&quot;}'
+</code></pre>
+<p><strong>Audit Trail</strong> of a hold shows who created, activated and released it, who added a custodian, when, from
 which IP address, and why it was released. The same events are in the audit
 log of piler, too. The configuration report (<strong>Compliance &gt;
 Configuration report</strong>) lists the active holds.</p>
@@ -655,6 +706,12 @@ scope, see <a href="../rest-api/#personal-api-tokens">REST API</a>. The examples
   -H &quot;Content-Type: application/json&quot; \
   -d '{&quot;reason&quot;: &quot;The case is closed&quot;}'
 </code></pre>
+<p>Add custodians. The answer has the number of the new ones (<code>added</code>), the ones the hold already has are left out:</p>
+<pre><code>curl -X POST &quot;https://archive.example.com/api/v1/admin/legalholds/piler/1/custodians&quot; \
+  -H &quot;Authorization: Bearer plp_...&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;custodians&quot;: [{&quot;type&quot;: &quot;user&quot;, &quot;value&quot;: &quot;john.doe@example.com&quot;}]}'
+</code></pre>
 <table>
 <thead>
 <tr>
@@ -682,6 +739,7 @@ scope, see <a href="../rest-api/#personal-api-tokens">REST API</a>. The examples
 <ul>
 <li>A wrong custodian or status is a 400 with the reason. Up to 2.4.4 it isn't
   refused, and the hold isn't enforced, so read the hold back after the change.</li>
+<li><code>date_from</code> and <code>date_to</code> are a 400, a hold has no date range. Up to 2.4.4 they are stored, but not enforced.</li>
 <li>The status request only activates a hold. Use the release request to end it.</li>
 <li>A hold that doesn't exist is a 404, a released one is a 409: it can't be
   activated again.</li>

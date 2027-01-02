@@ -301,6 +301,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#emails-sent-on-behalf-of-somebody" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Emails sent on behalf of somebody
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#email-categories" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -401,7 +412,7 @@ stored emails. Use it after restoring the archive without its search index,
 after a restore of an email, or to bring old index entries up to date with
 a newer piler (e.g. the e-invoice mark of 2.3.0, the address search of
 2.4.0).</p>
-<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; [-workers &lt;n&gt;] [-progress] [-missing | -participants | -facets | -references | -categories | -directions [-internal]]
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; [-workers &lt;n&gt;] [-progress] [-missing | -participants | -facets | -references | -on-behalf | -categories | -directions [-internal]]
 </code></pre>
 <table>
 <thead>
@@ -442,6 +453,10 @@ a newer piler (e.g. the e-invoice mark of 2.3.0, the address search of
 <tr>
 <td><code>-references</code></td>
 <td>Only corrects the threads of the emails (from 2.4.5), see <a href="#email-threads">Email threads</a></td>
+</tr>
+<tr>
+<td><code>-on-behalf</code></td>
+<td>Only adds the From addresses of the emails sent by somebody else (from 2.4.5), see <a href="#emails-sent-on-behalf-of-somebody">Emails sent on behalf of somebody</a></td>
 </tr>
 <tr>
 <td><code>-categories</code></td>
@@ -501,7 +516,7 @@ takes a fraction of the time of a reindex, can run while piler is archiving
 and users are searching, and can be interrupted and run again: the filled
 entries are left alone. The removed and purged emails have no entry, and
 get none.</p>
-<p><code>-missing</code>, <code>-participants</code>, <code>-facets</code>, <code>-references</code>, <code>-categories</code> and <code>-directions</code> can't be
+<p><code>-missing</code>, <code>-participants</code>, <code>-facets</code>, <code>-references</code>, <code>-on-behalf</code>, <code>-categories</code> and <code>-directions</code> can't be
 combined: run them one after the other. A full reindex writes the attributes too, but
 it doesn't correct the threads, the categories and the directions.</p>
 <h2 id="email-threads">Email threads<a class="headerlink" href="#email-threads" title="Permanent link">#</a></h2>
@@ -515,6 +530,17 @@ and <code>-references</code> corrects the ones already archived:</p>
 the index isn't changed. It's optional, it can be interrupted and run again. Once is
 enough, the order in which the emails were archived doesn't matter. In a multi-node setup
 run it on every worker.</p>
+<h2 id="emails-sent-on-behalf-of-somebody">Emails sent on behalf of somebody<a class="headerlink" href="#emails-sent-on-behalf-of-somebody" title="Permanent link">#</a></h2>
+<p>If an assistant sends an email on behalf of a manager, then the manager is in the <code>From</code> header, and the
+assistant in the <code>Sender</code> header. Piler takes the latter for the sender. From 2.4.5 it stores the former as well, so a
+<a href="../legal-hold/">legal hold</a> on the manager covers the email. <code>-on-behalf</code> does it for the emails archived before:</p>
+<pre><code>reindex -tenantid &lt;tenant&gt; -start &lt;id&gt; -stop &lt;id&gt; -on-behalf -progress
+</code></pre>
+<p>If you have active legal holds, then keep the purge turned off until it's done without failed emails, see the
+<a href="../changelog/#245-unreleased">changelog</a>.</p>
+<p>An email may have several <code>From</code> addresses, piler stores at most 10 of them besides the sender, and logs a warning if there are more.</p>
+<p>It needs migration 053. It reads the stored emails, but writes the <code>header_from</code> table of the database only, the index isn't
+changed. It can be interrupted and run again. In a multi-node setup run it on every worker.</p>
 <h2 id="email-categories">Email categories<a class="headerlink" href="#email-categories" title="Permanent link">#</a></h2>
 <p>Up to 2.4.4 the number of a <a href="../email-categories/#custom-categories">custom category</a>
 in the index changed when another one was added, disabled or removed, so an email may have
