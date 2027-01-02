@@ -2827,6 +2827,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#teams_retention_grace_days" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TEAMS_RETENTION_GRACE_DAYS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#slack_enabled" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4495,7 +4506,7 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="teams_retention_enabled">TEAMS_RETENTION_ENABLED<a class="headerlink" href="#teams_retention_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>
-<p>Description: Enable the purge of the Teams messages past their retention period. The messages are hidden from the search, the data and the attachments are not deleted, see <a href="../teams-archiving/#retention">Microsoft Teams archiving</a>.</p>
+<p>Description: Enable the purge of the Teams messages past their retention period. The messages are hidden first, then deleted after <code>TEAMS_RETENTION_GRACE_DAYS</code> (up to 2.4.4 they are only hidden), see <a href="../teams-archiving/#retention">Microsoft Teams archiving</a>.</p>
 <hr />
 <h3 id="teams_retention_days">TEAMS_RETENTION_DAYS<a class="headerlink" href="#teams_retention_days" title="Permanent link">#</a></h3>
 <p>Default value: <code>2555</code> (7 years)</p>
@@ -4503,7 +4514,11 @@ and reads the setting from <code>/var/piler/.env</code> too, see
 <hr />
 <h3 id="teams_retention_check_interval">TEAMS_RETENTION_CHECK_INTERVAL<a class="headerlink" href="#teams_retention_check_interval" title="Permanent link">#</a></h3>
 <p>Default value: <code>86400s</code></p>
-<p>Description: Interval of the Teams retention purge. A run handles 1000 messages per tenant.</p>
+<p>Description: Interval of the Teams retention purge. Up to 2.4.4 a run handles 1000 messages per tenant.</p>
+<hr />
+<h3 id="teams_retention_grace_days">TEAMS_RETENTION_GRACE_DAYS<a class="headerlink" href="#teams_retention_grace_days" title="Permanent link">#</a></h3>
+<p>Default value: <code>30</code></p>
+<p>Description: The Teams messages hidden by the retention purge are deleted for good after this many days, with their files (from 2.4.5). 0: in the same run. See <a href="../teams-archiving/#retention">Microsoft Teams archiving</a>.</p>
 <hr />
 <h3 id="slack_enabled">SLACK_ENABLED<a class="headerlink" href="#slack_enabled" title="Permanent link">#</a></h3>
 <p>Default value: <code>false</code></p>

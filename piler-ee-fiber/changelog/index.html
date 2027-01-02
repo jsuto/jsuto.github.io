@@ -1497,7 +1497,7 @@ before migration 053</strong> (<code>enable_purge</code> is 0 in <code>piler.ten
 hold on a manager doesn't cover the archived emails an assistant sent on behalf of the manager, and a GDPR erasure doesn't find
 them, so run it before the next erasure, too. See
 <a href="../reindex/#emails-sent-on-behalf-of-somebody">Emails sent on behalf of somebody</a>.</p>
-<p><strong>Upgrade step:</strong> migrations 046, 047, 048, 049, 050, 051, 052 and 053. Stop the Teams and Slack collectors
+<p><strong>Upgrade step:</strong> migrations 046, 047, 048, 049, 050, 051, 052, 053 and 054. Stop the Teams and Slack collectors
 before you run them, and start the new versions after.</p>
 <ul>
 <li>046 deletes the Smart Insights findings of the purged and removed emails, and
@@ -1520,6 +1520,9 @@ before you run them, and start the new versions after.</p>
 <li>053 is for the legal holds. <strong>Without it the purge, the removals, <code>pilerexport</code> and the legal hold filters of eDiscovery
   stop with an error</strong>, and no email is deleted. It also drops the legal hold tables that were never used, one that has
   rows is kept.</li>
+<li>054 is for the shared files of Teams. Without it the Teams attachments aren't shown, and the collector can't store new ones. If a
+  collector of 2.4.4 ran after it, then the older files stay for the auditors only: stop it, run
+  <code>UPDATE teams_sync_state SET last_message_timestamp = NULL;</code> on the database of each tenant, and start the new one.</li>
 </ul>
 <p><strong>Upgrade step (multi-node):</strong> run the migrations on the workers, too. The hourly
 sync doesn't change the schema of the worker any more: if a rule table lacks a
@@ -1574,6 +1577,12 @@ hold on a group, then check the <code>group_update</code> and <code>group_delete
 Slack page had no effect, and the Teams page none in a single tenant installation. If the
 retention is on there, the first purge hides every message over the retention, and piler
 can't show them again.</p>
+<p><strong>Upgrade step (Teams):</strong> the Teams retention <strong>deletes</strong> the messages from now on, 30 days after it hid them. If it's on, then
+the first purge deletes the ones hidden earlier than that, 5 minutes after piler-ui starts. To keep them set
+<code>TEAMS_RETENTION_GRACE_DAYS</code> before the upgrade. The collector image runs as 2001:1001, so the files of a collector that was running as
+root need a <code>chown</code>, and the first run reads the whole history once more. Until it's done the users can't download the shared files
+archived earlier. If the retention is set in the environment of piler-ui, then set it for the collector, too. See
+<a href="../teams-archiving/#upgrading-to-245">Upgrading to 2.4.5</a>.</p>
 <p><strong>Upgrade step (AI search):</strong> if you have a prompt file of your own
 (<code>NL2QUERY_PROMPT_FILE</code>) made from the old default, then update the search
 syntax in it, see
@@ -1599,6 +1608,11 @@ never worked.</p>
 <p>Slack: <code>SLACK_THREAD_LOOKBACK_DAYS</code> (30 days): the late replies of the threads
   are archived, see <a href="../slack-archiving/#late-thread-replies">Slack archiving</a>.</p>
 </li>
+<li>Teams: the images pasted into the messages are archived.</li>
+<li>Teams: the retention page shows how many messages the next purge will remove, and the last purges.</li>
+<li>Teams: the packages have a service for the collector, <code>piler-teams</code>, and the backup script of the packages backs up its files.</li>
+<li>Teams: the client secret of a tenant can be encrypted, see
+  <a href="../teams-archiving/#encrypting-the-client-secret">Encrypting the client secret</a>.</li>
 <li>Multi-node: the storage, accounting, analytics, health and Smart Insights pages show
   if a worker didn't answer, ie. the figures are incomplete. For the API see
   <a href="../storage-and-accounting/#api">Storage and accounting</a>.</li>
@@ -1619,6 +1633,13 @@ never worked.</p>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">#</a></h3>
 <ul>
+<li>Teams: the retention deletes the messages and their files for good, 30 days after it hid them
+  (<code>TEAMS_RETENTION_GRACE_DAYS</code>). They were kept in the index and in the storage for ever.</li>
+<li>Teams: the users can download the shared files that are in the drive of the sender or the channel, the auditors every archived
+  file. See <a href="../teams-archiving/#who-can-download-a-shared-file">Who can download a shared file</a>.</li>
+<li>Teams: the export has up to 10000 matching messages, it was 1000. If there are more, then the file says so.</li>
+<li>Teams: the collector reads only the changes of the chats, it read every chat in full in each run. It waits as long
+  as Microsoft asks for (<code>Retry-After</code>).</li>
 <li>Email categories: the score counts the matching keywords, instead of their ratio, so adding
   keywords doesn't make a category worse. A sender domain is enough for a category with the default
   minimum confidence, and the body patterns and <em>Has Attachment</em> count.</li>
@@ -1675,6 +1696,14 @@ never worked.</p>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">#</a></h3>
 <ul>
+<li>Teams: a reply posted after its message was archived could be missing. The first run after the upgrade archives the ones that
+  are still in Teams.</li>
+<li>Teams: a search showed the first 50 hits only, a page could be empty while there were more hits, and the number of the
+  hits was the number of the ones on the page. <code>has:attachment</code> found the messages with a quoted message, too.</li>
+<li>Teams: <code>channel:</code> and <code>team:</code> searched only one of the channels or teams with the same name, eg. <em>General</em>.</li>
+<li>Teams: the messages of a bot have a sender.</li>
+<li>Teams and Slack: a message that looks like a formula isn't run by the spreadsheet that opens the exported CSV file.</li>
+<li>Teams, Docker: piler-ui couldn't read the files of the local storage, if the collector was running as root.</li>
 <li>Legal hold: an email sent by somebody else on behalf of a custodian (it has a <code>Sender</code> header) wasn't on hold.</li>
 <li>Legal hold: a Bcc recipient with a <code>+tag</code> (<code>jane.doe+legal@example.com</code>) wasn't covered by the hold on <code>jane.doe@example.com</code>.</li>
 <li>GDPR erasure: the same two kinds of emails weren't found. A database error while the emails are listed is an error

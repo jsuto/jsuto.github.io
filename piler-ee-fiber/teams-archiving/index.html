@@ -426,6 +426,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Multi-tenancy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#encrypting-the-client-secret" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encrypting the client secret
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#who-can-download-a-shared-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who can download a shared file
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -481,7 +509,7 @@
 <h1 id="microsoft-teams-archiving">Microsoft Teams archiving<a class="headerlink" href="#microsoft-teams-archiving" title="Permanent link">#</a></h1>
 <p>This documentation applies to Piler enterprise edition releases 2.4+</p>
 <p>Revision #1</p>
-<p>Publication date: 2026-DEC-29</p>
+<p>Publication date: 2027-JAN-02</p>
 <p><strong>2.4.5 isn't released yet.</strong> This page already describes it, and marks what's different up to 2.4.4. See the <a href="../changelog/#245-unreleased">changelog</a>.</p>
 <p>Piler can archive the messages of Microsoft Teams next to the emails: the
 channels, the 1:1 and group chats, and the shared files.</p>
@@ -503,10 +531,10 @@ them on their own page, <strong>Teams</strong>, separately from the emails.</p>
 </tr>
 <tr>
 <td>1:1, group and meeting chats</td>
-<td>Images pasted into a message, only the uploaded files are downloaded</td>
+<td>Images pasted into a message up to 2.4.4</td>
 </tr>
 <tr>
-<td>Shared files, up to 25 MB by default. Those of the replies from 2.4.5</td>
+<td>Shared files, up to 25 MB by default. Those of the replies, and the images pasted into the messages from 2.4.5</td>
 <td></td>
 </tr>
 <tr>
@@ -601,7 +629,7 @@ AZURE_CLIENT_SECRET=xxxxxxxx
 
 MANTICORE_DSN=piler:piler123@tcp(manticore:9306)/
 </code></pre>
-<p>The collector has no default for <code>MANTICORE_DSN</code>, set it even if piler-ui works
+<p>Up to 2.4.4 the collector has no default for <code>MANTICORE_DSN</code>, set it even if piler-ui works
 without it.</p>
 <table>
 <thead>
@@ -635,7 +663,7 @@ without it.</p>
 <tr>
 <td><code>TEAMS_DOWNLOAD_FILES</code></td>
 <td><code>true</code></td>
-<td>Archive the shared files</td>
+<td>Archive the shared files and the pasted images</td>
 </tr>
 <tr>
 <td><code>TEAMS_ATTACHMENT_STORAGE</code></td>
@@ -670,8 +698,9 @@ without it.</p>
 <p>Run a single collector for a tenant. Two of them would do the same work, and
 could hit Microsoft's request limits.</p>
 <h3 id="docker">Docker<a class="headerlink" href="#docker" title="Permanent link">#</a></h3>
-<p>Use the <code>sutoj/teams</code> image with the same version as piler-ui. Run it as the
-user of piler-ui, otherwise the GUI can't read the files stored locally:</p>
+<p>Use the <code>sutoj/teams</code> image with the same version as piler-ui. It runs as the
+user of piler-ui (2001:1001), up to 2.4.4 only with the <code>user:</code> line below. Otherwise the GUI
+can't read the files stored locally:</p>
 <pre><code class="language-yaml">  teams:
     image: sutoj/teams:${PILER_VERSION}
     user: &quot;2001:1001&quot;
@@ -684,45 +713,33 @@ user of piler-ui, otherwise the GUI can't read the files stored locally:</p>
       - ./license.jwt:/etc/piler/license.jwt:ro
       - piler_teams:/var/piler/teams
 </code></pre>
-<p>With the local storage mount the same volume to piler-ui, too, and make sure
-that the user 2001 can write it. With S3 you don't need the volume.</p>
+<p>With the local storage mount the same volume to piler-ui, too, and not read-only: the
+<a href="#retention">retention</a> deletes the files. The user 2001 must be able to write it. A new volume is right by
+itself from 2.4.5, for a directory of the host run <code>chown 2001:1001</code> on it. With S3 you don't need the volume.</p>
+<p>The single node example of <a href="https://github.com/jsuto/piler-examples">piler-examples</a> has the service, turn it on
+with <code>COMPOSE_PROFILES=teams</code>.</p>
 <h3 id="packages">Packages<a class="headerlink" href="#packages" title="Permanent link">#</a></h3>
-<p>The deb and rpm packages have the collector in
-<code>/usr/libexec/piler/teams-collector</code>, but no service for it. Create
-<code>/etc/systemd/system/piler-teams.service</code>:</p>
-<pre><code>[Unit]
-Description=Piler Teams collector
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-User=piler
-Group=piler
-WorkingDirectory=/var/piler
-Environment=PILER_ENV_FILE=/var/piler/.env
-Environment=LD_LIBRARY_PATH=/usr/local/lib
-ExecStart=/usr/libexec/piler/teams-collector
-Restart=on-failure
-RestartSec=30
-
-[Install]
-WantedBy=multi-user.target
+<p>The deb and rpm packages have the collector, and from 2.4.5 its service, too. It reads
+<code>/var/piler/.env</code>. Fill in the settings above, then start it:</p>
+<pre><code>systemctl enable --now piler-teams
 </code></pre>
-<pre><code>install -d -o piler -g piler -m 0750 /var/piler/teams
-systemctl daemon-reload
-systemctl enable --now piler-teams
-</code></pre>
+<p>Up to 2.4.4 there's no service, and no <code>/var/piler/teams</code> directory in the packages. If you created
+<code>/etc/systemd/system/piler-teams.service</code> by hand, then remove it after the upgrade, because it overrides
+the one of the package.</p>
 <h3 id="checking-the-first-run">Checking the first run<a class="headerlink" href="#checking-the-first-run" title="Permanent link">#</a></h3>
 <p>The collector starts with a run, and logs the teams, the channels and the number
 of the messages:</p>
 <pre><code>✓ Teams archiving feature is licensed
 ✓ Databases connected
 Found 4 teams
-  Sales / Deals: 12 new messages
+  Sales/Deals: 12 new or changed messages
 ✓ Sync completed in 3.2s
 </code></pre>
-<p>The history isn't read at once: a run reads one page of a channel, so a busy
-channel needs several runs to catch up.</p>
+<p>The first run reads the whole history, so it may take hours. The next ones read only the messages that are
+new, changed, or have a new reply. Up to 2.4.4 a run reads one page of a channel, so a busy channel needs several
+runs to catch up.</p>
+<p>If Microsoft limits the requests (HTTP 429), then the collector waits as long as it's told to, up to 2 minutes. If
+it's longer, the next run goes on.</p>
 <h2 id="storing-the-files">Storing the files<a class="headerlink" href="#storing-the-files" title="Permanent link">#</a></h2>
 <p>The files are encrypted with <code>piler.key</code> (AES-256-GCM), both locally and in S3.
 They can't be recovered without the key, so <a href="../large-deployments/backup/">back it
@@ -743,12 +760,12 @@ TEAMS_S3_REGION=us-east-1
   tenants use that bucket.</li>
 <li>The collector creates the bucket if it doesn't exist. If the key may not
   create buckets, create it in advance. The key needs <code>s3:ListBucket</code>,
-  <code>s3:GetObject</code> and <code>s3:PutObject</code>.</li>
+  <code>s3:GetObject</code> and <code>s3:PutObject</code>, the one of piler-ui <code>s3:GetObject</code> and <code>s3:DeleteObject</code> (for the retention).</li>
 <li>Use S3 if you have more than one GUI node, since the local files are on
   one node only.</li>
 </ul>
-<p>A file that's too large, has a skipped extension or fails to download is logged,
-and isn't tried again. Its message is still archived.</p>
+<p>A file that's too large or has a skipped extension is logged, and isn't tried again. Its message is still
+archived. A download that fails for now is tried again in the next 10 runs, up to 2.4.4 never.</p>
 <h2 id="searching-the-messages">Searching the messages<a class="headerlink" href="#searching-the-messages" title="Permanent link">#</a></h2>
 <p>Click on the <strong>Teams</strong> button on the search page. You may use these operators in
 the search field, or the advanced search:</p>
@@ -786,10 +803,14 @@ the search field, or the advanced search:</p>
 must match. Use <code>"quarterly report"</code> for a phrase, <code>budget | forecast</code> for
 either word, and <code>*port*</code> for a part of a word. The names and the contents of the
 files aren't searched.</p>
-<p>If several teams have a channel with the same name (eg. General), <code>channel:</code>
-picks one of them. Select the channel in the advanced search instead.</p>
+<p>If several teams have a channel with the same name (eg. General), then <code>channel:</code> finds the messages of
+all of them, add <code>team:</code> for one. Up to 2.4.4 it picks one of them: select the channel in the advanced
+search instead.</p>
+<p><code>has:attachment</code> finds the messages with a shared file or a pasted image. A quoted message isn't an attachment.</p>
 <p>The results have buttons to see the whole thread or chat, and to download the
-files. <strong>Export</strong> creates a CSV file with the matching messages and their threads.</p>
+files. <strong>Export</strong> creates a CSV file with the matching messages and their threads, at most 10000 matching
+messages, the newest ones. If there are more, or their threads are too long, then the top of the file has an <code>INCOMPLETE</code> line. Split such an export by
+date.</p>
 <h3 id="saved-searches">Saved searches<a class="headerlink" href="#saved-searches" title="Permanent link">#</a></h3>
 <p>Click on <strong>Save Search</strong>, and enter a name, and optionally a description. The
 <strong>Saved Searches</strong> menu lists your searches, and the ones shared with everybody.
@@ -847,14 +868,25 @@ saved.</p>
 TEAMS_RETENTION_DAYS=2555
 TEAMS_RETENTION_CHECK_INTERVAL=86400s
 </code></pre>
-<p>The purge runs in piler-ui, 5 minutes after the start, then once a day. It hides
-the messages older than the retention period from the search and from the export.</p>
-<ul>
-<li>Up to 2.4.4 it handles 1000 messages in a run at most.</li>
-<li><strong>It doesn't delete the data.</strong> The purged messages are still in the index, and
-  their files in the storage, but piler doesn't show them to anybody. Up to 2.4.4
-  they are still visible in the thread and chat views, and the files can be downloaded.</li>
-</ul>
+<p>The purge runs in piler-ui, 5 minutes after the start, then once a day. It has two steps:</p>
+<ol>
+<li>It hides the messages older than the retention period. Nobody sees them any more, the auditors neither.</li>
+<li>It <strong>deletes</strong> the messages hidden at least 30 days ago for good: the text from the index, the metadata from the
+   database, and the files from the storage.</li>
+</ol>
+<p>If you set a longer retention within the 30 days, then the next purge shows the messages within it again, and they aren't
+deleted. So a retention that was too short by mistake can be corrected.</p>
+<p>Change the 30 days with <code>TEAMS_RETENTION_GRACE_DAYS</code>. 0 deletes the messages in the run that hides them. To
+only hide them, set a large number, eg. 36500.</p>
+<p>If the retention is turned off, then nothing is deleted, the hidden messages neither. If a file can't be removed (eg. the
+volume is read-only or isn't mounted to piler-ui), then its message stays hidden, the log has the reason, and the next run
+tries again.</p>
+<p>The collector doesn't archive the messages older than the retention, because the purge would delete them. So if you set the
+retention in the .env file, and not on the page below, then set the same <code>TEAMS_RETENTION_ENABLED</code> and <code>TEAMS_RETENTION_DAYS</code> for the
+collector. Without them it archives the deleted messages that are still in Teams again.</p>
+<p>Up to 2.4.4 the purge handles 1000 messages in a run at most, and <strong>doesn't delete the data</strong>: the messages are
+hidden from the search and the export, but they are still visible in the thread and chat views, and the files
+can be downloaded.</p>
 <p>An auditor can see and change the retention under <strong>Teams</strong>, <strong>Retention</strong>. What is
 set there overrides the .env file, from the next run of the purge.</p>
 <p>The page saves the settings in the <code>settings_json</code> of the tenant, as <code>TEAMS_RETENTION_ENABLED</code> and
@@ -886,21 +918,50 @@ AZURE_CLIENT_ID=...
 AZURE_CLIENT_SECRET=...
 </code></pre>
 <p>These are for the collector only, don't change the .env file of piler-ui.</p>
+<h3 id="encrypting-the-client-secret">Encrypting the client secret<a class="headerlink" href="#encrypting-the-client-secret" title="Permanent link">#</a></h3>
+<p>In multi-tenant mode the client secret of a tenant (<code>azure_client_secret</code>) is in the <code>settings_json</code> of the tenant. From
+2.4.5 it may be encrypted with <code>piler.key</code>. Enter the secret on the standard input of the collector, and it prints the
+value to use, it starts with <code>enc:</code>:</p>
+<pre><code>docker exec -i teams /app/teams-collector -encrypt-secret
+</code></pre>
+<p>With the packages run <code>/usr/libexec/piler/teams-collector -encrypt-secret</code> as the user piler. A secret in plain text
+works, too.</p>
+<h3 id="who-can-download-a-shared-file">Who can download a shared file<a class="headerlink" href="#who-can-download-a-shared-file" title="Permanent link">#</a></h3>
+<p>From 2.4.5 it depends on whose drive the file is in:</p>
+<ul>
+<li>A file in the OneDrive of the sender, or in the files of the channel, can be downloaded by everybody who sees the message. This is the
+  usual case: Teams puts the file there when somebody attaches it. The images pasted into a message are the same.</li>
+<li>The archived copy of any other file, eg. a link to a document of a colleague, can be downloaded by the auditors only. The users have
+  an <strong>Open in SharePoint</strong> button instead. It opens the original, and SharePoint decides if they may see it.</li>
+</ul>
+<p>If the original is deleted or isn't shared any more, then ask an auditor for the archived copy. An auditor limited to some categories is a
+user here.</p>
 <h2 id="upgrading-to-245">Upgrading to 2.4.5<a class="headerlink" href="#upgrading-to-245" title="Permanent link">#</a></h2>
 <p>Stop the collector before you run the migrations, then start the new version.</p>
 <ul>
+<li><strong>The retention deletes the data from now on.</strong> If it's on, then the first purge, 5 minutes after piler-ui
+  starts, deletes the messages that were hidden more than 30 days ago. If you don't want that, then set
+  <code>TEAMS_RETENTION_GRACE_DAYS</code> for piler-ui before the upgrade, see <a href="#retention">Retention</a>.</li>
+<li>The first run reads the history of the channels and the chats once more, so it may take hours. It archives
+  what the earlier versions missed, and is still in Teams: the late replies, the lost messages, the pasted images.
+  The messages already in the archive aren't stored twice.</li>
 <li>
-<p>The messages lost by an earlier version aren't read again by themselves. To
-  archive the ones still in Teams, delete the saved positions while the collector is
-  stopped, then the next run reads everything again. The messages already in the archive
-  aren't stored twice:</p>
-<p><code>DELETE FROM teams_sync_state;</code></p>
+<p>Docker, local storage: the collector runs as 2001:1001 now. If it was running as root, then the files and the
+  directories belong to root. Without correcting them the collector archives the text of the messages only, and its log has <code>isn't writable by the user</code>. Do it while
+  the collector is stopped, in the volume or in the directory of the host:</p>
+<p><code>chown -R 2001:1001 /var/piler/teams</code></p>
+<p>The user 2001 must be able to read the .env file, <code>license.jwt</code> and <code>piler.key</code> of the collector, too. Don't
+mount the volume read-only to piler-ui.</p>
 </li>
 <li>
-<p>If one collector archives several tenants, then it reads everything again by itself,
-  because its data is in the database of the tenant now. The old rows stay in the
-  <code>piler</code> database.</p>
+<p>If the Teams retention is set with <code>TEAMS_RETENTION_ENABLED</code> and <code>TEAMS_RETENTION_DAYS</code> for piler-ui, and not on the
+  Retention page, then set both for the collector, too. Otherwise it archives the messages that the retention deleted again.</p>
 </li>
+<li>The files archived earlier can be downloaded by the auditors only, until the first run checks <a href="#who-can-download-a-shared-file">whose drive they are
+  in</a>. The ones whose message or original isn't in Teams any more stay so.</li>
+<li>Packages: remove the <code>/etc/systemd/system/piler-teams.service</code> you created, see <a href="#packages">Packages</a>.</li>
+<li>If one collector archives several tenants, then its data is in the database of the tenant now. The old rows stay in the
+  <code>piler</code> database.</li>
 <li>
 <p>Migration 047 blocks the download of the files stored under a message of another
   conversation, the files are kept. To see them:</p>
@@ -917,13 +978,14 @@ AZURE_CLIENT_SECRET=...
 <li><strong>Large organisations</strong>: the collector asks for the chats of each user in every run,
   so a run takes longer with many users. Up to 2.4.4 only the first page of the users,
   teams, channels, chats and replies is read, that's 100 users by default.</li>
-<li><strong>Channels without change tracking</strong>: for some channels Microsoft refuses the
-  query of the changes. Such a channel is read in full at every run, so a large one
-  needs many requests. Up to 2.4.4 only its latest messages are archived, in the
+<li><strong>Late replies</strong>: up to 2.4.4 a reply posted after its message was archived may be missing.</li>
+<li><strong>Channels without change tracking</strong>: up to 2.4.4 only the latest messages of some channels are archived, in the
   first run, and the log has <code>Timestamp filter also failed</code>.</li>
-<li><strong>Export</strong>: at most 1000 matching messages. Split a larger export by date.</li>
-<li><strong>Search</strong>: the access rules and <code>has:attachment</code> are applied to a page of
-  results, so a user may see fewer hits on a page than there are.</li>
+<li><strong>Pasted images</strong>: <code>has:attachment</code> doesn't find the image of a message that was archived by 2.4.4 or older, but the
+  message has it.</li>
+<li><strong>Export</strong>: at most 10000 matching messages. Up to 2.4.4 it's 1000, and the file doesn't tell if there are more.</li>
+<li><strong>Search</strong>: up to 2.4.4 the access rules and <code>has:attachment</code> are applied to a page of
+  results, so a user may see fewer hits on a page than there are, and only the first 50 hits are shown.</li>
 <li>The messages aren't covered by the <a href="../gdpr-right-to-erasure/">GDPR erasure</a>,
   the eDiscovery export and <a href="../smart-insights/">Smart Insights</a>.</li>
 </ul>
@@ -967,6 +1029,10 @@ AZURE_CLIENT_SECRET=...
 <tr>
 <td><code>insufficient disk space</code></td>
 <td>Less than 1 GB is free, the files aren't stored</td>
+</tr>
+<tr>
+<td><code>Failed to delete the hidden Teams messages</code></td>
+<td>piler-ui can't remove the files: the volume is read-only, belongs to another user, or isn't mounted. S3: the key lacks <code>s3:DeleteObject</code></td>
 </tr>
 <tr>
 <td>A file can't be opened in the GUI</td>
