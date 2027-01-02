@@ -3363,8 +3363,8 @@ into <code>/etc/piler/.my.cnf</code> too, for the shell tools (since 2.4.3).</p>
 <p>Description: Skip verification of the MySQL server's TLS certificate. Only use for testing.</p>
 <hr />
 <h3 id="dsn">DSN<a class="headerlink" href="#dsn" title="Permanent link">#</a></h3>
-<p>Default value: <code>piler:piler123@tcp(127.0.0.1:3306)/?parseTime=true</code></p>
-<p>Description: MySQL connection DSN used by the MS Teams archiving module. The main application's own database connection is still assembled from <code>MYSQL_USER</code>, <code>MYSQL_PASSWORD</code> and <code>MYSQL_HOST</code>.</p>
+<p>Default value: empty (up to 2.4.4: <code>piler:piler123@tcp(127.0.0.1:3306)/?parseTime=true</code>)</p>
+<p>Description: MySQL connection DSN of the Microsoft Teams collector only. If it's empty, then the collector uses the <code>MYSQL_*</code> settings, as the other programs do. If it's set, then <code>MYSQL_USE_TLS</code> has no effect on the collector, add <code>tls=true</code> to the DSN. You don't need it from 2.4.5.</p>
 <hr />
 <h3 id="manticore_dsn">MANTICORE_DSN<a class="headerlink" href="#manticore_dsn" title="Permanent link">#</a></h3>
 <p>Default value: <code>piler:piler123@tcp(localhost:9306)/?parseTime=true</code></p>

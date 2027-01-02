@@ -1611,6 +1611,7 @@ never worked.</p>
 <li>Teams: the images pasted into the messages are archived.</li>
 <li>Teams: the retention page shows how many messages the next purge will remove, and the last purges.</li>
 <li>Teams: the packages have a service for the collector, <code>piler-teams</code>, and the backup script of the packages backs up its files.</li>
+<li>Teams: the collector uses the <code>MYSQL_*</code> settings of piler-ui, with TLS, if <code>DSN</code> isn't set. You may delete <code>DSN</code> from the .env file.</li>
 <li>Teams: the client secret of a tenant can be encrypted, see
   <a href="../teams-archiving/#encrypting-the-client-secret">Encrypting the client secret</a>.</li>
 <li>Multi-node: the storage, accounting, analytics, health and Smart Insights pages show
@@ -1635,6 +1636,8 @@ never worked.</p>
 <ul>
 <li>Teams: the retention deletes the messages and their files for good, 30 days after it hid them
   (<code>TEAMS_RETENTION_GRACE_DAYS</code>). They were kept in the index and in the storage for ever.</li>
+<li>Teams: if the retention is turned off, or a hidden message gets a legal hold, then the next purge shows the
+  hidden messages again. So the messages hidden by an earlier retention come back after the upgrade if it's off now.</li>
 <li>Teams: the users can download the shared files that are in the drive of the sender or the channel, the auditors every archived
   file. See <a href="../teams-archiving/#who-can-download-a-shared-file">Who can download a shared file</a>.</li>
 <li>Teams: the export has up to 10000 matching messages, it was 1000. If there are more, then the file says so.</li>

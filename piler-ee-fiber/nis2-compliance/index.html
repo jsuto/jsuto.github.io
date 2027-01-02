@@ -506,7 +506,7 @@ SET MESSAGE_TEXT = 'Immutable: deletes not permitted on archived messages';
 <li>Admin functionality (user management, settings, etc.) legitimately requires <code>UPDATE</code>/<code>DELETE</code> on non-archive tables</li>
 <li>Even the message removal flow in Piler <strong>does not hard-delete</strong> archive tables — it uses a soft-delete pattern: <code>INSERT INTO deleted ...</code> + <code>UPDATE meta SET retained=?</code>. The only hard <code>DELETE</code> is against the Manticore search index, not MySQL metadata.</li>
 </ul>
-<p>Piler uses a single MySQL user (<code>DSN</code> in <code>.env</code>) for all operations, and admin functionality legitimately requires <code>UPDATE</code>/<code>DELETE</code> on non-archive tables. The practical approach is to rely on <strong>triggers (Layer 1)</strong> for archive table protection rather than privilege revocation.</p>
+<p>Piler uses a single MySQL user (<code>MYSQL_USER</code> in <code>.env</code>) for all operations, and admin functionality legitimately requires <code>UPDATE</code>/<code>DELETE</code> on non-archive tables. The practical approach is to rely on <strong>triggers (Layer 1)</strong> for archive table protection rather than privilege revocation.</p>
 <p>The soft-delete pattern Piler already uses is inherently compliance-friendly: archive metadata is never hard-deleted from MySQL, only flagged in the <code>deleted</code> table.</p>
 <hr />
 <h3 id="layer-3-audit-logging">Layer 3: Audit Logging<a class="headerlink" href="#layer-3-audit-logging" title="Permanent link">#</a></h3>

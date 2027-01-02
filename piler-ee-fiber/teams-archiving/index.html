@@ -692,8 +692,9 @@ without it.</p>
 </tr>
 </tbody>
 </table>
-<p>It also needs the usual <code>DSN</code> and <code>LICENSE_FILE</code>, and the encryption key,
-<code>piler.key</code>. The other <code>TEAMS_*</code> settings are on the
+<p>It also needs the database settings of piler-ui (<code>MYSQL_HOST</code>, <code>MYSQL_USER</code>, <code>MYSQL_PASSWORD</code>, and the <code>MYSQL_*TLS*</code> ones
+if they are set, with the CA certificate), <code>LICENSE_FILE</code>, and the encryption key, <code>piler.key</code>. Up to 2.4.4 it needs
+<a href="../fiber-ui-config-options/#dsn">DSN</a> instead of the <code>MYSQL_*</code> settings. If <code>DSN</code> is set, then it's used from 2.4.5, too. The other <code>TEAMS_*</code> settings are on the
 <a href="../fiber-ui-config-options/#teams_enabled">configuration options</a> page.</p>
 <p>Run a single collector for a tenant. Two of them would do the same work, and
 could hit Microsoft's request limits.</p>
@@ -878,7 +879,7 @@ TEAMS_RETENTION_CHECK_INTERVAL=86400s
 deleted. So a retention that was too short by mistake can be corrected.</p>
 <p>Change the 30 days with <code>TEAMS_RETENTION_GRACE_DAYS</code>. 0 deletes the messages in the run that hides them. To
 only hide them, set a large number, eg. 36500.</p>
-<p>If the retention is turned off, then nothing is deleted, the hidden messages neither. If a file can't be removed (eg. the
+<p>If the retention is turned off, then nothing is deleted, and the next purge shows the hidden messages again. If a file can't be removed (eg. the
 volume is read-only or isn't mounted to piler-ui), then its message stays hidden, the log has the reason, and the next run
 tries again.</p>
 <p>The collector doesn't archive the messages older than the retention, because the purge would delete them. So if you set the
@@ -899,6 +900,8 @@ page before the upgrade.</p>
 <p>A legal hold on the same page exempts a message from the purge, until its
 expiry date, or until it's released. It needs the ID of the message: export the
 search to CSV, it's in the first column.</p>
+<p>If the message is hidden already, but not deleted yet, then the next purge shows it again. When the hold is over the purge hides
+it, and deletes it 30 days later.</p>
 <p>This is for Teams messages only, it's separate from the legal holds of the
 emails.</p>
 <h2 id="multi-tenancy">Multi-tenancy<a class="headerlink" href="#multi-tenancy" title="Permanent link">#</a></h2>
@@ -942,6 +945,7 @@ user here.</p>
 <li><strong>The retention deletes the data from now on.</strong> If it's on, then the first purge, 5 minutes after piler-ui
   starts, deletes the messages that were hidden more than 30 days ago. If you don't want that, then set
   <code>TEAMS_RETENTION_GRACE_DAYS</code> for piler-ui before the upgrade, see <a href="#retention">Retention</a>.</li>
+<li>If the retention is off now, then the messages hidden by an earlier retention are visible again after the first purge.</li>
 <li>The first run reads the history of the channels and the chats once more, so it may take hours. It archives
   what the earlier versions missed, and is still in Teams: the late replies, the lost messages, the pasted images.
   The messages already in the archive aren't stored twice.</li>
